@@ -449,29 +449,32 @@
     }
 
     var scoreMain = String(m.score);
+    var scoreSmall = "/" + m.total;
+    var gap = 8;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
     ctx.font = "800 96px " + FONT;
     var wScore = ctx.measureText(scoreMain).width;
-    ctx.font = "700 42px " + FONT;
-    var wTotal = ctx.measureText("/" + m.total).width;
-    var gap = 6;
+    ctx.font = "700 40px " + FONT;
+    var wTotal = ctx.measureText(scoreSmall).width;
     var startX = cx - (wScore + gap + wTotal) / 2;
-
-    ctx.textAlign = "left";
+    var baseline = cy + 34;
     ctx.font = "800 96px " + FONT;
     ctx.fillStyle = "#ffffff";
-    ctx.fillText(scoreMain, startX, cy - 58);
-    ctx.font = "700 42px " + FONT;
-    ctx.fillStyle = "rgba(255,255,255,.6)";
-    ctx.fillText("/" + m.total, startX + wScore + gap, cy + 4);
+    ctx.fillText(scoreMain, startX, baseline);
+    ctx.font = "700 40px " + FONT;
+    ctx.fillStyle = "rgba(255,255,255,.62)";
+    ctx.fillText(scoreSmall, startX + wScore + gap, baseline);
+    ctx.textBaseline = "top";
 
     /* rank title */
-    var titleTop = 606;
+    var titleTop = 585;
     ctx.textAlign = "center";
-    var titleSize = 64;
+    var titleSize = 62;
     ctx.font = "800 " + titleSize + "px " + FONT;
     var titleLines = wrap(ctx, m.tier.title, W - M * 2 - 40);
     if (titleLines.length > 1) {
-      titleSize = 58;
+      titleSize = 56;
       ctx.font = "800 " + titleSize + "px " + FONT;
       titleLines = wrap(ctx, m.tier.title, W - M * 2 - 40);
     }
@@ -483,29 +486,38 @@
     var y = titleTop + titleLines.length * titleLh;
 
     /* korean name */
-    ctx.font = "600 36px " + FONT;
+    ctx.font = "600 34px " + FONT;
     ctx.fillStyle = "rgba(255,255,255,.66)";
-    ctx.fillText(m.tier.ko, W / 2, y + 6);
-    y += 6 + 44;
+    ctx.fillText(m.tier.ko, W / 2, y + 4);
+    y += 4 + 42;
 
     /* level pill */
     var pillText = m.tier.level + "  ·  " + m.tier.levelLabel;
-    ctx.font = "700 24px " + FONT;
-    var pillW = ctx.measureText(pillText).width + 56;
-    var pillH = 54;
-    var pillX = W / 2 - pillW / 2;
-    roundRect(ctx, pillX, y + 16, pillW, pillH, pillH / 2);
+    var pillH = 50;
+    ctx.font = "700 23px " + FONT;
+    var pillW = ctx.measureText(pillText).width + 52;
+    roundRect(ctx, W / 2 - pillW / 2, y + 14, pillW, pillH, pillH / 2);
     ctx.fillStyle = "rgba(255,255,255,.1)";
     ctx.fill();
     ctx.strokeStyle = "rgba(255,255,255,.22)";
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.fillStyle = "#ffffff";
-    ctx.fillText(pillText, W / 2, y + 30);
-    y += 16 + pillH;
+    ctx.fillText(pillText, W / 2, y + 26);
+    y += 14 + pillH;
+
+    /* tagline */
+    ctx.font = "500 30px " + FONT;
+    ctx.fillStyle = "rgba(255,255,255,.74)";
+    var tagLines = wrap(ctx, m.tier.tagline, W - M * 2 - 140).slice(0, 2);
+    var tagTop = y + 30;
+    tagLines.forEach(function (line, i) {
+      ctx.fillText(line, W / 2, tagTop + i * 40);
+    });
+    y = tagTop + tagLines.length * 40;
 
     /* divider */
-    y = Math.max(y + 44, 916);
+    y = Math.max(y + 40, 906);
     ctx.strokeStyle = "rgba(255,255,255,.14)";
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -513,40 +525,47 @@
     ctx.lineTo(W - M, y);
     ctx.stroke();
 
-    /* breakdown */
+    /* breakdown — three topics at most keeps the card readable */
     ctx.textAlign = "left";
     var maxW = W - M * 2;
-    var blockY = y + 34;
+    var blockY = y + 30;
+
+    function topicLine(list, fallback) {
+      if (!list.length) return fallback;
+      var shown = list.slice(0, 3);
+      var extra = list.length - shown.length;
+      return shown.join("  ·  ") + (extra > 0 ? "  ·  +" + extra + " more" : "");
+    }
 
     ctx.font = "800 16px " + FONT;
     spaced(ctx, "4.5px");
     ctx.fillStyle = "rgba(255,255,255,.5)";
     ctx.fillText("STRONG AT", M, blockY);
     spaced(ctx, "0px");
-    blockY += 34;
+    blockY += 32;
 
-    ctx.font = "600 28px " + FONT;
+    ctx.font = "600 27px " + FONT;
     ctx.fillStyle = "rgba(255,255,255,.94)";
-    var strongText = m.strong.length ? m.strong.join("  ·  ") : "Showing up and taking the test";
+    var strongText = topicLine(m.strong, "Showing up and taking the test");
     var strongLines = wrap(ctx, strongText, maxW).slice(0, 2);
     strongLines.forEach(function (line, i) {
-      ctx.fillText(line, M, blockY + i * 38);
+      ctx.fillText(line, M, blockY + i * 35);
     });
-    blockY += strongLines.length * 38 + 34;
+    blockY += strongLines.length * 35 + 30;
 
     ctx.font = "800 16px " + FONT;
     spaced(ctx, "4.5px");
     ctx.fillStyle = "rgba(255,255,255,.5)";
     ctx.fillText("WORK ON", M, blockY);
     spaced(ctx, "0px");
-    blockY += 34;
+    blockY += 32;
 
-    ctx.font = "600 28px " + FONT;
+    ctx.font = "600 27px " + FONT;
     ctx.fillStyle = "rgba(255,255,255,.94)";
-    var weakText = m.weak.length ? m.weak.join("  ·  ") : "Nothing — take it to a live battle";
+    var weakText = topicLine(m.weak, "Nothing — take it to a live battle");
     var weakLines = wrap(ctx, weakText, maxW).slice(0, 2);
     weakLines.forEach(function (line, i) {
-      ctx.fillText(line, M, blockY + i * 38);
+      ctx.fillText(line, M, blockY + i * 35);
     });
 
     /* footer */
@@ -566,10 +585,6 @@
     ctx.fillStyle = "rgba(255,255,255,.6)";
     ctx.fillText("5 questions  ·  60 seconds", W - M, H - 100);
     ctx.textAlign = "left";
-
-    /* accent corner ticks */
-    ctx.fillStyle = "rgba(255,255,255,.9)";
-    ctx.fillRect(M, 84, 4, 56);
   }
 
   /* ------------------------------------------------------------------ share */

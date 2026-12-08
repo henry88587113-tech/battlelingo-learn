@@ -5,6 +5,8 @@
 /* ---------- intro (dark hero, reuses .hero backdrop) ---------- */
 
 .lt-hero { padding: 56px 0 64px; }
+.lt-inner { width: min(1060px, 100% - 40px); margin-inline: auto; }
+.lt-copy { min-width: 0; }
 .lt-hero .kicker { margin-bottom: 18px; }
 .lt-hero h1 {
   font-size: clamp(2rem, 6.2vw, 3.2rem); line-height: 1.04; letter-spacing: -.04em;
@@ -45,6 +47,54 @@
   .lt-ranks { grid-template-columns: 1fr; gap: 12px; }
   .lt-hero { padding: 44px 0 52px; }
 }
+
+/* ---------- card preview (wide screens only) ---------- */
+
+.lt-preview { display: none; }
+@media (min-width: 1000px) {
+  .lt-hero .lt-inner { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 54px; align-items: center; }
+  .lt-preview { display: block; justify-self: end; width: 100%; max-width: 372px; }
+}
+.lt-preview-tag {
+  display: block; text-align: center; font-size: .72rem; font-weight: 800; letter-spacing: .14em;
+  text-transform: uppercase; color: rgba(255, 255, 255, .45); margin: 0 0 12px;
+}
+.lt-mock {
+  aspect-ratio: 4 / 5; border-radius: 22px; padding: 20px 20px 18px; color: #fff;
+  display: flex; flex-direction: column; align-items: center;
+  background:
+    radial-gradient(320px 200px at 92% 4%, rgba(43, 75, 255, .55), transparent 66%),
+    radial-gradient(300px 220px at 6% 96%, rgba(255, 59, 92, .4), transparent 66%),
+    #0c0d13;
+  border: 1px solid rgba(255, 255, 255, .14);
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+.lt-mock-head { display: flex; align-items: center; gap: 8px; width: 100%; }
+.lt-mock-b {
+  width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; flex: none;
+  font-size: .8rem; font-weight: 800; background: linear-gradient(135deg, #2b4bff, #ff3b5c);
+}
+.lt-mock-brand { font-size: .76rem; font-weight: 750; }
+.lt-mock-brand i { font-style: normal; color: rgba(255, 255, 255, .5); font-weight: 600; }
+.lt-mock-kicker { margin-left: auto; font-size: .5rem; font-weight: 800; letter-spacing: .18em; color: rgba(255, 255, 255, .45); }
+.lt-mock-ring { position: relative; width: 116px; height: 116px; margin: 22px 0 4px; }
+.lt-mock-ring svg { width: 100%; height: 100%; }
+.lt-mock-ring circle { fill: none; stroke-width: 9; }
+.lt-mock-ring .track { stroke: rgba(255, 255, 255, .14); }
+.lt-mock-ring .prog { stroke: url(#ltMockGrad); stroke-linecap: round; stroke-dasharray: 251 314; }
+.lt-mock-ring span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.5rem; font-weight: 800; letter-spacing: -.03em; }
+.lt-mock-ring span b { font-size: 2.1rem; }
+.lt-mock-ring span i, .lt-mock-ring span em { font-style: normal; font-size: .9rem; color: rgba(255, 255, 255, .6); }
+.lt-mock-rank { margin: 10px 0 0; font-size: 1.16rem; font-weight: 800; letter-spacing: -.02em; text-align: center; line-height: 1.15; }
+.lt-mock-ko { margin: 3px 0 0; font-size: .8rem; color: rgba(255, 255, 255, .6); }
+.lt-mock-pill {
+  margin-top: 10px; padding: 5px 12px; border-radius: 999px; font-size: .62rem; font-weight: 750;
+  letter-spacing: .06em; text-transform: uppercase; background: rgba(255, 255, 255, .1);
+  border: 1px solid rgba(255, 255, 255, .2);
+}
+.lt-mock-foot { margin-top: auto; width: 100%; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .14); }
+.lt-mock-foot span { display: block; font-size: .5rem; font-weight: 800; letter-spacing: .16em; color: rgba(255, 255, 255, .45); }
+.lt-mock-foot b { display: block; margin-top: 4px; font-size: .72rem; font-weight: 600; color: rgba(255, 255, 255, .88); }
 
 /* ---------- quiz ---------- */
 

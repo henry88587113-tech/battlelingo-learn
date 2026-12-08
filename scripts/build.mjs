@@ -604,7 +604,8 @@ ${header()}
 <main id="main">
   <div data-lt>
     <section class="hero lt-hero" data-lt-step="intro">
-      <div class="lt-narrow">
+      <div class="lt-inner">
+        <div class="lt-copy">
         <span class="kicker"><span class="dot"></span>Korean level test · 5 questions</span>
         <h1>How good is your Korean, <em>really?</em></h1>
         <p class="lt-lede">Five questions, about a minute — from “I eat” to a sentence a drama character would actually say. Finish and you get a level, a rank card you can post, and the lessons that close the gap.</p>
@@ -616,6 +617,33 @@ ${header()}
         <ul class="lt-ranks" aria-label="The four ranks you can earn">
 ${rankList}
         </ul>
+        </div>
+        <div class="lt-preview" aria-hidden="true">
+          <span class="lt-preview-tag">The card you walk away with</span>
+          <div class="lt-mock">
+            <div class="lt-mock-head">
+              <span class="lt-mock-b">B</span>
+              <span class="lt-mock-brand">BattleLingo <i>Learn</i></span>
+              <span class="lt-mock-kicker">LEVEL TEST</span>
+            </div>
+            <div class="lt-mock-ring">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <defs><linearGradient id="ltMockGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#2b4bff"/><stop offset=".55" stop-color="#7b5bff"/><stop offset="1" stop-color="#ff3b5c"/>
+                </linearGradient></defs>
+                <circle class="track" cx="60" cy="60" r="50"/>
+                <circle class="prog" cx="60" cy="60" r="50" transform="rotate(-90 60 60)"/>
+              </svg>
+              <span><b>4</b><em>/5</em></span>
+            </div>
+            <p class="lt-mock-rank">K-Drama Subtitle Breaker</p>
+            <p class="lt-mock-ko" lang="ko">드라마 자막 돌파자</p>
+            <span class="lt-mock-pill">B1 · Following the plot</span>
+            <div class="lt-mock-foot">
+              <span>STRONG AT</span><b>Polite endings · Past tense</b>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
