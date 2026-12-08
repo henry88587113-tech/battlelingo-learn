@@ -39,7 +39,9 @@
         // the choice feedback already opens with a verdict word; strip it so the
         // final message reads "Correct. <reason>" once, not twice
         var text = (btn.dataset.feedback || "").replace(/^(Right|Correct|Yes)\.\s*/i, "");
-        if (explanation && explanation.dataset.text) {
+        // a right answer already carries its reason; the full explanation is for
+        // the learner who picked the wrong one
+        if (!isRight && explanation && explanation.dataset.text) {
           text += " " + explanation.dataset.text;
         }
         show(feedback, (isRight ? "Correct. " : "Not quite. ") + text, isRight ? "ok" : "bad");
