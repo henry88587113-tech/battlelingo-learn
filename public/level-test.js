@@ -528,7 +528,6 @@
     /* breakdown — three topics at most keeps the card readable */
     ctx.textAlign = "left";
     var maxW = W - M * 2;
-    var blockY = y + 30;
 
     function topicLine(list, fallback) {
       if (!list.length) return fallback;
@@ -537,33 +536,39 @@
       return shown.join("  ·  ") + (extra > 0 ? "  ·  +" + extra + " more" : "");
     }
 
-    ctx.font = "800 16px " + FONT;
-    spaced(ctx, "4.5px");
-    ctx.fillStyle = "rgba(255,255,255,.5)";
-    ctx.fillText("STRONG AT", M, blockY);
-    spaced(ctx, "0px");
-    blockY += 32;
+    function lines(text) {
+      return wrap(ctx, text, maxW).slice(0, 2);
+    }
+
+    var strongText = topicLine(m.strong, "Showing up and taking the test");
+    var weakText = topicLine(m.weak, "Nothing — take it to a live battle");
 
     ctx.font = "600 27px " + FONT;
-    ctx.fillStyle = "rgba(255,255,255,.94)";
-    var strongText = topicLine(m.strong, "Showing up and taking the test");
-    var strongLines = wrap(ctx, strongText, maxW).slice(0, 2);
+    var strongLines = lines(strongText);
+    var weakLines = lines(weakText);
+
+    var blockH = 34 + strongLines.length * 35 + 34 + 34 + weakLines.length * 35;
+    var blockY = Math.max(y + 34, H - 132 - 46 - blockH);
+
+    function label(text, top) {
+      ctx.font = "800 16px " + FONT;
+      spaced(ctx, "4.5px");
+      ctx.fillStyle = "rgba(255,255,255,.5)";
+      ctx.fillText(text, M, top);
+      spaced(ctx, "0px");
+      ctx.font = "600 27px " + FONT;
+      ctx.fillStyle = "rgba(255,255,255,.94)";
+    }
+
+    label("STRONG AT", blockY);
+    blockY += 34;
     strongLines.forEach(function (line, i) {
       ctx.fillText(line, M, blockY + i * 35);
     });
-    blockY += strongLines.length * 35 + 30;
+    blockY += strongLines.length * 35 + 34;
 
-    ctx.font = "800 16px " + FONT;
-    spaced(ctx, "4.5px");
-    ctx.fillStyle = "rgba(255,255,255,.5)";
-    ctx.fillText("WORK ON", M, blockY);
-    spaced(ctx, "0px");
-    blockY += 32;
-
-    ctx.font = "600 27px " + FONT;
-    ctx.fillStyle = "rgba(255,255,255,.94)";
-    var weakText = topicLine(m.weak, "Nothing — take it to a live battle");
-    var weakLines = wrap(ctx, weakText, maxW).slice(0, 2);
+    label("WORK ON", blockY);
+    blockY += 34;
     weakLines.forEach(function (line, i) {
       ctx.fillText(line, M, blockY + i * 35);
     });

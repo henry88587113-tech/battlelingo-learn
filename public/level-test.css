@@ -202,6 +202,8 @@
 .lt-scoreline span { font-size: .86rem; color: rgba(255, 255, 255, .68); font-weight: 650; letter-spacing: .04em; }
 .lt-rank .tagline { margin: 18px auto 0; max-width: 44ch; color: rgba(255, 255, 255, .82); font-size: 1rem; }
 
+.lt-rank h2:focus, .lt-prompt:focus { outline: none; }
+
 .lt-body { padding: 40px 0 20px; }
 .lt-cardbox { border: 1px solid var(--line); border-radius: 22px; padding: 22px; background: var(--surface); }
 .lt-cardbox h3 { font-size: 1.12rem; letter-spacing: -.02em; margin: 0 0 4px; }
