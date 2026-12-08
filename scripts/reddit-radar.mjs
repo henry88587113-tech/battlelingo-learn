@@ -910,7 +910,7 @@ function renderText(r) {
     `Reddit Korean question radar — ${r.generatedAt} · ${r.sources.join("+")} · ${r.subreddits.map((s) => "r/" + s).join(" + ")}`
   );
   L.push(
-    `collected ${r.stats.collected} (unique ${r.stats.unique}) · fresh ${r.stats.fresh}h<${r.windowHours} · seen ${r.stats.alreadySeen} · skipped ${r.stats.skipped} · unmatched ${r.stats.unmatched} · MATCHED ${r.stats.matched} · newest ${r.newestAgeHours}h old · ${r.elapsedMs}ms`
+    `collected ${r.stats.collected} (unique ${r.stats.unique}) · fresh ${r.stats.fresh} in ${r.windowHours}h · seen ${r.stats.alreadySeen} · skipped ${r.stats.skipped} · unmatched ${r.stats.unmatched} · MATCHED ${r.stats.matched} · newest ${r.newestAgeHours}h old · ${r.elapsedMs}ms`
   );
   if (r.sourceErrors.length) L.push(`source notes: ${r.sourceErrors.join(" | ")}`);
   L.push(`POLICY: ${POLICY.subreddit} bans AI-written posts and comments, even human-reviewed. ${POLICY.note}`);
