@@ -22,6 +22,7 @@ const DIST = path.join(ROOT, "dist");
 const site = JSON.parse(await readFile(path.join(ROOT, "data/site.json"), "utf8"));
 const { lessons } = JSON.parse(await readFile(path.join(ROOT, "data/lessons.json"), "utf8"));
 const levelTestData = JSON.parse(await readFile(path.join(ROOT, "data/level-test.json"), "utf8"));
+const dailyData = JSON.parse(await readFile(path.join(ROOT, "data/daily-questions.json"), "utf8"));
 
 const BASE = site.basePath || "";
 
@@ -37,7 +38,9 @@ async function assetVersion(file) {
 const STYLE_V = await assetVersion("styles.css");
 const SCRIPT_V = await assetVersion("app.js");
 const LT_STYLE_V = await assetVersion("level-test.css");
-const LT_SCRIPT_V = await assetVersion("level-test.js");                      // "/battlelingo-learn" on project pages, "" on a custom domain
+const LT_SCRIPT_V = await assetVersion("level-test.js");
+const DAILY_STYLE_V = await assetVersion("daily.css");
+const DAILY_SCRIPT_V = await assetVersion("daily.js");                      // "/battlelingo-learn" on project pages, "" on a custom domain
 const rel = (p) => `${BASE}${p}`;                      // in-site link
 const abs = (p) => `${site.baseUrl}${p}`;              // canonical / OG
 
@@ -123,6 +126,7 @@ function header() {
     </a>
     <nav class="head-nav" aria-label="Main">
       <a class="hide-sm" href="${rel("/#lessons")}">All lessons</a>
+      <a class="nav-daily" href="${rel("/daily/")}">Daily</a>
       <a href="${rel("/level-test/")}">Level test</a>
       <a class="btn btn-sm" href="${esc(site.playUrl)}" rel="noopener">Play<span class="hide-sm"> a Korean quiz</span></a>
     </nav>
@@ -140,6 +144,7 @@ function footer() {
       </div>
       <nav aria-label="Footer">
         <a href="${rel("/")}">Lessons</a>
+        <a href="${rel("/daily/")}">Daily challenge</a>
         <a href="${rel("/level-test/")}">Level test</a>
         <a href="${esc(site.mainSite)}" rel="noopener">battlelingo.com</a>
         <a href="${esc(site.playUrl)}" rel="noopener">Play the quiz</a>
@@ -444,6 +449,19 @@ ${header()}
     </div>
   </section>
 
+  <section class="section tight" id="daily">
+    <div class="wrap">
+      <a class="daily-band" href="${rel("/daily/")}">
+        <div>
+          <span class="eyebrow">New · every day · 15 seconds</span>
+          <h2>Today's Korean challenge</h2>
+          <p>One sentence, four choices, fifteen seconds — the same challenge for every learner today. Keep your streak, then post your time.</p>
+        </div>
+        <span class="daily-band-go">Play today's challenge →</span>
+      </a>
+    </div>
+  </section>
+
   <section class="section surface" id="level-test">
     <div class="wrap">
       <div class="level-band">
@@ -731,6 +749,256 @@ ${footer()}
 `;
 }
 
+/* ------------------------------------------------------------------ daily challenge */
+
+const dailyQuestions = dailyData.questions;
+
+for (const question of dailyQuestions) {
+  if (!Array.isArray(question.choices) || question.choices.length !== 4)
+    throw new Error(`daily: ${question.id} needs exactly 4 choices`);
+  if (question.choices.filter((choice) => !choice.why).length !== 1 || question.choices[question.answer].why)
+    throw new Error(`daily: ${question.id} must mark exactly one correct choice`);
+  if (!question.romanization || !question.explain || !question.ko || !question.prompt)
+    throw new Error(`daily: ${question.id} is missing its sentence, romanization or explanation`);
+  if (question.lesson && !getLesson(question.lesson))
+    throw new Error(`daily: ${question.id} points at unknown lesson "${question.lesson}"`);
+}
+if (dailyQuestions.length < 30) throw new Error(`daily: only ${dailyQuestions.length} questions, 30 or more needed`);
+
+const dailyFaq = [
+  {
+    q: "Is today's challenge the same for everyone?",
+    a: "Yes. The question comes from today's date, not from chance, so every learner who opens this page today gets the same sentence and the same four choices. A new one appears at midnight, your time.",
+  },
+  {
+    q: "What happens when the fifteen seconds run out?",
+    a: "The clock stops, the answer is revealed, and you can still read the explanation and share your result. Your streak counts the days you showed up, so today still counts.",
+  },
+  {
+    q: "Where is my streak saved?",
+    a: "In this browser only — no account, no cookie, no server. Clear your site data or switch devices and the streak starts again from one.",
+  },
+  {
+    q: "Can I replay today's question?",
+    a: "One attempt a day is what makes the number mean something. For unlimited practice, take the 5-question level test or play a live battle on BattleLingo.",
+  },
+];
+
+function renderDaily() {
+  const canonical = abs("/daily/");
+  const title = "Daily Korean Challenge: One Question, 15 Seconds | BattleLingo Learn";
+  const description =
+    "A new Korean question every day: one sentence, four choices, fifteen seconds. Keep your streak and share your result in one tap.";
+
+  const structured = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${canonical}#page`,
+        name: "Today's Korean challenge",
+        url: canonical,
+        inLanguage: "en",
+        description,
+        dateModified: dailyData.updated,
+        isPartOf: { "@type": "WebSite", name: site.name, url: abs("/") },
+      },
+      {
+        "@type": "LearningResource",
+        "@id": `${canonical}#challenge`,
+        name: "BattleLingo Daily — one Korean question a day",
+        description,
+        url: canonical,
+        learningResourceType: "Quiz",
+        educationalLevel: "A1 to B2",
+        teaches: "Korean grammar and everyday expressions",
+        about: { "@type": "Language", name: "Korean", alternateName: "한국어" },
+        inLanguage: "en",
+        isAccessibleForFree: true,
+        typicalAgeRange: "13-",
+        publisher: { "@type": "Organization", name: "BattleLingo", url: site.mainSite },
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${canonical}#breadcrumbs`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: site.name, item: abs("/") },
+          { "@type": "ListItem", position: 2, name: "Daily Korean challenge", item: canonical },
+        ],
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${canonical}#faq`,
+        mainEntity: dailyFaq.map((item) => ({
+          "@type": "Question",
+          name: item.q,
+          acceptedAnswer: { "@type": "Answer", text: item.a },
+        })),
+      },
+    ],
+  };
+
+  const payload = {
+    startDate: dailyData.startDate,
+    total: dailyQuestions.length,
+    shareUrl: canonical,
+    ctaUrl: site.dailyUrl,
+    lessonBase: BASE,
+    questions: dailyQuestions.map((question) => {
+      const lesson = question.lesson ? getLesson(question.lesson) : null;
+      return {
+        id: question.id,
+        level: question.level,
+        topic: question.topic,
+        prompt: question.prompt,
+        ko: question.ko,
+        choices: question.choices.map((choice) => choice.text),
+        whys: question.choices.map((choice) => choice.why || ""),
+        answer: question.answer,
+        romanization: question.romanization,
+        en: question.en,
+        explain: question.explain,
+        lesson: lesson ? { h1: lesson.h1, path: rel(lessonPath(lesson)) } : null,
+      };
+    }),
+  };
+
+  return `${head({
+    title,
+    description,
+    canonical,
+    og: {
+      type: "website",
+      title: "Today's Korean challenge — BattleLingo Daily",
+      description: "One Korean sentence, four choices, fifteen seconds. The same challenge for every learner today.",
+    },
+    jsonld: [structured],
+    css: [["/daily.css", DAILY_STYLE_V]],
+  })}
+<body>
+${header()}
+<main id="main">
+  <section class="hero daily-hero">
+    <div class="wrap inner">
+      <span class="kicker"><span class="dot"></span>Daily challenge · one question</span>
+      <h1>Today's Korean challenge</h1>
+      <p class="lede">One sentence, four choices, fifteen seconds — the same challenge for every learner today. Answer it, keep your streak, post your time.</p>
+      <div class="hero-stats daily-stats">
+        <div><strong data-daily-played>0</strong><span><i class="lg">Days played</i><i class="sm">Played</i></span></div>
+        <div><strong data-daily-streak>0</strong><span><i class="lg">Current streak</i><i class="sm">Streak</i></span></div>
+        <div><strong data-daily-best>0</strong><span><i class="lg">Best streak</i><i class="sm">Best</i></span></div>
+        <div><strong data-daily-today>—</strong><span><i class="lg">Today</i><i class="sm">Today</i></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section daily-section">
+    <div class="wrap">
+      <div class="daily-shell">
+        <div class="daily-card" data-daily>
+          <div class="daily-card-head">
+            <span class="daily-num">Challenge <b data-daily-num>1</b></span>
+            <span class="daily-date" data-daily-date></span>
+          </div>
+
+          <div class="daily-meta">
+            <span class="chip chip-level" data-daily-level>Beginner</span>
+            <span class="chip" data-daily-topic>Korean</span>
+          </div>
+
+          <div class="daily-timer" role="progressbar" aria-label="Seconds left" aria-valuemin="0" aria-valuemax="15" aria-valuenow="15" data-daily-timer>
+            <i data-daily-bar></i>
+          </div>
+          <p class="daily-clock"><span data-daily-clock>15.0</span>s left</p>
+
+          <p class="daily-prompt" data-daily-prompt></p>
+          <p class="daily-sentence" lang="ko" data-daily-sentence></p>
+
+          <div class="daily-opts" role="group" aria-label="Answer choices" data-daily-opts></div>
+
+          <div class="daily-startbox" data-daily-startbox>
+            <button class="btn daily-start" type="button" data-daily-start>Start the 15-second clock</button>
+            <p class="daily-hint">Press <kbd>Enter</kbd> to start, then <kbd>A</kbd>–<kbd>D</kbd> to answer.</p>
+          </div>
+
+          <p class="daily-feedback" role="status" aria-live="polite" data-daily-feedback></p>
+
+          <div class="daily-explain" hidden data-daily-explain>
+            <p class="daily-ko" lang="ko" data-daily-ko></p>
+            <p class="daily-ro" data-daily-ro></p>
+            <p class="daily-en" data-daily-en></p>
+            <p class="daily-why" data-daily-why></p>
+            <a class="daily-lesson" href="#" hidden data-daily-lesson>Read the full lesson <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+
+        <div class="daily-result" hidden data-daily-result>
+          <span class="daily-verdict" data-daily-verdict></span>
+          <h2 class="daily-result-title" data-daily-result-title></h2>
+          <p class="daily-result-sub" data-daily-result-sub></p>
+          <div class="daily-result-stats">
+            <div><strong data-daily-rtime>0.0s</strong><span>Your time</span></div>
+            <div><strong data-daily-rstreak>0</strong><span>Day streak</span></div>
+            <div><strong data-daily-rnext>00:00:00</strong><span>Next challenge</span></div>
+          </div>
+          <pre class="daily-share-text" data-daily-sharetext></pre>
+          <div class="daily-share-row">
+            <button class="btn daily-copy" type="button" data-daily-copy>Copy share result</button>
+            <button class="btn btn-ghost daily-native" type="button" data-daily-share hidden>Share…</button>
+          </div>
+          <p class="daily-share-note">Paste it into X, Discord or a KakaoTalk room — the link opens the same challenge for them.</p>
+          <a class="daily-cta" href="${esc(site.dailyUrl)}" rel="noopener">Play full 15s battles on BattleLingo <span aria-hidden="true">→</span></a>
+        </div>
+
+        <aside class="cta-band">
+          <h2>Fifteen seconds here. Eight seconds there.</h2>
+          <p>On BattleLingo the same grammar comes at you against a real opponent: 1v1, 2v2 and 3v3 rounds of typing, sentence order, fill in the blank and listening.</p>
+          <a class="btn" href="${esc(site.dailyUrl)}" rel="noopener">Play full 15s battles on BattleLingo →</a>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section surface" id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>How the daily challenge works</h2>
+        <p>No sign-up, no download, no reminder email — just one question waiting when you open the page.</p>
+      </div>
+      <div class="cards">
+        <div class="card"><div class="chip-row"><span class="chip chip-level">01</span></div><h3>Same question for everyone</h3><p>The sentence is chosen from today's date, not at random, so two learners comparing results answered the identical question.</p></div>
+        <div class="card"><div class="chip-row"><span class="chip chip-level">02</span></div><h3>Fifteen seconds, one shot</h3><p>A battle-length clock, then the answer and the reason why. Running out of time still counts as showing up.</p></div>
+        <div class="card"><div class="chip-row"><span class="chip chip-level">03</span></div><h3>Your streak stays on your device</h3><p>Days played, current streak, best streak and today's time live in your browser. No account, nothing to sign up for.</p></div>
+        <div class="card"><div class="chip-row"><span class="chip chip-level">04</span></div><h3>One tap to share</h3><p>Copy a Wordle-style line — challenge number, your time, your streak — and drop it anywhere your Korean friends are.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="narrow">
+      <div class="prose">
+        <h2>Questions learners ask</h2>
+        <div class="faq">
+${dailyFaq
+  .map(
+    (item) => `          <details>
+            <summary>${esc(item.q)}</summary>
+            <div class="answer">${esc(item.a)}</div>
+          </details>`
+  )
+  .join("\n")}
+        </div>
+        <p style="margin-top:30px"><a class="btn btn-ghost" href="${rel("/level-test/")}">Take the 5-question level test</a> <a class="btn btn-ghost" href="${rel("/#lessons")}">Browse the lessons</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+<script type="application/json" id="daily-data">${JSON.stringify(payload).replace(/</g, "\\u003c")}</script>
+<script src="${rel("/daily.js")}?v=${DAILY_SCRIPT_V}" defer></script>
+${footer()}
+`;
+}
+
 /* ------------------------------------------------------------------ other files */
 
 function render404() {
@@ -760,6 +1028,7 @@ ${footer()}
 function renderSitemap() {
   const urls = [
     `<url><loc>${abs("/")}</loc><lastmod>${site.updated}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>`,
+    `<url><loc>${abs("/daily/")}</loc><lastmod>${site.updated}</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>`,
     `<url><loc>${abs("/level-test/")}</loc><lastmod>${site.updated}</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>`,
     ...lessons.map(
       (lesson) =>
@@ -785,6 +1054,8 @@ await rm(DIST, { recursive: true, force: true });
 await mkdir(DIST, { recursive: true });
 
 await writeFile(path.join(DIST, "index.html"), renderIndex());
+await mkdir(path.join(DIST, "daily"), { recursive: true });
+await writeFile(path.join(DIST, "daily", "index.html"), renderDaily());
 await mkdir(path.join(DIST, "level-test"), { recursive: true });
 await writeFile(path.join(DIST, "level-test", "index.html"), renderLevelTest());
 for (const [i, lesson] of lessons.entries()) {
@@ -800,12 +1071,12 @@ await writeFile(path.join(DIST, ".nojekyll"), "");
 
 // assets
 const publicDir = path.join(ROOT, "public");
-for (const file of ["styles.css", "app.js", "favicon.svg", "og.png", "level-test.css", "level-test.js"]) {
+for (const file of ["styles.css", "app.js", "favicon.svg", "og.png", "level-test.css", "level-test.js", "daily.css", "daily.js"]) {
   const from = path.join(publicDir, file);
   if (existsSync(from)) await cp(from, path.join(DIST, file));
 }
 
-const pages = lessons.length + 3;
-console.log(`Built ${pages} pages (1 index, 1 level test, ${lessons.length} lessons, 1 404) into dist/`);
+const pages = lessons.length + 4;
+console.log(`Built ${pages} pages (1 index, 1 daily challenge, 1 level test, ${lessons.length} lessons, 1 404) into dist/`);
 console.log(`  base path: ${BASE || "(root)"}`);
 console.log(`  canonical: ${abs("/")}`);

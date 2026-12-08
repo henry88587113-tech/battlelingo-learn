@@ -1,0 +1,816 @@
+{
+  "updated": "2026-12-09",
+  "startDate": "2026-12-09",
+  "questions": [
+    {
+      "id": "object-particle-eul",
+      "level": "Beginner",
+      "topic": "Object particles",
+      "lesson": "eul-reul-object-particle",
+      "prompt": "“I drink water.” Which particle goes in the gap?",
+      "ko": "물___ 마셔요.",
+      "choices": [
+        { "text": "이", "why": "이/가 marks the subject — with 이, the water would be the one drinking." },
+        { "text": "을", "why": "" },
+        { "text": "에", "why": "에 marks a place or a time, not the thing an action lands on." },
+        { "text": "와", "why": "와 joins two nouns (“and / with”); it never marks an object." }
+      ],
+      "answer": 1,
+      "romanization": "mul-eul masyeoyo.",
+      "en": "I drink water.",
+      "explain": "물 ends in a consonant (ㄹ), so the object particle is 을. The object is the thing the action lands on: 마시다 needs something to drink, and that thing takes 을/를."
+    },
+    {
+      "id": "object-particle-reul",
+      "level": "Beginner",
+      "topic": "Object particles",
+      "lesson": "eul-reul-object-particle",
+      "prompt": "“I watch a movie.” Which particle goes in the gap?",
+      "ko": "영화___ 봐요.",
+      "choices": [
+        { "text": "가", "why": "가 marks the subject — the movie isn't the one watching." },
+        { "text": "를", "why": "" },
+        { "text": "에서", "why": "에서 marks where an action happens, not what it happens to." },
+        { "text": "도", "why": "도 means “also” and replaces 이/가 or 은/는 — it doesn't mark an object." }
+      ],
+      "answer": 1,
+      "romanization": "yeonghwa-reul bwayo.",
+      "en": "I watch a movie.",
+      "explain": "영화 ends in a vowel (화), so the object particle is 를. Same job as 을, different shape: 을 after a consonant, 를 after a vowel."
+    },
+    {
+      "id": "subject-particle-i",
+      "level": "Beginner",
+      "topic": "Subject particles",
+      "lesson": "isseoyo-eopseoyo-have-and-exist",
+      "prompt": "“There is a pen on the desk.” Which particle marks the thing that exists?",
+      "ko": "책상 위에 펜___ 있어요.",
+      "choices": [
+        { "text": "를", "why": "를 marks the object of an action — 있어요 has no object." },
+        { "text": "이", "why": "" },
+        { "text": "에", "why": "에 already marks the place (위에). The pen needs the subject particle." },
+        { "text": "만", "why": "만 means “only”. It would change the sentence to “only a pen”." }
+      ],
+      "answer": 1,
+      "romanization": "chaeksang wie pen-i isseoyo.",
+      "en": "There is a pen on the desk.",
+      "explain": "With 있어요 / 없어요 the thing that exists or is missing takes 이/가. 펜 ends in a consonant (ㄴ), so it is 이."
+    },
+    {
+      "id": "subject-particle-ga",
+      "level": "Beginner",
+      "topic": "Subject particles",
+      "lesson": "eun-neun-vs-i-ga",
+      "prompt": "“The cat is sleeping.” Which particle goes in the gap?",
+      "ko": "고양이___ 자고 있어요.",
+      "choices": [
+        { "text": "가", "why": "" },
+        { "text": "를", "why": "를 would make the cat the thing being slept — it marks an object, not the doer." },
+        { "text": "에", "why": "에 marks a place or time. There's no place in this sentence." },
+        { "text": "와", "why": "와 means “and / with” and needs a second noun." }
+      ],
+      "answer": 0,
+      "romanization": "goyang-i-ga jago isseoyo.",
+      "en": "The cat is sleeping.",
+      "explain": "고양이 ends in a vowel, so the subject particle is 가. 이/가 points at the one doing the action — here, the cat."
+    },
+    {
+      "id": "topic-particle-neun",
+      "level": "Beginner",
+      "topic": "Topic particles",
+      "lesson": "eun-neun-vs-i-ga",
+      "prompt": "“As for me, I'm a student.” Which particle sets the topic?",
+      "ko": "저___ 학생이에요.",
+      "choices": [
+        { "text": "가", "why": "가 would answer “who?” — fine in a different sentence, but it doesn't set the topic." },
+        { "text": "는", "why": "" },
+        { "text": "를", "why": "를 marks an object. 학생이에요 has no object." },
+        { "text": "에", "why": "에 marks place or time only." }
+      ],
+      "answer": 1,
+      "romanization": "jeo-neun haksaeng-ieyo.",
+      "en": "I'm a student.",
+      "explain": "는 says “as for this one…” and sets what the sentence is about. It also carries a hint of contrast (me, as opposed to someone else). 이/가 would simply identify the subject."
+    },
+    {
+      "id": "particle-do-also",
+      "level": "Beginner",
+      "topic": "Also & only",
+      "lesson": "eun-neun-vs-i-ga",
+      "prompt": "“I like coffee too.” Which particle means “also”?",
+      "ko": "저___ 커피를 좋아해요.",
+      "choices": [
+        { "text": "만", "why": "만 means “only” — the opposite of what this sentence says." },
+        { "text": "도", "why": "" },
+        { "text": "는", "why": "는 sets the topic but doesn't add “also”." },
+        { "text": "가", "why": "가 marks the subject; it adds no “also”." }
+      ],
+      "answer": 1,
+      "romanization": "jeo-do keopi-reul joahaeyo.",
+      "en": "I like coffee too.",
+      "explain": "도 replaces 이/가 or 은/는 to mean “also / too”: 저도 = me too. You can't stack them (저는도 ✗)."
+    },
+    {
+      "id": "particle-man-only",
+      "level": "Beginner",
+      "topic": "Also & only",
+      "lesson": "eul-reul-object-particle",
+      "prompt": "“I only drink water.” Which particle means “only”?",
+      "ko": "물___ 마셔요.",
+      "choices": [
+        { "text": "도", "why": "도 means “also”, not “only”." },
+        { "text": "만", "why": "" },
+        { "text": "를", "why": "를 marks the object but says nothing about “only”." },
+        { "text": "에", "why": "에 marks place or time." }
+      ],
+      "answer": 1,
+      "romanization": "mul-man masyeoyo.",
+      "en": "I drink only water.",
+      "explain": "만 attaches right after a noun to mean “only”. It takes the place of the object particle here: 물만, not 물을만."
+    },
+    {
+      "id": "place-e-destination",
+      "level": "Beginner",
+      "topic": "Place particles",
+      "lesson": "e-vs-eseo",
+      "prompt": "“I go to school.” Which particle marks the destination?",
+      "ko": "학교___ 가요.",
+      "choices": [
+        { "text": "에서", "why": "에서 is “at / from” — the place an action happens, not where you're heading." },
+        { "text": "에", "why": "" },
+        { "text": "부터", "why": "부터 marks a starting point in time — “from nine o'clock”." },
+        { "text": "만", "why": "만 means “only”." }
+      ],
+      "answer": 1,
+      "romanization": "hakgyo-e gayo.",
+      "en": "I go to school.",
+      "explain": "에 marks where you go and where something is. The contrast to remember: 학교에 가요 (go to school) vs 학교에서 공부해요 (study at school)."
+    },
+    {
+      "id": "place-eseo-action",
+      "level": "Beginner",
+      "topic": "Place particles",
+      "lesson": "e-vs-eseo",
+      "prompt": "“I eat lunch at school.” Where does the eating happen?",
+      "ko": "학교___ 점심을 먹어요.",
+      "choices": [
+        { "text": "에", "why": "에 marks a destination or existence, not where an action takes place." },
+        { "text": "에서", "why": "" },
+        { "text": "를", "why": "를 marks the object (점심을 already has it)." },
+        { "text": "까지", "why": "까지 means “until / up to”." }
+      ],
+      "answer": 1,
+      "romanization": "hakgyo-eseo jeomsim-eul meogeoyo.",
+      "en": "I eat lunch at school.",
+      "explain": "Use 에서 for the place where an action happens: 학교에서 먹어요 = eat at school. 에 would only say where school is, or where you are going."
+    },
+    {
+      "id": "time-e-particle",
+      "level": "Beginner",
+      "topic": "Time particles",
+      "lesson": "e-vs-eseo",
+      "prompt": "“I meet a friend at seven.” Which particle goes with the time?",
+      "ko": "일곱 시___ 친구를 만나요.",
+      "choices": [
+        { "text": "에", "why": "" },
+        { "text": "에서", "why": "에서 is for places — and for “from” a place." },
+        { "text": "부터", "why": "부터 means “from” a starting time, so it needs a range (부터 … 까지)." },
+        { "text": "까지", "why": "까지 means “until”, the end of a range." }
+      ],
+      "answer": 0,
+      "romanization": "ilgop si-e chingu-reul mannayo.",
+      "en": "I meet a friend at seven.",
+      "explain": "Clock times, days and months take 에: 일곱 시에, 월요일에, 삼월에. It's the same 에 that marks a destination — a point in time works like a point in space."
+    },
+    {
+      "id": "time-buteo-kkaji",
+      "level": "Beginner",
+      "topic": "Time particles",
+      "lesson": "e-vs-eseo",
+      "prompt": "“I work from nine to six.” Which particle means “from”?",
+      "ko": "아홉 시___ 여섯 시까지 일해요.",
+      "choices": [
+        { "text": "부터", "why": "" },
+        { "text": "까지", "why": "까지 is already at the end of the sentence — it means “until”." },
+        { "text": "에", "why": "에 marks a point in time, not the start of a range." },
+        { "text": "에서", "why": "에서 can mean “from” only with places, not clock times." }
+      ],
+      "answer": 0,
+      "romanization": "ahop si-buteo yeoseot si-kkaji ilhaeyo.",
+      "en": "I work from nine to six.",
+      "explain": "부터 … 까지 is the pair for “from … until”. With places, “from” is 에서 instead: 서울에서 부산까지 (from Seoul to Busan)."
+    },
+    {
+      "id": "with-wa-gwa",
+      "level": "Beginner",
+      "topic": "And & with",
+      "lesson": "gwa-wa-hago-and-with",
+      "prompt": "“I went together with a friend.” Which particle fits after 친구?",
+      "ko": "친구___ 같이 갔어요.",
+      "choices": [
+        { "text": "와", "why": "" },
+        { "text": "과", "why": "과 means the same thing, but it follows a noun ending in a consonant — 친구 ends in a vowel." },
+        { "text": "을", "why": "을 marks an object; it can't mean “with”." },
+        { "text": "에", "why": "에 marks place or time." }
+      ],
+      "answer": 0,
+      "romanization": "chingu-wa gachi gasseoyo.",
+      "en": "I went together with a friend.",
+      "explain": "와/과 means “and / with”: 와 after a vowel, 과 after a consonant. 하고 and (이)랑 do exactly the same job and are more common in speech."
+    },
+    {
+      "id": "direction-euro",
+      "level": "Intermediate",
+      "topic": "Direction particles",
+      "lesson": "euro-direction-particle",
+      "prompt": "“Go this way.” Which particle fits after 이쪽?",
+      "ko": "이쪽___ 가세요.",
+      "choices": [
+        { "text": "로", "why": "로 is the same particle, but it follows a vowel — 이쪽 ends in a consonant (ㄱ)." },
+        { "text": "으로", "why": "" },
+        { "text": "에서", "why": "에서 marks where an action happens, not the direction of movement." },
+        { "text": "를", "why": "를 marks an object, not a direction." }
+      ],
+      "answer": 1,
+      "romanization": "ijjok-euro gaseyo.",
+      "en": "Go this way.",
+      "explain": "(으)로 marks direction or means: 으로 after a consonant (이쪽으로), 로 after a vowel (서울로). ㄹ behaves like a vowel here — 서울로."
+    },
+    {
+      "id": "direction-ro-means",
+      "level": "Intermediate",
+      "topic": "Direction particles",
+      "lesson": "euro-direction-particle",
+      "prompt": "“I go to work by subway.” Which particle fits after 지하철?",
+      "ko": "지하철___ 회사에 가요.",
+      "choices": [
+        { "text": "으로", "why": "으로 means the same, but 지하철 ends in a vowel (ㄹ) — so it takes 로." },
+        { "text": "로", "why": "" },
+        { "text": "에", "why": "에 would mark a destination, but the destination is already 회사에." },
+        { "text": "에서", "why": "에서 would mean “at the subway”." }
+      ],
+      "answer": 1,
+      "romanization": "jihacheol-lo hoesa-e gayo.",
+      "en": "I go to work by subway.",
+      "explain": "(으)로 also marks the means or tool: 지하철로 (by subway), 한국어로 (in Korean), 카드로 (by card)."
+    },
+    {
+      "id": "polite-eoyo",
+      "level": "Beginner",
+      "topic": "Polite endings",
+      "lesson": "a-eo-yeoyo-polite-speech",
+      "prompt": "Your friend's mother asks if you eat. Answer politely: “Yes, I eat.”",
+      "ko": "네, 밥을 ___.",
+      "choices": [
+        { "text": "먹다", "why": "먹다 is the dictionary form — the word in a dictionary, never said to a person." },
+        { "text": "먹어요", "why": "" },
+        { "text": "먹었어요", "why": "That's the past tense: “I ate.”" },
+        { "text": "먹을 거예요", "why": "That's the future: “I will eat.”" }
+      ],
+      "answer": 1,
+      "romanization": "ne, bab-eul meogeoyo.",
+      "en": "Yes, I eat.",
+      "explain": "Take the stem 먹- and add -어요 → 먹어요. This -아요/-어요 form is polite without being stiff, and it works in cafés, shops and family dinners alike."
+    },
+    {
+      "id": "polite-hada",
+      "level": "Beginner",
+      "topic": "Polite endings",
+      "lesson": "a-eo-yeoyo-polite-speech",
+      "prompt": "“I study Korean every day.” Pick the polite present tense.",
+      "ko": "매일 한국어를 ___.",
+      "choices": [
+        { "text": "공부해요", "why": "" },
+        { "text": "공부하다", "why": "That's the dictionary form. It has no polite ending at all." },
+        { "text": "공부하고", "why": "하고 means “and (then)” — it links two actions, it doesn't finish a sentence." },
+        { "text": "공부했어요", "why": "That's the past: “I studied”." }
+      ],
+      "answer": 0,
+      "romanization": "maeil hangugeo-reul gongbuhaeyo.",
+      "en": "I study Korean every day.",
+      "explain": "하다 verbs are the easiest: 하 → 해요. 공부하다 → 공부해요. Same pattern for 좋아하다 → 좋아해요, 일하다 → 일해요."
+    },
+    {
+      "id": "copula-ieyo",
+      "level": "Beginner",
+      "topic": "Polite endings",
+      "lesson": "a-eo-yeoyo-polite-speech",
+      "prompt": "“I'm an office worker.” Choose the polite ending that fits 회사원.",
+      "ko": "저는 회사원___.",
+      "choices": [
+        { "text": "이에요", "why": "" },
+        { "text": "예요", "why": "예요 is the same ending, but it follows a vowel — 회사원 ends in a consonant (ㄴ)." },
+        { "text": "이예요", "why": "이예요 is a common misspelling — it's not a real form." },
+        { "text": "이다", "why": "이다 is the dictionary form, too blunt to say to someone." }
+      ],
+      "answer": 0,
+      "romanization": "jeo-neun hoesawon-ieyo.",
+      "en": "I'm an office worker.",
+      "explain": "The polite “to be” is 이에요 after a consonant and 예요 after a vowel: 회사원이에요, 학생이에요, 의사예요, 친구예요."
+    },
+    {
+      "id": "formal-imnida",
+      "level": "Intermediate",
+      "topic": "Formal endings",
+      "lesson": "a-eo-yeoyo-polite-speech",
+      "prompt": "At a job interview, introduce yourself formally: “I am Kim Minji.”",
+      "ko": "저는 김민지___.",
+      "choices": [
+        { "text": "입니다", "why": "" },
+        { "text": "이에요", "why": "이에요 is polite, but an interview or a presentation calls for the formal -ㅂ니다 style." },
+        { "text": "예요", "why": "Same as 이에요 — polite, not formal (and it needs a vowel)." },
+        { "text": "이야", "why": "이야 is casual banmal — only for close friends." }
+      ],
+      "answer": 0,
+      "romanization": "jeo-neun gimminji-imnida.",
+      "en": "I am Kim Minji.",
+      "explain": "-ㅂ니다 / -습니다 is the formal polite style: interviews, news, presentations, the army. 입니다 is the formal version of 이에요/예요."
+    },
+    {
+      "id": "past-bwasseoyo",
+      "level": "Beginner",
+      "topic": "Past tense",
+      "lesson": "past-tense-ass-eoss-eoyo",
+      "prompt": "“I watched a movie yesterday.”",
+      "ko": "어제 영화를 ___.",
+      "choices": [
+        { "text": "봐요", "why": "봐요 is the present: “I watch”." },
+        { "text": "봤어요", "why": "" },
+        { "text": "볼 거예요", "why": "That's the future: “I will watch”." },
+        { "text": "보세요", "why": "That's a suggestion or an instruction: “please watch”." }
+      ],
+      "answer": 1,
+      "romanization": "eoje yeonghwa-reul bwasseoyo.",
+      "en": "I watched a movie yesterday.",
+      "explain": "보다 + -았어요 → 보았어요 → 봤어요. The vowel ㅗ takes -았어요; verbs with ㅏ or ㅗ take 았, the rest take 었."
+    },
+    {
+      "id": "past-deureosseoyo",
+      "level": "Intermediate",
+      "topic": "Past tense",
+      "lesson": "past-tense-ass-eoss-eoyo",
+      "prompt": "“I listened to music.”",
+      "ko": "음악을 ___.",
+      "choices": [
+        { "text": "듣어요", "why": "듣다 is a ㄷ-irregular verb — it never becomes 듣어요." },
+        { "text": "들었어요", "why": "" },
+        { "text": "들을 거예요", "why": "That's the future: “I will listen”." },
+        { "text": "듣었어요", "why": "The ㄷ has to change before a vowel ending — 듣었어요 isn't said." }
+      ],
+      "answer": 1,
+      "romanization": "eumak-eul deureosseoyo.",
+      "en": "I listened to music.",
+      "explain": "ㄷ-irregular: the ㄷ turns into ㄹ before a vowel. 듣다 → 들- + -었어요 = 들었어요. Same for 걷다 → 걸었어요, 묻다 → 물었어요."
+    },
+    {
+      "id": "past-chuwosseoyo",
+      "level": "Intermediate",
+      "topic": "Past tense",
+      "lesson": "past-tense-ass-eoss-eoyo",
+      "prompt": "“The weather was cold yesterday.”",
+      "ko": "어제 날씨가 ___.",
+      "choices": [
+        { "text": "추워요", "why": "추워요 is the present: “it's cold”." },
+        { "text": "추웠어요", "why": "" },
+        { "text": "추울 거예요", "why": "That's the future: “it will be cold”." },
+        { "text": "춥었어요", "why": "춥다 is ㅂ-irregular — the ㅂ doesn't stay before a vowel ending." }
+      ],
+      "answer": 1,
+      "romanization": "eoje nalssi-ga chuwosseoyo.",
+      "en": "The weather was cold yesterday.",
+      "explain": "ㅂ-irregular: ㅂ becomes 우 before a vowel ending. 춥다 → 추우- + -었어요 → 추웠어요. Compare 맵다 → 매웠어요, 덥다 → 더웠어요."
+    },
+    {
+      "id": "future-geoyeyo",
+      "level": "Beginner",
+      "topic": "Future tense",
+      "lesson": "a-eo-yeoyo-polite-speech",
+      "prompt": "“I will meet a friend tomorrow.”",
+      "ko": "내일 친구를 ___.",
+      "choices": [
+        { "text": "만나요", "why": "만나요 is the present: “I meet”." },
+        { "text": "만났어요", "why": "That's the past: “I met”." },
+        { "text": "만날 거예요", "why": "" },
+        { "text": "만나세요", "why": "만나세요 is honorific or an instruction: “he meets / please meet”." }
+      ],
+      "answer": 2,
+      "romanization": "naeil chingu-reul mannal geoyeyo.",
+      "en": "I will meet a friend tomorrow.",
+      "explain": "-(으)ㄹ 거예요 is the everyday polite future. 만나- ends in a vowel, so it takes -ㄹ 거예요 → 만날 거예요. After a consonant it's -을 거예요: 먹을 거예요."
+    },
+    {
+      "id": "negation-an",
+      "level": "Beginner",
+      "topic": "Negation",
+      "lesson": "an-vs-mot",
+      "prompt": "“I don't drink coffee.” You simply don't, by choice.",
+      "ko": "저는 커피를 ___.",
+      "choices": [
+        { "text": "안 마셔요", "why": "" },
+        { "text": "못 마셔요", "why": "못 means you can't — allergy, none left, not allowed." },
+        { "text": "마시지 마세요", "why": "That's an order to someone else: “don't drink”." },
+        { "text": "마셨어요", "why": "That's positive and past: “I drank”." }
+      ],
+      "answer": 0,
+      "romanization": "jeo-neun keopi-reul an masyeoyo.",
+      "en": "I don't drink coffee.",
+      "explain": "안 sits right before the verb for plain negation: 안 마셔요. It's about choice or fact, not ability — that's what 못 is for."
+    },
+    {
+      "id": "negation-mot",
+      "level": "Beginner",
+      "topic": "Negation",
+      "lesson": "an-vs-mot",
+      "prompt": "“I can't come today because I have work.”",
+      "ko": "오늘은 일이 있어서 ___.",
+      "choices": [
+        { "text": "안 와요", "why": "안 와요 sounds like you're choosing not to come." },
+        { "text": "못 와요", "why": "" },
+        { "text": "오지 마세요", "why": "That's telling someone else not to come." },
+        { "text": "왔어요", "why": "That's past and positive: “I came”." }
+      ],
+      "answer": 1,
+      "romanization": "oneul-eun il-i isseoseo mot wayo.",
+      "en": "I can't come today because I have work.",
+      "explain": "못 = cannot, because circumstances block you. Work is the blocker, so 못 와요. In speech many people say 못 와요 where English says “I can't make it”."
+    },
+    {
+      "id": "negation-long",
+      "level": "Intermediate",
+      "topic": "Negation",
+      "lesson": "an-vs-mot",
+      "prompt": "“I don't watch TV.” Write it with the long negative.",
+      "ko": "저는 TV를 ___.",
+      "choices": [
+        { "text": "보지 않아요", "why": "" },
+        { "text": "안 보지 않아요", "why": "That's a double negative — pick one negation, not two." },
+        { "text": "보지 마세요", "why": "That's “don't watch”, said to someone else." },
+        { "text": "못 봐요", "why": "못 봐요 means “I can't watch” — no time, no TV, not allowed." }
+      ],
+      "answer": 0,
+      "romanization": "jeo-neun TV-reul boji anayo.",
+      "en": "I don't watch TV.",
+      "explain": "The long negative is stem + -지 않아요. It means the same as 안 보아요 but sounds a little softer and more written; both are correct. Never use 안 and -지 않아요 together."
+    },
+    {
+      "id": "prohibition-maseyo",
+      "level": "Beginner",
+      "topic": "Requests & orders",
+      "lesson": "a-eo-yeoyo-polite-speech",
+      "prompt": "“Don't run in the hallway.”",
+      "ko": "복도에서 ___.",
+      "choices": [
+        { "text": "뛰지 마세요", "why": "" },
+        { "text": "안 뛰어요", "why": "That's a statement about yourself: “I don't run”." },
+        { "text": "못 뛰어요", "why": "That means “I can't run”." },
+        { "text": "뛸 거예요", "why": "That's the future: “I will run”." }
+      ],
+      "answer": 0,
+      "romanization": "bokdo-eseo ttwi-ji maseyo.",
+      "en": "Don't run in the hallway.",
+      "explain": "-지 마세요 is “please don't”. 안 and 못 describe; -지 마세요 tells someone what not to do."
+    },
+    {
+      "id": "want-gosipeoyo",
+      "level": "Beginner",
+      "topic": "Wants & plans",
+      "lesson": "a-eo-yeoyo-polite-speech",
+      "prompt": "“I want to learn Korean.”",
+      "ko": "한국어를 ___.",
+      "choices": [
+        { "text": "배우고 싶어요", "why": "" },
+        { "text": "배우고 있어요", "why": "That's “I am learning”, not “I want to learn”." },
+        { "text": "배우려고 해요", "why": "That's “I'm planning to learn” — a plan, not a wish." },
+        { "text": "배운 적이 있어요", "why": "That's “I have learned before”." }
+      ],
+      "answer": 0,
+      "romanization": "hangugeo-reul baeugo sipeoyo.",
+      "en": "I want to learn Korean.",
+      "explain": "-고 싶어요 attaches to the stem: 배우- + -고 싶어요. The person who wants is the subject — 저는 배우고 싶어요. For someone else, use -고 싶어 하다."
+    },
+    {
+      "id": "counter-jan",
+      "level": "Beginner",
+      "topic": "Counters",
+      "lesson": "eul-reul-object-particle",
+      "prompt": "At a café: “Two cups of coffee, please.”",
+      "ko": "커피 두 ___ 주세요.",
+      "choices": [
+        { "text": "잔", "why": "" },
+        { "text": "개", "why": "개 is the generic counter for things — a cup of coffee isn't counted with 개." },
+        { "text": "명", "why": "명 counts people." },
+        { "text": "마리", "why": "마리 counts animals." }
+      ],
+      "answer": 0,
+      "romanization": "keopi du jan juseyo.",
+      "en": "Two cups of coffee, please.",
+      "explain": "Drinks are counted with 잔 (cups/glasses): 한 잔, 두 잔. The other counters you'll hear daily: 개 (things), 명 (people), 마리 (animals), 권 (books), 병 (bottles), 장 (flat things)."
+    },
+    {
+      "id": "counter-myeong",
+      "level": "Beginner",
+      "topic": "Counters",
+      "lesson": "eul-reul-object-particle",
+      "prompt": "“Three students came.”",
+      "ko": "학생 세 ___ 왔어요.",
+      "choices": [
+        { "text": "명", "why": "" },
+        { "text": "마리", "why": "마리 counts animals, not people." },
+        { "text": "잔", "why": "잔 counts cups of drink." },
+        { "text": "권", "why": "권 counts books." }
+      ],
+      "answer": 0,
+      "romanization": "haksaeng se myeong wasseoyo.",
+      "en": "Three students came.",
+      "explain": "People are counted with 명. For people you respect, the honorific counter is 분: 선생님 세 분. The native numbers one to four change before a counter: 한, 두, 세, 네."
+    },
+    {
+      "id": "counter-gae",
+      "level": "Beginner",
+      "topic": "Counters",
+      "lesson": "eul-reul-object-particle",
+      "prompt": "“I bought three apples.”",
+      "ko": "사과 세 ___ 샀어요.",
+      "choices": [
+        { "text": "개", "why": "" },
+        { "text": "명", "why": "명 counts people." },
+        { "text": "마리", "why": "마리 counts animals." },
+        { "text": "병", "why": "병 counts bottles." }
+      ],
+      "answer": 0,
+      "romanization": "sagwa se gae sasseoyo.",
+      "en": "I bought three apples.",
+      "explain": "개 is the general counter for objects — when in doubt about a thing, 개 is usually safe. 사과 세 개 = three apples."
+    },
+    {
+      "id": "exist-eopseoyo",
+      "level": "Beginner",
+      "topic": "Existence",
+      "lesson": "isseoyo-eopseoyo-have-and-exist",
+      "prompt": "“I don't have time.”",
+      "ko": "시간이 ___.",
+      "choices": [
+        { "text": "없어요", "why": "" },
+        { "text": "있어요", "why": "있어요 means the opposite: “there is / I have”." },
+        { "text": "아니에요", "why": "아니에요 is “it's not” — used for nouns (학생이 아니에요)." },
+        { "text": "안 해요", "why": "안 해요 is “I don't do (it)” — it needs an action verb." }
+      ],
+      "answer": 0,
+      "romanization": "sigan-i eopseoyo.",
+      "en": "I don't have time.",
+      "explain": "없어요 covers “there isn't”, “I don't have” and “not be somewhere”. It's the partner of 있어요, and both take 이/가 on the thing that exists."
+    },
+    {
+      "id": "have-isseoyo",
+      "level": "Beginner",
+      "topic": "Existence",
+      "lesson": "isseoyo-eopseoyo-have-and-exist",
+      "prompt": "“The cat is in the room.”",
+      "ko": "고양이가 방에 ___.",
+      "choices": [
+        { "text": "있어요", "why": "" },
+        { "text": "없어요", "why": "없어요 means the cat is not there." },
+        { "text": "살아요", "why": "살아요 means “lives” — it would say the cat lives in the room, not where it is now." },
+        { "text": "계세요", "why": "계세요 is the honorific of 있어요 — for people you respect, not a cat." }
+      ],
+      "answer": 0,
+      "romanization": "goyang-i-ga bang-e isseoyo.",
+      "en": "The cat is in the room.",
+      "explain": "있어요 also means “be somewhere”: the place takes 에, the thing takes 이/가. 고양이가 방에 있어요 = the cat is in the room."
+    },
+    {
+      "id": "like-joahaeyo",
+      "level": "Intermediate",
+      "topic": "Liking",
+      "lesson": "joayo-vs-joahaeyo",
+      "prompt": "“I like kimchi.”",
+      "ko": "저는 김치를 ___.",
+      "choices": [
+        { "text": "좋아해요", "why": "" },
+        { "text": "좋아요", "why": "좋아요 describes the thing as good (“kimchi is good”) and takes 이/가, not 을/를." },
+        { "text": "맛있어요", "why": "맛있어요 means “it's delicious” — about the food, not about you." },
+        { "text": "싫어요", "why": "싫어요 is “I dislike it” — the opposite." }
+      ],
+      "answer": 0,
+      "romanization": "jeo-neun kimchi-reul joahaeyo.",
+      "en": "I like kimchi.",
+      "explain": "좋아하다 is a verb and takes an object: 김치를 좋아해요. 좋아요 is an adjective about the thing: 김치가 좋아요 = kimchi is good / I like kimchi. Both are correct Korean, different grammar."
+    },
+    {
+      "id": "read-yeongeop-jung",
+      "level": "Intermediate",
+      "topic": "Reading Korean",
+      "lesson": null,
+      "prompt": "The sign on a shop door says 영업 중. What does it mean?",
+      "ko": "영업 중",
+      "choices": [
+        { "text": "Open for business", "why": "" },
+        { "text": "Closed for the day", "why": "That's 휴무 or 영업 종료." },
+        { "text": "Under renovation", "why": "That's 공사 중." },
+        { "text": "Staff wanted", "why": "That's 구인 중 or 직원 모집." }
+      ],
+      "answer": 0,
+      "romanization": "yeong-eop jung",
+      "en": "Currently open for business",
+      "explain": "영업 = business / trade, 중 = in the middle of. Together: “in business right now”. You'll see the same 중 in 공사 중 (under construction), 회의 중 (in a meeting) and 준비 중 (getting ready)."
+    },
+    {
+      "id": "read-cheoncheonhi",
+      "level": "Beginner",
+      "topic": "Everyday Korean",
+      "lesson": "a-eo-yeoyo-polite-speech",
+      "prompt": "Your teacher says 천천히 말해 주세요. What are they asking?",
+      "ko": "천천히 말해 주세요.",
+      "choices": [
+        { "text": "Please speak slowly", "why": "" },
+        { "text": "Please speak louder", "why": "That's 크게 말해 주세요." },
+        { "text": "Please say it again", "why": "That's 다시 말해 주세요." },
+        { "text": "Please write it down", "why": "That's 적어 주세요." }
+      ],
+      "answer": 0,
+      "romanization": "cheoncheonhi malhae juseyo.",
+      "en": "Please speak slowly.",
+      "explain": "천천히 = slowly, 말하다 = to speak, -아/어 주세요 = please do it for me. A phrase you'll use in every first Korean conversation."
+    },
+    {
+      "id": "read-geollil-geot-gata",
+      "level": "Advanced",
+      "topic": "Everyday nuance",
+      "lesson": null,
+      "prompt": "A coworker says 시간이 좀 걸릴 것 같아요. What are they telling you?",
+      "ko": "시간이 좀 걸릴 것 같아요.",
+      "choices": [
+        { "text": "It will take a bit of time", "why": "" },
+        { "text": "It's already finished", "why": "That would be 벌써 끝났어요." },
+        { "text": "It will be quick", "why": "좀 걸릴 means it will take some time, not a moment." },
+        { "text": "I have no idea how", "why": "That would be 잘 모르겠어요." }
+      ],
+      "answer": 0,
+      "romanization": "sigan-i jom geollil geot gatayo.",
+      "en": "It looks like it'll take a little time.",
+      "explain": "걸리다 = to take (time). -(으)ㄹ 것 같아요 = “it seems / I think it will” — the soft way to say something isn't ready yet without promising a deadline."
+    },
+    {
+      "id": "obligation-yahaeyo",
+      "level": "Intermediate",
+      "topic": "Obligation",
+      "lesson": "a-eo-yeoyo-polite-speech",
+      "prompt": "“I have to go now.”",
+      "ko": "이제 ___.",
+      "choices": [
+        { "text": "가야 해요", "why": "" },
+        { "text": "가도 돼요", "why": "-아/어도 돼요 is permission: “I may go”." },
+        { "text": "가지 마세요", "why": "That's “don't go”, said to someone else." },
+        { "text": "갈까요", "why": "That's a suggestion: “shall we go?”" }
+      ],
+      "answer": 0,
+      "romanization": "ije gaya haeyo.",
+      "en": "I have to go now.",
+      "explain": "-아/어야 해요 = must / have to. 가- + -아야 해요 → 가야 해요. Stronger and more formal: -아/어야 합니다."
+    },
+    {
+      "id": "permission-dwaeyo",
+      "level": "Intermediate",
+      "topic": "Permission",
+      "lesson": "a-eo-yeoyo-polite-speech",
+      "prompt": "“May I sit here?”",
+      "ko": "여기 앉___ 돼요?",
+      "choices": [
+        { "text": "아도", "why": "" },
+        { "text": "어도", "why": "The stem 앉- has ㅏ, so it takes -아도, not -어도." },
+        { "text": "아서", "why": "-아/어서 gives a reason, not permission." },
+        { "text": "으면", "why": "-(으)면 is “if / when”." }
+      ],
+      "answer": 0,
+      "romanization": "yeogi anja-do dwaeyo?",
+      "en": "May I sit here?",
+      "explain": "-아/어도 돼요 asks or gives permission: “it's okay if…”. 앉다 → 앉아도 돼요. The answer yes is 네, 돼요; no is 안 돼요."
+    },
+    {
+      "id": "prohibition-myeon-an-dwaeyo",
+      "level": "Intermediate",
+      "topic": "Prohibition",
+      "lesson": "a-eo-yeoyo-polite-speech",
+      "prompt": "“You must not be late.”",
+      "ko": "약속 시간에 늦___ 안 돼요.",
+      "choices": [
+        { "text": "으면", "why": "" },
+        { "text": "어서", "why": "-어서 is “because” — 늦어서 안 돼요 would mean “it's not okay because it's late”." },
+        { "text": "지만", "why": "-지만 is “but”." },
+        { "text": "고", "why": "-고 just lists: “late and …”." }
+      ],
+      "answer": 0,
+      "romanization": "yaksok sigan-e neujeumyeon an dwaeyo.",
+      "en": "You must not be late.",
+      "explain": "-(으)면 안 돼요 = must not. 늦- ends in a consonant, so -으면: 늦으면 안 돼요. It's a rule, softer than a direct order."
+    },
+    {
+      "id": "suggestion-lkkayo",
+      "level": "Intermediate",
+      "topic": "Suggestions",
+      "lesson": "a-eo-yeoyo-polite-speech",
+      "prompt": "“Shall we go together?”",
+      "ko": "같이 ___?",
+      "choices": [
+        { "text": "갈까요", "why": "" },
+        { "text": "가요", "why": "가요 is a plain statement: “we go”." },
+        { "text": "갔어요", "why": "That's the past: “we went”." },
+        { "text": "가세요", "why": "가세요 is “please go” — an instruction to the other person." }
+      ],
+      "answer": 0,
+      "romanization": "gachi galkkayo?",
+      "en": "Shall we go together?",
+      "explain": "-(으)ㄹ까요? asks for the listener's opinion: “shall we / shall I?”. 가- + -ㄹ까요 → 갈까요. It softens a suggestion into a question."
+    },
+    {
+      "id": "reason-eoseo",
+      "level": "Intermediate",
+      "topic": "Reasons & contrast",
+      "lesson": "a-eo-yeoyo-polite-speech",
+      "prompt": "“I was late, so I took a taxi.”",
+      "ko": "늦___ 택시를 탔어요.",
+      "choices": [
+        { "text": "어서", "why": "" },
+        { "text": "으면", "why": "-(으)면 is “if / when”, not “because”." },
+        { "text": "지만", "why": "-지만 is “but” — the opposite of a reason." },
+        { "text": "고", "why": "-고 just adds a clause: “late and took a taxi”." }
+      ],
+      "answer": 0,
+      "romanization": "neujeoseo taeksi-reul tasseoyo.",
+      "en": "I was late, so I took a taxi.",
+      "explain": "-아/어서 gives a reason: 늦- + -어서 → 늦어서. Don't put a tense on the first clause — 늦었어서 ✗, just 늦어서. It can't be followed by an order either."
+    },
+    {
+      "id": "contrast-jiman",
+      "level": "Intermediate",
+      "topic": "Reasons & contrast",
+      "lesson": "a-eo-yeoyo-polite-speech",
+      "prompt": "“It's expensive, but it's delicious.”",
+      "ko": "___ 맛있어요.",
+      "choices": [
+        { "text": "비싸지만", "why": "" },
+        { "text": "비싸서", "why": "-아/어서 is “because” — that would say it's delicious because it's expensive." },
+        { "text": "비싸도", "why": "-아/어도 is “even if” — it sets up a decision or a surprising result (“even if it's expensive, I'll buy it”), not a plain compliment." },
+        { "text": "비싸요", "why": "That just ends the sentence: “it's expensive”. No contrast." }
+      ],
+      "answer": 0,
+      "romanization": "bissajiman masisseoyo.",
+      "en": "It's expensive, but it's delicious.",
+      "explain": "-지만 attaches to the stem and means “but / although”: 비싸- + -지만. It's the polite way to disagree or to balance a compliment."
+    },
+    {
+      "id": "ability-su-isseoyo",
+      "level": "Intermediate",
+      "topic": "Ability",
+      "lesson": "a-eo-yeoyo-polite-speech",
+      "prompt": "“I can speak a little Korean.”",
+      "ko": "한국어를 조금 ___.",
+      "choices": [
+        { "text": "말할 수 있어요", "why": "" },
+        { "text": "말해야 해요", "why": "-아/어야 해요 is “must speak”." },
+        { "text": "말하지 마세요", "why": "That's “don't speak”, said to someone else." },
+        { "text": "말할 거예요", "why": "That's the future: “I will speak”." }
+      ],
+      "answer": 0,
+      "romanization": "hangugeo-reul jogeum malhal su isseoyo.",
+      "en": "I can speak a little Korean.",
+      "explain": "-(으)ㄹ 수 있어요 = can. 말하- + -ㄹ 수 있어요 → 말할 수 있어요. The negative is -(으)ㄹ 수 없어요, and 못 covers the same ground in one syllable."
+    },
+    {
+      "id": "honorific-deuseyo",
+      "level": "Advanced",
+      "topic": "Honorifics",
+      "lesson": "a-eo-yeoyo-polite-speech",
+      "prompt": "Talking about your grandmother: “Grandmother is eating.”",
+      "ko": "할머니께서 진지를 ___.",
+      "choices": [
+        { "text": "드세요", "why": "" },
+        { "text": "먹어요", "why": "먹어요 is fine for yourself, but it doesn't honour the person you're talking about." },
+        { "text": "먹었어요", "why": "Same problem, and it's past tense." },
+        { "text": "드실 수 있어요", "why": "That means “she can eat” — a statement about ability, not what she's doing." }
+      ],
+      "answer": 0,
+      "romanization": "halmeoni-kkeseo jinji-reul deuseyo.",
+      "en": "Grandmother is eating.",
+      "explain": "For someone you respect, three things change: the subject particle becomes 께서, the verb becomes 드시다, and the meal is called 진지. 드세요 is the polite present of 드시다."
+    },
+    {
+      "id": "honorific-gyeseyo",
+      "level": "Advanced",
+      "topic": "Honorifics",
+      "lesson": "isseoyo-eopseoyo-have-and-exist",
+      "prompt": "“Is the teacher in the office?”",
+      "ko": "선생님께서 사무실에 ___?",
+      "choices": [
+        { "text": "계세요", "why": "" },
+        { "text": "있어요", "why": "있어요 is fine for yourself or a thing — for a teacher you use the honorific 계시다." },
+        { "text": "계셨어요", "why": "That's past: “was she in the office?”." },
+        { "text": "없어요", "why": "That's the opposite: “she's not there”." }
+      ],
+      "answer": 0,
+      "romanization": "seonsaengnim-kkeseo samusil-e gyeseyo?",
+      "en": "Is the teacher in the office?",
+      "explain": "계시다 is the honorific of 있다. With 께서, both the particle and the verb are raised. The same pair appears in 식사하세요 (please eat) and 주무세요 (please sleep)."
+    }
+  ]
+}

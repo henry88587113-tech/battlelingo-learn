@@ -159,6 +159,59 @@ if (!(await exists(ltFile))) {
   }
 }
 
+// daily challenge
+const dailyFile = path.join(DIST, "daily", "index.html");
+if (!(await exists(dailyFile))) {
+  fail("missing daily challenge page");
+} else {
+  await checkPage(dailyFile, { expectQuiz: false });
+  const html = await readFile(dailyFile, "utf8");
+  if (!html.includes("data-daily")) fail("daily: challenge card missing");
+  if (!html.includes("data-daily-timer")) fail("daily: countdown bar missing");
+  if (!html.includes("data-daily-start")) fail("daily: start button missing");
+  if (!html.includes("data-daily-copy")) fail("daily: copy share result button missing");
+  if (!html.includes('aria-live="polite"')) fail("daily: feedback lacks aria-live");
+  if (!html.includes(site.dailyUrl.replace(/&/g, "&amp;"))) fail("daily: CTA with the daily_challenge campaign is missing");
+  if (html.indexOf(`href="${base}/daily/"`) === -1) fail("daily: page is not linked from the header");
+
+  const payloadMatch = html.match(/<script type="application\/json" id="daily-data">([\s\S]*?)<\/script>/);
+  if (!payloadMatch) {
+    fail("daily: question payload missing");
+  } else {
+    let payload;
+    try {
+      payload = JSON.parse(payloadMatch[1]);
+    } catch (error) {
+      fail(`daily: question payload is not valid JSON (${error.message})`);
+    }
+    if (payload) {
+      const questions = payload.questions || [];
+      if (questions.length < 30) fail(`daily: only ${questions.length} questions in the pool (need 30+)`);
+      const ids = new Set();
+      if (!payload.startDate || !/^\d{4}-\d{2}-\d{2}$/.test(payload.startDate)) fail("daily: startDate is missing or malformed");
+      if (!payload.shareUrl || !payload.shareUrl.endsWith("/daily/")) fail("daily: shareUrl is not the daily URL");
+      for (const question of questions) {
+        if (!question.id) fail("daily: a question has no id");
+        if (ids.has(question.id)) fail(`daily: duplicate question id ${question.id}`);
+        ids.add(question.id);
+        if (!Array.isArray(question.choices) || question.choices.length !== 4)
+          fail(`daily: ${question.id} does not have 4 choices`);
+        if (new Set(question.choices || []).size !== (question.choices || []).length)
+          fail(`daily: ${question.id} repeats a choice`);
+        if (typeof question.answer !== "number" || question.answer < 0 || question.answer >= (question.choices || []).length)
+          fail(`daily: ${question.id} has an out-of-range answer`);
+        if ((question.whys || []).filter((why) => !why).length !== 1)
+          fail(`daily: ${question.id} must fill a reason for every wrong choice and none for the right one`);
+        if (!question.romanization) fail(`daily: ${question.id} has no romanization`);
+        if (!question.explain) fail(`daily: ${question.id} has no explanation`);
+        if (!question.prompt || !question.ko) fail(`daily: ${question.id} has no prompt or Korean sentence`);
+        if (question.lesson && !lessons.some((lesson) => lesson.slug && question.lesson.path.endsWith(`/${lesson.slug}/`)))
+          fail(`daily: ${question.id} links to a lesson that does not exist`);
+      }
+    }
+  }
+}
+
 // lessons
 for (const lesson of lessons) {
   const file = path.join(DIST, lesson.slug, "index.html");
@@ -174,11 +227,12 @@ for (const lesson of lessons) {
 }
 
 // supporting files
-for (const file of ["sitemap.xml", "robots.txt", "404.html", ".nojekyll", "styles.css", "app.js", "favicon.svg", "og.png", "level-test.css", "level-test.js"]) {
+for (const file of ["sitemap.xml", "robots.txt", "404.html", ".nojekyll", "styles.css", "app.js", "favicon.svg", "og.png", "level-test.css", "level-test.js", "daily.css", "daily.js"]) {
   if (!(await exists(path.join(DIST, file)))) fail(`missing dist/${file}`);
 }
 
 const sitemap = await readFile(path.join(DIST, "sitemap.xml"), "utf8");
+if (!sitemap.includes(`${site.baseUrl}/daily/`)) fail("sitemap missing daily challenge");
 if (!sitemap.includes(`${site.baseUrl}/level-test/`)) fail("sitemap missing level-test");
 for (const lesson of lessons) {
   if (!sitemap.includes(`${site.baseUrl}/${lesson.slug}/`)) fail(`sitemap missing ${lesson.slug}`);
@@ -193,7 +247,7 @@ for (const lesson of lessons) {
 }
 
 const distEntries = await readdir(DIST);
-console.log(`Checked ${lessons.length} lesson pages + index (dist entries: ${distEntries.length})`);
+console.log(`Checked ${lessons.length} lesson pages + index + daily + level test (dist entries: ${distEntries.length})`);
 
 if (problems.length) {
   console.error(`\n${problems.length} problem(s):`);
