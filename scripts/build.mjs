@@ -21,6 +21,7 @@ const DIST = path.join(ROOT, "dist");
 
 const site = JSON.parse(await readFile(path.join(ROOT, "data/site.json"), "utf8"));
 const { lessons } = JSON.parse(await readFile(path.join(ROOT, "data/lessons.json"), "utf8"));
+const levelTestData = JSON.parse(await readFile(path.join(ROOT, "data/level-test.json"), "utf8"));
 
 const BASE = site.basePath || "";
 
@@ -34,7 +35,9 @@ async function assetVersion(file) {
   }
 }
 const STYLE_V = await assetVersion("styles.css");
-const SCRIPT_V = await assetVersion("app.js");                      // "/battlelingo-learn" on project pages, "" on a custom domain
+const SCRIPT_V = await assetVersion("app.js");
+const LT_STYLE_V = await assetVersion("level-test.css");
+const LT_SCRIPT_V = await assetVersion("level-test.js");                      // "/battlelingo-learn" on project pages, "" on a custom domain
 const rel = (p) => `${BASE}${p}`;                      // in-site link
 const abs = (p) => `${site.baseUrl}${p}`;              // canonical / OG
 
@@ -70,9 +73,17 @@ const markSvg = `<svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" 
 
 const searchIcon = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>`;
 
+// one small line icon per level-test rank, so the card and page share a badge
+const rankIcons = {
+  luggage: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="7" width="14" height="12" rx="2.5"/><path d="M9 7V5.2A1.2 1.2 0 0 1 10.2 4h3.6A1.2 1.2 0 0 1 15 5.2V7M9.5 11v4M14.5 11v4M9 19v1.5M15 19v1.5"/></svg>`,
+  train: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="12.5" rx="3"/><path d="M5 9.5h14M8.5 16.5 6.5 20M15.5 16.5 17.5 20"/><circle cx="9" cy="12.7" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="12.7" r=".9" fill="currentColor" stroke="none"/></svg>`,
+  screen: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.8" y="4.5" width="18.4" height="12.5" rx="2.6"/><path d="m10 8.4 4.6 2.3-4.6 2.3z" fill="currentColor" stroke="none"/><path d="M8 20.5h8"/></svg>`,
+  crown: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.4 18.4h17.2M3.8 7.2l4.6 3.8L12 5l3.6 6 4.6-3.8-1.5 9.9H5.3Z"/></svg>`,
+};
+
 /* ------------------------------------------------------------------ layout */
 
-function head({ title, description, canonical, og = {}, jsonld = [] }) {
+function head({ title, description, canonical, og = {}, jsonld = [], css = [] }) {
   const ogImage = abs("/og.png");
   return `<!doctype html>
 <html lang="en">
@@ -97,6 +108,7 @@ function head({ title, description, canonical, og = {}, jsonld = [] }) {
 <meta name="twitter:image" content="${esc(og.image || ogImage)}">
 <link rel="icon" href="${rel("/favicon.svg")}" type="image/svg+xml">
 <link rel="stylesheet" href="${rel("/styles.css")}?v=${STYLE_V}">
+${css.map(([href, version]) => `<link rel="stylesheet" href="${rel(href)}?v=${version}">`).join("\n")}
 ${jsonld.map(jsonLd).join("\n")}
 </head>`;
 }
@@ -111,8 +123,8 @@ function header() {
     </a>
     <nav class="head-nav" aria-label="Main">
       <a class="hide-sm" href="${rel("/#lessons")}">All lessons</a>
-      <a class="hide-sm" href="${rel("/#how")}">How it works</a>
-      <a class="btn btn-sm" href="${esc(site.playUrl)}" rel="noopener">Play a Korean quiz</a>
+      <a href="${rel("/level-test/")}">Level test</a>
+      <a class="btn btn-sm" href="${esc(site.playUrl)}" rel="noopener">Play<span class="hide-sm"> a Korean quiz</span></a>
     </nav>
   </div>
 </header>`;
@@ -128,6 +140,7 @@ function footer() {
       </div>
       <nav aria-label="Footer">
         <a href="${rel("/")}">Lessons</a>
+        <a href="${rel("/level-test/")}">Level test</a>
         <a href="${esc(site.mainSite)}" rel="noopener">battlelingo.com</a>
         <a href="${esc(site.playUrl)}" rel="noopener">Play the quiz</a>
         <a href="${esc(site.repoUrl)}" rel="noopener">Source</a>
@@ -418,7 +431,8 @@ ${header()}
       <h1>Korean grammar, <em>one confusing pair</em> at a time.</h1>
       <p class="lede">Short, clear lessons on the parts of Korean that trip up every learner — 은/는 or 이/가, 에 or 에서, 안 or 못. Five minutes to read, one question to prove it stuck.</p>
       <div class="hero-actions">
-        <a class="btn" href="${rel(lessonPath(lessons[0]))}">Start with 은/는 vs 이/가</a>
+        <a class="btn" href="${rel("/level-test/")}">Take the 5-question level test</a>
+        <a class="btn btn-line" href="${rel(lessonPath(lessons[0]))}">Start with 은/는 vs 이/가</a>
         <a class="btn btn-line" href="${esc(site.playUrl)}" rel="noopener">Take a live quiz</a>
       </div>
       <div class="hero-stats">
@@ -426,6 +440,26 @@ ${header()}
         <div><strong>60</strong><span>Example sentences</span></div>
         <div><strong>15s</strong><span>Quiz per lesson</span></div>
         <div><strong>Free</strong><span>No sign-up</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section surface" id="level-test">
+    <div class="wrap">
+      <div class="level-band">
+        <div>
+          <span class="eyebrow">New · 60 seconds · no sign-up</span>
+          <h2>Not sure where to start? Find your Korean level.</h2>
+          <p>Five questions take you from polite endings to 은/는 vs 이/가. You leave with a rank, a share card for your story, and the exact lessons for whatever you missed.</p>
+          <a class="btn" href="${rel("/level-test/")}">Take the level test →</a>
+        </div>
+        <ul class="level-ranks">
+${levelTestData.tiers
+  .map(
+    (tier) => `          <li><span class="ico">${rankIcons[tier.icon] || ""}</span><span>${esc(tier.title)}</span><span class="lv">${esc(tier.level)}</span></li>`
+  )
+  .join("\n")}
+        </ul>
       </div>
     </div>
   </section>
@@ -483,6 +517,191 @@ ${footer()}
 `;
 }
 
+/* ------------------------------------------------------------------ level test page */
+
+const ltQuestions = levelTestData.questions.map((question) => {
+  const lesson = getLesson(question.lesson);
+  if (!lesson) throw new Error(`level-test: question "${question.id}" points at unknown lesson "${question.lesson}"`);
+  if (question.choices.filter((choice) => choice.correct).length !== 1)
+    throw new Error(`level-test: question "${question.id}" must have exactly one correct choice`);
+  return { ...question, lesson: { slug: lesson.slug, h1: lesson.h1 }, path: rel(lessonPath(lesson)) };
+});
+
+function renderLevelTest() {
+  const canonical = abs("/level-test/");
+  const title = "Korean Level Test: 5 Questions, Your Rank | BattleLingo Learn";
+  const description =
+    "Five questions, sixty seconds: find your Korean level, get a shareable rank card and the exact lessons that fix what you missed.";
+
+  const structured = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${canonical}#page`,
+        name: "The 5-Question Korean Level Test",
+        url: canonical,
+        inLanguage: "en",
+        description,
+        isPartOf: { "@type": "WebSite", name: site.name, url: abs("/") },
+      },
+      {
+        "@type": "LearningResource",
+        "@id": `${canonical}#quiz`,
+        name: "Korean level test in five questions",
+        description,
+        url: canonical,
+        learningResourceType: "Quiz",
+        educationalLevel: "A0 to B2",
+        teaches: "Korean grammar and vocabulary",
+        about: { "@type": "Language", name: "Korean", alternateName: "한국어" },
+        inLanguage: "en",
+        isAccessibleForFree: true,
+        typicalAgeRange: "13-",
+        publisher: { "@type": "Organization", name: "BattleLingo", url: site.mainSite },
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${canonical}#breadcrumbs`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: site.name, item: abs("/") },
+          { "@type": "ListItem", position: 2, name: "Korean level test", item: canonical },
+        ],
+      },
+    ],
+  };
+
+  const payload = {
+    questions: ltQuestions,
+    tiers: levelTestData.tiers,
+    icons: rankIcons,
+    ctaUrl: site.levelTestUrl,
+    lessonBase: BASE,
+  };
+
+  const rankList = levelTestData.tiers
+    .map(
+      (tier) => `          <li><span class="ico">${rankIcons[tier.icon] || ""}</span><span class="t">${esc(
+        tier.title
+      )}<span class="lv">${esc(tier.level)} · ${esc(tier.levelLabel)}</span></span></li>`
+    )
+    .join("\n");
+
+  return `${head({
+    title,
+    description,
+    canonical,
+    og: {
+      type: "website",
+      title: "The 5-Question Korean Level Test",
+      description: "Answer five questions, get your Korean level and a share card you can post.",
+    },
+    jsonld: [structured],
+    css: [["/level-test.css", LT_STYLE_V]],
+  })}
+<body>
+${header()}
+<main id="main">
+  <div data-lt>
+    <section class="hero lt-hero" data-lt-step="intro">
+      <div class="lt-narrow">
+        <span class="kicker"><span class="dot"></span>Korean level test · 5 questions</span>
+        <h1>How good is your Korean, <em>really?</em></h1>
+        <p class="lt-lede">Five questions, about a minute — from “I eat” to a sentence a drama character would actually say. Finish and you get a level, a rank card you can post, and the lessons that close the gap.</p>
+        <p class="lt-beat" data-lt-beat hidden></p>
+        <div class="lt-start">
+          <button class="btn btn-lg" type="button" data-lt-start>Start the test</button>
+          <span class="lt-meta">5 questions · 60 seconds · no sign-up</span>
+        </div>
+        <ul class="lt-ranks" aria-label="The four ranks you can earn">
+${rankList}
+        </ul>
+      </div>
+    </section>
+
+    <section class="section lt-stage" data-lt-step="quiz" hidden>
+      <div class="lt-narrow">
+        <div class="lt-top">
+          <span class="lt-count"><b data-lt-num>1</b> / ${ltQuestions.length}</span>
+          <div class="lt-bar" role="progressbar" aria-label="Test progress" aria-valuemin="0" aria-valuemax="${ltQuestions.length}" aria-valuenow="1"><i data-lt-bar></i></div>
+          <button class="lt-quit" type="button" data-lt-quit>Restart</button>
+        </div>
+        <div class="lt-panel">
+          <div class="lt-qlevel">
+            <span class="chip chip-level" data-lt-level>Beginner</span>
+            <span class="chip" data-lt-topic>Polite endings</span>
+          </div>
+          <p class="lt-prompt" data-lt-prompt></p>
+          <p class="lt-sentence" lang="ko" data-lt-sentence></p>
+          <div class="lt-opts" role="group" aria-label="Answer choices" data-lt-opts></div>
+          <p class="lt-fb" role="status" aria-live="polite" data-lt-feedback hidden></p>
+          <div class="lt-after" data-lt-after hidden>
+            <button class="btn" type="button" data-lt-next>Next question →</button>
+            <span class="lt-keyhint">Press <kbd>Enter</kbd> to continue</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section data-lt-step="result" hidden>
+      <div class="hero lt-hero lt-rank">
+        <div class="lt-narrow">
+          <span class="lt-eyebrow">Your result</span>
+          <span class="lt-badge" data-lt-rank-icon aria-hidden="true">${rankIcons[levelTestData.tiers[0].icon] || ""}</span>
+          <h2 data-lt-title></h2>
+          <p class="ko-name" lang="ko" data-lt-koname></p>
+          <div class="lt-facts">
+            <span class="lt-scoreline"><b data-lt-score>0 / ${ltQuestions.length}</b><span>answers correct</span></span>
+            <span class="lt-lvl" data-lt-level-pill></span>
+          </div>
+          <p class="tagline" data-lt-tagline></p>
+        </div>
+      </div>
+
+      <div class="section lt-body">
+        <div class="lt-narrow">
+          <div class="lt-cardbox">
+            <h3>Your share card</h3>
+            <p class="sub">1080 × 1350 — ready for an Instagram Story, a KakaoTalk room or X.</p>
+            <div class="lt-canvas-wrap">
+              <canvas id="lt-canvas" width="1080" height="1350" role="img" aria-label="Your BattleLingo Korean level result card"></canvas>
+            </div>
+            <div class="lt-share">
+              <button class="btn" type="button" data-lt-download>Download image</button>
+              <button class="btn btn-ghost" type="button" data-lt-copy>Copy share link</button>
+              <button class="btn btn-ghost" type="button" data-lt-share hidden>Share</button>
+            </div>
+            <p class="lt-note" data-lt-note>The card you post is yours — no watermark, no sign-up.</p>
+            <noscript><p class="lt-note">The test and the card need JavaScript. The ten lessons below work without it.</p></noscript>
+          </div>
+
+          <div class="lt-bd">
+            <section>
+              <h3>Strong at</h3>
+              <ul class="strong" data-lt-strong></ul>
+            </section>
+            <section>
+              <h3>Work on</h3>
+              <ul class="weak" data-lt-weak></ul>
+            </section>
+          </div>
+
+          <a class="lt-cta" href="${esc(site.levelTestUrl)}" rel="noopener">
+            <span>Challenge a real opponent on BattleLingo</span><span class="arrow" aria-hidden="true">→</span>
+          </a>
+
+          <p class="lt-again"><button type="button" data-lt-retry>Take the test again</button><span aria-hidden="true">·</span><a href="${rel("/#lessons")}">Browse all ${lessons.length} lessons</a></p>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<script type="application/json" id="lt-data">${JSON.stringify(payload).replace(/</g, "\\u003c")}</script>
+<script src="${rel("/level-test.js")}?v=${LT_SCRIPT_V}" defer></script>
+${footer()}
+`;
+}
+
 /* ------------------------------------------------------------------ other files */
 
 function render404() {
@@ -512,6 +731,7 @@ ${footer()}
 function renderSitemap() {
   const urls = [
     `<url><loc>${abs("/")}</loc><lastmod>${site.updated}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>`,
+    `<url><loc>${abs("/level-test/")}</loc><lastmod>${site.updated}</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>`,
     ...lessons.map(
       (lesson) =>
         `<url><loc>${abs(lessonPath(lesson))}</loc><lastmod>${site.updated}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`
@@ -536,6 +756,8 @@ await rm(DIST, { recursive: true, force: true });
 await mkdir(DIST, { recursive: true });
 
 await writeFile(path.join(DIST, "index.html"), renderIndex());
+await mkdir(path.join(DIST, "level-test"), { recursive: true });
+await writeFile(path.join(DIST, "level-test", "index.html"), renderLevelTest());
 for (const [i, lesson] of lessons.entries()) {
   const dir = path.join(DIST, lesson.slug);
   await mkdir(dir, { recursive: true });
@@ -549,12 +771,12 @@ await writeFile(path.join(DIST, ".nojekyll"), "");
 
 // assets
 const publicDir = path.join(ROOT, "public");
-for (const file of ["styles.css", "app.js", "favicon.svg", "og.png"]) {
+for (const file of ["styles.css", "app.js", "favicon.svg", "og.png", "level-test.css", "level-test.js"]) {
   const from = path.join(publicDir, file);
   if (existsSync(from)) await cp(from, path.join(DIST, file));
 }
 
-const pages = lessons.length + 2;
-console.log(`Built ${pages} pages (1 index, ${lessons.length} lessons, 1 404) into dist/`);
+const pages = lessons.length + 3;
+console.log(`Built ${pages} pages (1 index, 1 level test, ${lessons.length} lessons, 1 404) into dist/`);
 console.log(`  base path: ${BASE || "(root)"}`);
 console.log(`  canonical: ${abs("/")}`);

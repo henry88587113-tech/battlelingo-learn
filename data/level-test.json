@@ -1,0 +1,126 @@
+{
+  "updated": "2026-12-09",
+  "questions": [
+    {
+      "id": "polite-ending",
+      "level": "Beginner",
+      "topic": "Polite endings",
+      "lesson": "a-eo-yeoyo-polite-speech",
+      "prompt": "Your friend's mother offers you food. How do you say “I eat” politely?",
+      "ko": "저는 밥을 ___.",
+      "choices": [
+        { "text": "먹다", "correct": false, "why": "먹다 is the dictionary form — the word in a dictionary, never said to a person." },
+        { "text": "먹어요", "correct": true, "why": "Right: the stem 먹- plus -어요 is the everyday polite ending." },
+        { "text": "먹었어요", "correct": false, "why": "That's the past tense: “I ate.”" },
+        { "text": "먹을 거예요", "correct": false, "why": "That's the future: “I will eat.”" }
+      ],
+      "explain": "Take the dictionary stem 먹- and add -어요 → 먹어요. This -아요/-어요 form is polite without being stiff, and it works in cafés, shops and family dinners alike."
+    },
+    {
+      "id": "object-particle",
+      "level": "Beginner",
+      "topic": "Object particles",
+      "lesson": "eul-reul-object-particle",
+      "prompt": "“I drink water.” Which particle goes in the gap?",
+      "ko": "물___ 마셔요.",
+      "choices": [
+        { "text": "이", "correct": false, "why": "이/가 marks the subject — with 이, the water would be the one drinking." },
+        { "text": "을", "correct": true, "why": "Right: 물 is the thing the action lands on." },
+        { "text": "에", "correct": false, "why": "에 marks a place or a time, not an object." },
+        { "text": "와", "correct": false, "why": "와/과 means “and” or “with”." }
+      ],
+      "explain": "The object particle 을/를 attaches to whatever the verb acts on: 물을 마셔요. Use 을 after a consonant, 를 after a vowel — 물 ends in ㄹ, so it takes 을."
+    },
+    {
+      "id": "past-tense",
+      "level": "Beginner",
+      "topic": "Past tense",
+      "lesson": "past-tense-ass-eoss-eoyo",
+      "prompt": "“I watched a movie yesterday.” Which form fills the gap?",
+      "ko": "어제 영화를 ___.",
+      "choices": [
+        { "text": "봐요", "correct": false, "why": "That's the present: “I watch.”" },
+        { "text": "볼 거예요", "correct": false, "why": "That's the future: “I'm going to watch.”" },
+        { "text": "봤어요", "correct": true, "why": "Right: 어제 (“yesterday”) means it already happened." },
+        { "text": "보세요", "correct": false, "why": "That's an invitation: “Please watch.”" }
+      ],
+      "explain": "Past tense adds -았어요/-었어요 to the stem, and here the vowels merge: 보- + -았어요 → 봤어요. Words like 어제, 지난주 and 아까 pull the whole sentence into this form."
+    },
+    {
+      "id": "an-vs-mot",
+      "level": "Intermediate",
+      "topic": "안 vs 못",
+      "lesson": "an-vs-mot",
+      "prompt": "You can't swim — you never learned. Which sentence says that?",
+      "ko": "저는 수영을 ___.",
+      "choices": [
+        { "text": "안 해요", "correct": false, "why": "안 means “I don't, by choice.” That sounds like you're refusing, not unable." },
+        { "text": "못 해요", "correct": true, "why": "Right: 못 is “can't” — no ability, no chance." },
+        { "text": "안 못 해요", "correct": false, "why": "Korean doesn't stack 안 and 못 like this." },
+        { "text": "못 안 해요", "correct": false, "why": "Swapping the order doesn't fix it — pick one: 안 for choice, 못 for ability." }
+      ],
+      "explain": "안 = won't (you could, but you don't). 못 = can't (you're unable). 수영을 못 해요 is “I can't swim” — the plain fact that swimming isn't in your skill set."
+    },
+    {
+      "id": "topic-marker",
+      "level": "Intermediate",
+      "topic": "은/는 vs 이/가",
+      "lesson": "eun-neun-vs-i-ga",
+      "prompt": "You're introducing yourself to a new class. Which one sounds natural?",
+      "ko": "___ 학생이에요.",
+      "choices": [
+        { "text": "제가", "correct": false, "why": "제가 highlights you as the answer to “who?” — like pointing at yourself in a crowd." },
+        { "text": "저를", "correct": false, "why": "를 marks an object: “me”, the thing being acted on." },
+        { "text": "저는", "correct": true, "why": "Right: 는 sets the topic — “as for me…”." },
+        { "text": "저에", "correct": false, "why": "에 isn't used to mark a person this way." }
+      ],
+      "explain": "When you introduce yourself, the topic marker is the natural choice: 저는 학생이에요. 제가 학생이에요 answers “Who is the student?” — it puts the spotlight on you instead of on the fact."
+    }
+  ],
+  "tiers": [
+    {
+      "min": 0,
+      "max": 1,
+      "title": "Hangul Tourist",
+      "ko": "한글 관광객",
+      "icon": "luggage",
+      "level": "A0",
+      "levelLabel": "Just landed",
+      "tagline": "You've landed in Korean. Now let's get you moving.",
+      "share": "I scored {score}/5 on the Korean level test — Hangul Tourist. Officially just landed."
+    },
+    {
+      "min": 2,
+      "max": 3,
+      "title": "Seoul Subway Explorer",
+      "ko": "서울 지하철 탐험가",
+      "icon": "train",
+      "level": "A1–A2",
+      "levelLabel": "Getting around",
+      "tagline": "You can get around. Now stop reading the signs and start talking.",
+      "share": "I scored {score}/5 on the Korean level test — Seoul Subway Explorer. I can find my way, mostly."
+    },
+    {
+      "min": 4,
+      "max": 4,
+      "title": "K-Drama Subtitle Breaker",
+      "ko": "드라마 자막 돌파자",
+      "icon": "screen",
+      "level": "B1",
+      "levelLabel": "Following the plot",
+      "tagline": "You caught almost everything. Time to drop the subtitles.",
+      "share": "I scored {score}/5 on the Korean level test — K-Drama Subtitle Breaker. Subtitles are optional now."
+    },
+    {
+      "min": 5,
+      "max": 5,
+      "title": "Honorifics Master",
+      "ko": "존댓말 달인",
+      "icon": "crown",
+      "level": "B2+",
+      "levelLabel": "Polite in every room",
+      "tagline": "Five for five. You sound like someone who lives here.",
+      "share": "I scored {score}/5 on the Korean level test — Honorifics Master. 오늘도 감사합니다."
+    }
+  ]
+}

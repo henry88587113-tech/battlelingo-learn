@@ -108,6 +108,57 @@ async function checkPage(file, { expectH1, expectQuiz }) {
 // index
 await checkPage(path.join(DIST, "index.html"), { expectQuiz: false });
 
+// level test
+const ltFile = path.join(DIST, "level-test", "index.html");
+if (!(await exists(ltFile))) {
+  fail("missing level-test page");
+} else {
+  await checkPage(ltFile, { expectQuiz: false });
+  const html = await readFile(ltFile, "utf8");
+  if (!html.includes('id="lt-canvas"')) fail("level-test: result canvas missing");
+  if (!html.includes('data-lt-download')) fail("level-test: download image button missing");
+  if (!html.includes('data-lt-copy')) fail("level-test: copy share link button missing");
+  if (!html.includes('data-lt-start')) fail("level-test: start button missing");
+  if (!html.includes('data-lt-share')) fail("level-test: share button missing");
+  if (!html.includes(site.levelTestUrl.replace(/&/g, "&amp;"))) fail("level-test: CTA with the level_test campaign is missing");
+  if (html.indexOf('href="/level-test/"') === -1 && html.indexOf(`href="${base}/level-test/"`) === -1)
+    fail("level-test: page is not linked from the header");
+
+  const payloadMatch = html.match(/<script type="application\/json" id="lt-data">([\s\S]*?)<\/script>/);
+  if (!payloadMatch) {
+    fail("level-test: quiz data payload missing");
+  } else {
+    let payload;
+    try {
+      payload = JSON.parse(payloadMatch[1]);
+    } catch (error) {
+      fail(`level-test: quiz data is not valid JSON (${error.message})`);
+    }
+    if (payload) {
+      if (!Array.isArray(payload.questions) || payload.questions.length !== 5)
+        fail(`level-test: expected 5 questions, found ${payload.questions ? payload.questions.length : 0}`);
+      for (const question of payload.questions || []) {
+        if (!question.choices || question.choices.length < 3) fail(`level-test: ${question.id} has too few choices`);
+        if ((question.choices || []).filter((choice) => choice.correct).length !== 1)
+          fail(`level-test: ${question.id} must have exactly one correct choice`);
+        if (!question.explain) fail(`level-test: ${question.id} has no answer note`);
+        if (!question.lesson || !lessons.some((lesson) => lesson.slug === question.lesson.slug))
+          fail(`level-test: ${question.id} points at a missing lesson`);
+      }
+      const tiers = payload.tiers || [];
+      if (tiers.length < 4) fail(`level-test: expected at least 4 ranks, found ${tiers.length}`);
+      for (let score = 0; score <= 5; score += 1) {
+        if (!tiers.some((tier) => score >= tier.min && score <= tier.max))
+          fail(`level-test: no rank covers a score of ${score}/5`);
+      }
+      for (const tier of tiers) {
+        if (!tier.title || !tier.ko || !tier.share) fail("level-test: a rank is missing its title, Korean name or share line");
+        if (!payload.icons || !payload.icons[tier.icon]) fail(`level-test: no icon for rank "${tier.title}"`);
+      }
+    }
+  }
+}
+
 // lessons
 for (const lesson of lessons) {
   const file = path.join(DIST, lesson.slug, "index.html");
@@ -123,11 +174,12 @@ for (const lesson of lessons) {
 }
 
 // supporting files
-for (const file of ["sitemap.xml", "robots.txt", "404.html", ".nojekyll", "styles.css", "app.js", "favicon.svg", "og.png"]) {
+for (const file of ["sitemap.xml", "robots.txt", "404.html", ".nojekyll", "styles.css", "app.js", "favicon.svg", "og.png", "level-test.css", "level-test.js"]) {
   if (!(await exists(path.join(DIST, file)))) fail(`missing dist/${file}`);
 }
 
 const sitemap = await readFile(path.join(DIST, "sitemap.xml"), "utf8");
+if (!sitemap.includes(`${site.baseUrl}/level-test/`)) fail("sitemap missing level-test");
 for (const lesson of lessons) {
   if (!sitemap.includes(`${site.baseUrl}/${lesson.slug}/`)) fail(`sitemap missing ${lesson.slug}`);
 }
