@@ -1071,7 +1071,7 @@ await writeFile(path.join(DIST, ".nojekyll"), "");
 
 // assets
 const publicDir = path.join(ROOT, "public");
-for (const file of ["styles.css", "app.js", "favicon.svg", "og.png", "level-test.css", "level-test.js", "daily.css", "daily.js"]) {
+for (const file of ["styles.css", "app.js", "favicon.svg", "og.png", "level-test.css", "level-test.js", "daily.css", "daily.js", "google13864eac9ac9738f.html"]) {
   const from = path.join(publicDir, file);
   if (existsSync(from)) await cp(from, path.join(DIST, file));
 }
