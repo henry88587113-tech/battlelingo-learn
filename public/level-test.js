@@ -205,6 +205,14 @@
     el.next.hidden = false;
     el.after.hidden = false;
     el.next.focus({ preventScroll: true });
+
+    // on a phone the feedback can push the next button below the fold
+    window.requestAnimationFrame(function () {
+      var box = el.next.getBoundingClientRect();
+      if (box.bottom > window.innerHeight - 16) {
+        el.next.scrollIntoView({ block: "end", behavior: "smooth" });
+      }
+    });
   }
 
   function next() {

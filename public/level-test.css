@@ -167,7 +167,7 @@
 .lt-fb .verdict-word { font-weight: 800; }
 .lt-fb .more { display: block; margin-top: 8px; padding-top: 8px; border-top: 1px dashed currentColor; opacity: .85; font-size: .9rem; }
 
-.lt-after { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 20px; }
+.lt-after { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 20px; scroll-margin-block: 16px; }
 .lt-after .btn { min-width: 168px; }
 .lt-keyhint { font-size: .78rem; color: var(--muted); }
 .lt-keyhint kbd {
