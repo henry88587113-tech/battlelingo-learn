@@ -813,7 +813,7 @@ async function main() {
       author: it.author,
       url: it.url,
       createdUtc: it.createdUtc,
-      ageHours: Math.round((it.ageSec ?? 0) / 36) / 100 || Math.round((nowSec - it.createdUtc) / 360) / 10,
+      ageHours: Math.round((nowSec - it.createdUtc) / 360) / 10,
       rank: s.score,
       tier,
       targetUrl: lessonUrl,
