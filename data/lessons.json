@@ -1,0 +1,793 @@
+{
+  "lessons": [
+    {
+      "slug": "eun-neun-vs-i-ga",
+      "keyword": "은는 이가 차이",
+      "title": "은/는 vs 이/가: Topic and Subject Markers in Korean",
+      "h1": "은/는 vs 이/가: Which Korean Particle Do You Need?",
+      "level": "Beginner",
+      "readTime": 6,
+      "summary": "은/는 marks the topic and 이/가 marks the subject. Learn when each Korean particle is right, with examples, romanization and a quick quiz.",
+      "quickAnswer": "Use 이/가 for the subject — the person or thing that does the action or carries the description, especially when you introduce new information or answer “who?” or “what?”. Use 은/는 for the topic — “as for X” — when the thing is already known, when you contrast two things, or when you simply want to set the scene.",
+      "bullets": [
+        "은 after a consonant, 는 after a vowel",
+        "이 after a consonant, 가 after a vowel",
+        "누가 왔어요? → 민수가 왔어요. New information takes 가"
+      ],
+      "table": {
+        "headers": ["", "은/는", "이/가"],
+        "rows": [
+          ["Job in the sentence", "Topic: what the sentence is about", "Subject: who or what does, or is"],
+          ["Information", "Known, already mentioned", "New, or the answer to who / what"],
+          ["Feeling", "“As for X…”, often contrast", "Neutral focus on the subject"],
+          ["Shape", "저는 학생이에요. (As for me, I'm a student.)", "제가 학생이에요. (I'm the one who is a student.)"]
+        ]
+      },
+      "sections": [
+        {
+          "heading": "Think of 은/는 as “as for…”",
+          "paragraphs": [
+            "은/는 does not tell you who is doing something. It tells the listener what the sentence is about, the way English says “Speaking of Minji…” or “As for this restaurant…”. Once a topic is set, the rest of the sentence describes it.",
+            "Because it sets a topic, 은/는 is also the particle of contrast and of a change of subject. Say 이 커피는 맛있어요 twice with a second coffee and the pair becomes a comparison: this one is good, that one is not. That contrast is one of the most common jobs of 는 in real conversation."
+          ]
+        },
+        {
+          "heading": "이/가 points at who or what",
+          "paragraphs": [
+            "이/가 marks the subject that actually performs the action or holds the state. It is what you need when the information is new to the listener, when you answer a question with 누가 (who) or 무엇이 (what), and in most sentences about weather and physical states.",
+            "This is why the answer to a question repeats the particle of the question. If someone asks 누가 했어요? (who did it?), the answer is 제가 했어요 — I did — not 저는 했어요. The latter answers a different question: “and what about you?”"
+          ]
+        },
+        {
+          "heading": "The test that settles most sentences",
+          "paragraphs": [
+            "Ask what the sentence is doing. If it introduces a fact, names the doer, or answers who/what, use 이/가. If it picks up something already on the table, contrasts it with something else, or opens a new topic, use 은/는.",
+            "When both look possible, the difference is emphasis, not grammar. 저는 학생이에요 is a plain self-introduction; 제가 학생이에요 sounds like “I'm the one who's the student” and only fits when that fact is surprising or being corrected."
+          ]
+        }
+      ],
+      "examples": [
+        { "ko": "저는 한국어를 공부해요.", "ro": "jeoneun hangugeoreul gongbuhaeyo.", "en": "As for me, I study Korean.", "note": "는 after the vowel in 저: the topic is “me”." },
+        { "ko": "누가 왔어요?", "ro": "nuga wasseoyo?", "en": "Who came?", "note": "누가 is 누구 + 가, the subject form of “who”." },
+        { "ko": "민수가 왔어요.", "ro": "Minsuga wasseoyo.", "en": "Minsu came.", "note": "The answer matches the question: new information takes 가." },
+        { "ko": "이 커피는 맛있어요. 저 커피는 맛없어요.", "ro": "i keopineun masisseoyo. jeo keopineun maseopseoyo.", "en": "This coffee is good. That coffee isn't.", "note": "The two 는's create the contrast." },
+        { "ko": "날씨가 좋아요.", "ro": "nalssiga joayo.", "en": "The weather is nice.", "note": "Weather and states usually take 이/가: 비가 와요, 바람이 불어요." },
+        { "ko": "저는 학생이에요.", "ro": "jeoneun haksaengieyo.", "en": "I'm a student.", "note": "Self-introduction: the topic is you." }
+      ],
+      "mistake": {
+        "wrong": "누가 만들었어요? — 저는 만들었어요.",
+        "right": "누가 만들었어요? — 제가 만들었어요.",
+        "why": "The question asks who did it, so the answer has to put the focus on the doer with 이/가. 저는 answers a different question, something like “and what about you?”"
+      },
+      "quiz": {
+        "question": "A: 누가 이 케이크를 만들었어요? B: 저___ 만들었어요.",
+        "choices": [
+          { "text": "제가", "correct": true, "feedback": "Right. The question asks who, so the doer takes 이/가. 저 + 가 contracts to 제가." },
+          { "text": "저는", "correct": false, "feedback": "저는 marks the topic, which sounds like changing the subject: “as for me…”. The question is about who did it." },
+          { "text": "저를", "correct": false, "feedback": "를 marks an object, not the person doing the action." },
+          { "text": "저에", "correct": false, "feedback": "에 marks a place, a time or an existence — never a doer." }
+        ],
+        "explanation": "When the question asks 누가 (who), answer with 이/가. 저 + 가 becomes 제가, just as 나 + 가 becomes 내가."
+      },
+      "faq": [
+        { "q": "What is the difference between 은/는 and 이/가?", "a": "은/는 marks the topic — what the sentence is about, usually known information, often with a contrast. 이/가 marks the subject — who or what does the action or has the quality, usually new information or the answer to who/what." },
+        { "q": "Why does 비가 와요 use 가?", "a": "Weather is presented as new information arriving in the scene, and Korean treats it as the subject: 비가 와요 (rain comes), 바람이 불어요 (wind blows), 눈이 와요 (snow comes)." },
+        { "q": "Can I just use 은/는 everywhere?", "a": "You will be understood, but you will sound like you are constantly contrasting things. Answering a who-question with 는 is the mistake learners make most, and it can sound like a correction." }
+      ],
+      "related": ["eul-reul-object-particle", "e-vs-eseo", "isseoyo-eopseoyo-have-and-exist"]
+    },
+    {
+      "slug": "eul-reul-object-particle",
+      "keyword": "을를 목적격 조사",
+      "title": "을/를: The Korean Object Particle, Explained Simply",
+      "h1": "을/를: The Object Particle That Tells You What the Action Hits",
+      "level": "Beginner",
+      "readTime": 5,
+      "summary": "을 after a consonant, 를 after a vowel: the object particle shows what an action is done to. Clear rules, examples with romanization, and a quiz.",
+      "quickAnswer": "을/를 marks the direct object — the thing that receives the action of verbs like 먹다 (eat), 보다 (watch), 사다 (buy) or 좋아하다 (like). Choose 을 when the noun ends in a consonant, 를 when it ends in a vowel: 밥을, 커피를.",
+      "bullets": [
+        "Consonant ending (받침) → 을: 밥을, 책을, 물을",
+        "Vowel ending → 를: 커피를, 영화를, 한국어를",
+        "Adjectives and 있다/없다 never take 을/를"
+      ],
+      "table": {
+        "headers": ["Noun ends in", "Particle", "Example"],
+        "rows": [
+          ["Consonant (받침)", "을", "밥을 먹어요 — I eat a meal"],
+          ["Vowel", "를", "커피를 마셔요 — I drink coffee"],
+          ["ㄹ (still a consonant)", "을", "물을 주세요 — water, please"]
+        ]
+      },
+      "sections": [
+        {
+          "heading": "What an object particle does",
+          "paragraphs": [
+            "Korean puts the verb at the end and marks each noun with a particle, so the order can move without losing the meaning. 을/를 is the tag on the noun that the action is done to: in 커피를 마셔요, the coffee is what gets drunk.",
+            "That is why the particle changes who did what. 개가 사람을 물었어요 means the dog bit the person; 사람이 개를 물었어요 means the person bit the dog. Same words, different tags, opposite story."
+          ]
+        },
+        {
+          "heading": "How to choose: listen to the last sound",
+          "paragraphs": [
+            "Look at the final syllable of the noun. If it ends in a consonant — called 받침 — use 을. If it ends in a vowel, use 를. It is a sound rule, not a meaning rule, so it applies to names, places, and loanwords just as much: 피자를, 버스를, 한국어를, 영어를.",
+            "ㄹ counts as a consonant even though it feels smooth: 물을, 서울을, 연필을. Only true vowels — ㅏ, ㅓ, ㅗ, ㅜ, ㅡ, ㅣ and the combined forms — take 를."
+          ]
+        },
+        {
+          "heading": "Verbs that take an object",
+          "paragraphs": [
+            "The usual object-taking verbs are 먹다 (eat), 마시다 (drink), 보다 (watch, see), 듣다 (listen), 읽다 (read), 쓰다 (write), 사다 (buy), 만나다 (meet), 배우다 (learn), 좋아하다 (like) and 하다 (do).",
+            "Describing words are different. 좋다 (be good) is an adjective, so it takes 이/가, not 을/를 — that is the whole difference behind 커피가 좋아요 and 커피를 좋아해요."
+          ]
+        }
+      ],
+      "examples": [
+        { "ko": "밥을 먹어요.", "ro": "babeul meogeoyo.", "en": "I eat a meal.", "note": "밥 ends in ㅂ, so it takes 을." },
+        { "ko": "커피를 마셔요.", "ro": "keopireul masyeoyo.", "en": "I drink coffee.", "note": "커피 ends in a vowel, so it takes 를." },
+        { "ko": "한국어를 배워요.", "ro": "hangugeoreul baewoyo.", "en": "I'm learning Korean.", "note": "배우다 takes the language as its object." },
+        { "ko": "어제 영화를 봤어요.", "ro": "eoje yeonghwareul bwatseoyo.", "en": "I watched a movie yesterday.", "note": "Past tense, same particle." },
+        { "ko": "동생을 만났어요.", "ro": "dongsaengeul mannasseoyo.", "en": "I met my younger sibling.", "note": "People are objects too when you meet them." },
+        { "ko": "물을 주세요.", "ro": "mureul juseyo.", "en": "Water, please.", "note": "ㄹ is a consonant, so 을." }
+      ],
+      "mistake": {
+        "wrong": "빵를 먹어요.",
+        "right": "빵을 먹어요.",
+        "why": "빵 ends in the consonant ㅇ, so it takes 을. 를 only follows a vowel. The rule is about the final sound, never about whether the word looks foreign or native."
+      },
+      "quiz": {
+        "question": "빵___ 먹어요.",
+        "choices": [
+          { "text": "을", "correct": true, "feedback": "Right. 빵 ends in ㅇ, a 받침, so the object particle is 을." },
+          { "text": "를", "correct": false, "feedback": "를 only follows a vowel. 빵 ends in a consonant." },
+          { "text": "이", "correct": false, "feedback": "이 marks the subject, not the thing being eaten." },
+          { "text": "가", "correct": false, "feedback": "가 marks the subject — and it would need a vowel ending anyway." }
+        ],
+        "explanation": "Check the last sound of the noun: consonant → 을, vowel → 를. 빵 ends in ㅇ, so 빵을."
+      },
+      "faq": [
+        { "q": "Can I drop 을/를?", "a": "In casual speech Koreans often drop it when the meaning is obvious: 밥 먹어요. In writing, in exams and when the sentence is long, keep it — it is what tells the listener which noun is the object." },
+        { "q": "Do adjectives take 을/를?", "a": "No. Adjectives and 있다/없다 take 이/가. 을/를 belongs to action verbs that do something to an object." },
+        { "q": "Is 을/를 ever used for direction?", "a": "No. Direction uses 에 or (으)로. A verb like 걷다 (walk) can still take an object — 길을 걷다, walk a road — because the road is what the walking covers." }
+      ],
+      "related": ["eun-neun-vs-i-ga", "joayo-vs-joahaeyo", "gwa-wa-hago-and-with"]
+    },
+    {
+      "slug": "e-vs-eseo",
+      "keyword": "에 에서 차이",
+      "title": "에 vs 에서: Korean Location Particles, Explained",
+      "h1": "에 vs 에서: “To”, “At” and “From” in Korean",
+      "level": "Beginner",
+      "readTime": 6,
+      "summary": "에 marks destination, time and existence; 에서 marks where an action happens or where something starts. Rules, examples and a one-question quiz.",
+      "quickAnswer": "에 is a point: the place you go to (학교에 가요), the time something happens (세 시에), or where something exists with 있다/없다 (집에 있어요). 에서 is the stage where an action takes place (도서관에서 공부해요) and the place something starts from (한국에서 왔어요).",
+      "bullets": [
+        "Action verb + place → 에서",
+        "가다 / 오다 + place → 에",
+        "있다 / 없다 + place → 에"
+      ],
+      "table": {
+        "headers": ["Use", "Particle", "Example"],
+        "rows": [
+          ["Destination (go, come)", "에", "학교에 가요 — I go to school"],
+          ["Time", "에", "세 시에 만나요 — let's meet at three"],
+          ["Existence (있다/없다)", "에", "집에 있어요 — I'm at home"],
+          ["Where an action happens", "에서", "도서관에서 공부해요 — I study at the library"],
+          ["Source, starting point", "에서", "한국에서 왔어요 — I come from Korea"],
+          ["From … to …", "에서 … 까지", "서울에서 부산까지 — from Seoul to Busan"]
+        ]
+      },
+      "sections": [
+        {
+          "heading": "에 is a point on the map",
+          "paragraphs": [
+            "에 answers “where to?”, “when?” and “where is it?”. It does not describe anything happening inside the place; it simply pins a location or a time. 학교에 가요 means school is the destination, and 집에 있어요 means home is where you are.",
+            "The same point logic covers time: 세 시에, 월요일에, 2027년에. Note that some time words refuse 에 — 오늘, 어제, 내일, 지금 never take it."
+          ]
+        },
+        {
+          "heading": "에서 is the stage where the action happens",
+          "paragraphs": [
+            "If a real action is going on inside a place — studying, eating, working, playing — the place takes 에서. 도서관에서 공부해요, 식당에서 밥을 먹어요, 회사에서 일해요.",
+            "에서 also marks where something comes from: 한국에서 왔어요 (I come from Korea), 친구에게서 선물을 받았어요 (I got a gift from a friend). With people, 에서 becomes 에게서 or 한테서."
+          ]
+        },
+        {
+          "heading": "The two often appear together",
+          "paragraphs": [
+            "A sentence can carry both: 학교에서 집에 와요 — I come home from school. 에서 marks the starting point of the movement and 에 marks its destination.",
+            "When you are unsure, ask what the verb is doing. Movement toward a place → 에. An activity inside a place → 에서. Simply being somewhere → 에."
+          ]
+        }
+      ],
+      "examples": [
+        { "ko": "학교에 가요.", "ro": "hakgyoe gayo.", "en": "I go to school.", "note": "Destination with a movement verb." },
+        { "ko": "도서관에서 공부해요.", "ro": "doseogwaneseo gongbuhaeyo.", "en": "I study at the library.", "note": "The action happens inside the library." },
+        { "ko": "집에 있어요.", "ro": "jibe isseoyo.", "en": "I'm at home.", "note": "있다 takes 에, not 에서." },
+        { "ko": "친구를 공원에서 만났어요.", "ro": "chingureul gong-woneseo mannasseoyo.", "en": "I met a friend at the park.", "note": "The meeting happens at the park." },
+        { "ko": "서울에서 부산까지 기차로 가요.", "ro": "seoureseo busankkaji gicharo gayo.", "en": "I go from Seoul to Busan by train.", "note": "에서 … 까지 marks the whole route." },
+        { "ko": "세 시에 출발해요.", "ro": "se si-e chulbalhaeyo.", "en": "We leave at three.", "note": "Time also takes 에." }
+      ],
+      "mistake": {
+        "wrong": "도서관에 공부해요.",
+        "right": "도서관에서 공부해요.",
+        "why": "공부하다 is an action, and an action needs a stage: 에서. 에 would only say the library is a destination or the place you exist, as in 도서관에 있어요."
+      },
+      "quiz": {
+        "question": "저는 매일 도서관___ 공부해요.",
+        "choices": [
+          { "text": "에서", "correct": true, "feedback": "Right. Studying happens inside the library, so the place takes 에서." },
+          { "text": "에", "correct": false, "feedback": "에 would make the library a destination or a place of existence, not where the studying happens." },
+          { "text": "를", "correct": false, "feedback": "를 marks an object; a place where an action happens is not an object." },
+          { "text": "으로", "correct": false, "feedback": "으로 marks a direction or a means — “toward the library”, not “at the library”." }
+        ],
+        "explanation": "Action + place = 에서. The same sentence with 있어요 would need 에: 도서관에 있어요, I'm at the library."
+      },
+      "faq": [
+        { "q": "Why 집에 있어요 and not 집에서 있어요?", "a": "있다 here describes existence or location, not an action, so it takes 에. 집에서 있어요 is heard in some casual speech but is not standard." },
+        { "q": "Which particle means “from”?", "a": "에서 for places, and 부터 for time: 한국에서, 9시부터. With people use 에게서 or 한테서." },
+        { "q": "What about 에게 and 한테?", "a": "Those are the 에 forms for people: 친구에게 줬어요, I gave it to a friend. 한테 is the spoken version." }
+      ],
+      "related": ["euro-direction-particle", "isseoyo-eopseoyo-have-and-exist", "eun-neun-vs-i-ga"]
+    },
+    {
+      "slug": "an-vs-mot",
+      "keyword": "안 못 차이",
+      "title": "안 vs 못: “Don't” and “Can't” in Korean",
+      "h1": "안 vs 못: Two Kinds of “Not” in Korean",
+      "level": "Beginner",
+      "readTime": 6,
+      "summary": "안 means you don't (by choice); 못 means you can't (ability or situation). Learn the difference, the long forms, and where each one breaks.",
+      "quickAnswer": "안 is a plain negative — you choose not to, or the fact is simply not so: 오늘은 안 가요, “I'm not going today.” 못 is “cannot” — ability or circumstance stops you: 시간이 없어서 못 가요, “I can't go because I have no time.” Either one goes right before the verb.",
+      "bullets": [
+        "안 = won't / don't — choice or plain fact",
+        "못 = can't — ability or situation",
+        "Long forms: -지 않아요 (softer) and -지 못해요"
+      ],
+      "table": {
+        "headers": ["", "안", "못"],
+        "rows": [
+          ["Meaning", "not, by choice or plain fact", "cannot, because of ability or situation"],
+          ["Position", "before the verb: 안 먹어요", "before the verb: 못 먹어요"],
+          ["With 하다 verbs", "안 하다 / 하지 않다", "못 하다 / 하지 못하다"],
+          ["Long form", "-지 않아요, softer and more written", "-지 못해요"],
+          ["Example", "매운 음식은 안 먹어요 — I don't eat spicy food", "매운 음식은 못 먹어요 — I can't eat spicy food"],
+          ["Not for", "nouns — use 이/가 아니에요", "commands — use 하지 마세요"]
+        ]
+      },
+      "sections": [
+        {
+          "heading": "안: the negative you choose",
+          "paragraphs": [
+            "안 is the everyday short negative. It goes directly before the verb or adjective: 안 가요, 안 먹어요, 안 예뻐요. Use it when you decided not to do something, when a statement is simply false, or when you are describing a habit you don't have.",
+            "외국어 학습에서 가장 흔한 실수는 안을 명사에 붙이는 것입니다. A noun is negated with 이/가 아니에요, never with 안: 저는 학생이 아니에요."
+          ]
+        },
+        {
+          "heading": "못: the negative that stops you",
+          "paragraphs": [
+            "못 says the ability or the situation is missing. Time, money, health, skill, rules — if something outside your will prevents the action, 못 is the word: 시간이 없어서 못 갔어요, 돈이 없어서 못 샀어요.",
+            "With 하다 verbs there is a spacing difference worth knowing: 못 하다 (with a space) means “cannot do”, while 못하다 (one word) means “be bad at”. 저는 수영을 못 해요 is “I can't swim today, I'm injured”; 저는 수영을 못해요 is “I'm a poor swimmer”."
+          ]
+        },
+        {
+          "heading": "The long forms and when to use them",
+          "paragraphs": [
+            "-지 않아요 is the long negative of 안 and sounds softer and more written: 먹지 않아요, 좋지 않아요. In announcements, instructions and formal writing it is the normal choice.",
+            "The long partner of 못 is -지 못해요: 가지 못했어요. Both long forms are also what you use inside longer sentences, where a bare 안 in the middle gets clumsy."
+          ]
+        }
+      ],
+      "examples": [
+        { "ko": "오늘은 안 가요.", "ro": "oneureun an gayo.", "en": "I'm not going today.", "note": "A decision, not a lack of ability." },
+        { "ko": "시간이 없어서 못 가요.", "ro": "sigani eopseoseo mot gayo.", "en": "I can't go because I don't have time.", "note": "The situation is what stops you." },
+        { "ko": "매운 음식은 안 먹어요.", "ro": "maeun eumsigeun an meogeoyo.", "en": "I don't eat spicy food.", "note": "A habit or a choice." },
+        { "ko": "매운 음식은 못 먹어요.", "ro": "maeun eumsigeun mot meogeoyo.", "en": "I can't eat spicy food.", "note": "It is beyond you — too hot to handle." },
+        { "ko": "저는 수영을 잘 못해요.", "ro": "jeoneun suyeongeul jal mothaeyo.", "en": "I'm not good at swimming.", "note": "잘 못하다 = be poor at something." },
+        { "ko": "오늘은 바빠서 공부를 안 했어요.", "ro": "oneureun bappaseo gongbureul an haesseoyo.", "en": "I was busy today, so I didn't study.", "note": "Past tense: 안 + 했어요." }
+      ],
+      "mistake": {
+        "wrong": "저는 학생이 안이에요.",
+        "right": "저는 학생이 아니에요.",
+        "why": "안 negates verbs and adjectives. A noun is negated with 이/가 아니에요. The same applies to 있어요: its negative is 없어요, not 안 있어요."
+      },
+      "quiz": {
+        "question": "다리가 아파서 오늘은 축구를 ___ 해요.",
+        "choices": [
+          { "text": "못", "correct": true, "feedback": "Right. Your leg stops you, so this is ability or circumstance: 못 해요." },
+          { "text": "안", "correct": false, "feedback": "안 would mean you chose not to play. The reason given — the leg — points to 못." },
+          { "text": "아니", "correct": false, "feedback": "아니에요 negates nouns, not actions." },
+          { "text": "없어요", "correct": false, "feedback": "없어요 means “there isn't”, not “cannot”." }
+        ],
+        "explanation": "Ask why. If the answer is “I decided not to”, use 안. If the answer is “something stopped me”, use 못."
+      },
+      "faq": [
+        { "q": "Can I say 안 못 해요?", "a": "No. One negative is enough — 못 해요 or 안 해요. Stacking them is not Korean." },
+        { "q": "Which is more polite, 안 or -지 않다?", "a": "Both are polite in 해요체. -지 않아요 sounds softer and slightly more formal, which is why it dominates in writing, announcements and customer service." },
+        { "q": "How do I say “don't do that”?", "a": "Use -지 마세요: 하지 마세요. 못 cannot make a command — 못 하세요 is not a prohibition." }
+      ],
+      "related": ["a-eo-yeoyo-polite-speech", "isseoyo-eopseoyo-have-and-exist", "eun-neun-vs-i-ga"]
+    },
+    {
+      "slug": "a-eo-yeoyo-polite-speech",
+      "keyword": "아어요 해요체",
+      "title": "아/어요: The Korean Polite Ending, Explained",
+      "h1": "아/어요: The Polite Ending That Opens Every Door",
+      "level": "Beginner",
+      "readTime": 6,
+      "summary": "Build the 해요체 polite form in three steps: drop 다, add 아요 after ㅏ/ㅗ and 어요 after other vowels, 해요 for 하다. With contractions and a quiz.",
+      "quickAnswer": "Take the dictionary form, drop 다, and look at the last vowel. If it is ㅏ or ㅗ, add 아요: 가다 → 가요, 보다 → 봐요. With any other vowel add 어요: 먹다 → 먹어요, 마시다 → 마셔요. Verbs ending in 하다 become 해요: 공부하다 → 공부해요.",
+      "bullets": [
+        "ㅏ / ㅗ → 아요",
+        "other vowels → 어요",
+        "하다 → 해요, 이다 → 이에요 / 예요",
+        "contracts: 오다 → 와요, 주다 → 줘요, 배우다 → 배워요"
+      ],
+      "table": {
+        "headers": ["Dictionary form", "Polite present", "Rule"],
+        "rows": [
+          ["가다 (go)", "가요", "ㅏ + 아요 contracts"],
+          ["오다 (come)", "와요", "ㅗ + 아요 becomes 와요"],
+          ["먹다 (eat)", "먹어요", "ㅓ takes 어요"],
+          ["마시다 (drink)", "마셔요", "ㅣ + 어요 becomes 셔요"],
+          ["배우다 (learn)", "배워요", "ㅜ + 어요 becomes 워요"],
+          ["공부하다 (study)", "공부해요", "하다 becomes 해요"],
+          ["이다 (be)", "이에요 / 예요", "after a consonant / after a vowel"],
+          ["있다 / 없다", "있어요 / 없어요", "irregular, learn as words"]
+        ]
+      },
+      "sections": [
+        {
+          "heading": "Why 해요체 is the form to learn first",
+          "paragraphs": [
+            "Korean has speech levels, and 해요체 is the one that works almost everywhere: polite without being stiff, safe with strangers, shop staff, coworkers and teachers, and warm enough for family. Learn it first and you can speak to anyone without offending them.",
+            "The two neighbours are 습니다체, the formal style for presentations, news and the military, and 반말, the casual style for close friends and children. 해요체 sits in the middle and is understood by everyone."
+          ]
+        },
+        {
+          "heading": "Three steps to any verb",
+          "paragraphs": [
+            "Step one: remove 다 from the dictionary form. Step two: look at the vowel of the last syllable. Step three: add 아요 after ㅏ or ㅗ, and 어요 after anything else. Then contract: two identical vowels collapse (가 + 아요 → 가요) and ㅣ or ㅜ plus 어 becomes 여 or 워 (마시 + 어요 → 마셔요, 배우 + 어요 → 배워요).",
+            "하다 verbs are the shortcut group: 하다 simply becomes 해요, so 공부하다 → 공부해요, 좋아하다 → 좋아해요, 일하다 → 일해요."
+          ]
+        },
+        {
+          "heading": "The endings that don't follow the pattern",
+          "paragraphs": [
+            "이다 (to be) does not become 해요. After a consonant it is 이에요: 학생이에요. After a vowel it is 예요: 의사예요. 있다 and 없다 are irregular and worth memorising as words: 있어요, 없어요.",
+            "Requests use -(으)세요 in the same polite style: 앉으세요 (please sit), 드세요 (please eat). It is the same 해요체 world, just a different ending."
+          ]
+        }
+      ],
+      "examples": [
+        { "ko": "저는 매일 한국어를 공부해요.", "ro": "jeoneun maeil hangugeoreul gongbuhaeyo.", "en": "I study Korean every day.", "note": "하다 → 해요." },
+        { "ko": "지금 밥을 먹어요.", "ro": "jigeum babeul meogeoyo.", "en": "I'm eating now.", "note": "ㅓ takes 어요." },
+        { "ko": "커피 한 잔 마셔요.", "ro": "keopi han jan masyeoyo.", "en": "I'm having a cup of coffee.", "note": "마시 + 어요 contracts to 마셔요." },
+        { "ko": "내일 친구를 만나요.", "ro": "naeil chingureul mannayo.", "en": "I'm meeting a friend tomorrow.", "note": "해요체 also covers the near future." },
+        { "ko": "저는 학생이에요.", "ro": "jeoneun haksaengieyo.", "en": "I'm a student.", "note": "이다 after a consonant becomes 이에요." },
+        { "ko": "여기 앉으세요.", "ro": "yeogi anjeuseyo.", "en": "Please sit here.", "note": "The polite request ending of the same style." }
+      ],
+      "mistake": {
+        "wrong": "저는 학생해요.",
+        "right": "저는 학생이에요.",
+        "why": "이다 is the “be” verb and does not become 해요. After a consonant use 이에요, after a vowel 예요 — only verbs ending in 하다 take 해요."
+      },
+      "quiz": {
+        "question": "저는 매일 한국어를 ___.",
+        "choices": [
+          { "text": "공부해요", "correct": true, "feedback": "Right. 공부하다 is a 하다 verb, so 하다 becomes 해요." },
+          { "text": "공부하요", "correct": false, "feedback": "There is no 하요 form. 하다 either becomes 해요 or keeps a different ending entirely." },
+          { "text": "공부어요", "correct": false, "feedback": "That would attach 어요 to the whole word. The 하 changes to 해." },
+          { "text": "공부아요", "correct": false, "feedback": "ㅏ takes 아요, but 하다 does not follow the 아/어 rule — it becomes 해요." }
+        ],
+        "explanation": "All 하다 verbs share one shape in 해요체: 하다 → 해요. 공부해요, 일해요, 좋아해요, 시작해요."
+      },
+      "faq": [
+        { "q": "What is the difference between 아요/어요 and 습니다?", "a": "Both are polite. 해요체 (아요/어요) is the everyday spoken style; 습니다체 is formal and used in presentations, news and formal writing. Speaking to a stranger in 해요체 is normal and friendly." },
+        { "q": "Is 해요체 okay with strangers?", "a": "Yes. It is the safest default — polite enough for a shop, a taxi, a workplace and a first meeting, and not so formal that it sounds cold." },
+        { "q": "How do I make the past tense?", "a": "Add 았어요 after ㅏ/ㅗ and 었어요 after other vowels: 가다 → 갔어요, 먹다 → 먹었어요. Our past tense lesson walks through it with contractions." }
+      ],
+      "related": ["past-tense-ass-eoss-eoyo", "an-vs-mot", "joayo-vs-joahaeyo"]
+    },
+    {
+      "slug": "gwa-wa-hago-and-with",
+      "keyword": "와과 하고 랑",
+      "title": "와/과, 하고, (이)랑: “And” and “With” in Korean",
+      "h1": "와/과, 하고, (이)랑: Three Ways to Say “And” and “With”",
+      "level": "Beginner",
+      "readTime": 5,
+      "summary": "Three ways to link Korean nouns: 와/과 for writing, 하고 for everyday speech, (이)랑 for casual talk. Rules, examples and a one-question quiz.",
+      "quickAnswer": "All three link two nouns as “and” or “with”. 와/과 is the neutral, written form — 와 after a vowel, 과 after a consonant. 하고 is the everyday spoken form and never changes shape. (이)랑 is the most casual: 랑 after a vowel, 이랑 after a consonant.",
+      "bullets": [
+        "와 after a vowel, 과 after a consonant",
+        "하고 works after either and never changes",
+        "랑 after a vowel, 이랑 after a consonant",
+        "They join nouns only — sentences use -고"
+      ],
+      "table": {
+        "headers": ["Form", "Where it belongs", "After a vowel", "After a consonant"],
+        "rows": [
+          ["와/과", "neutral, writing, formal speech", "와 — 사과와", "과 — 책과"],
+          ["하고", "everyday spoken Korean", "하고 — 사과하고", "하고 — 책하고"],
+          ["(이)랑", "casual, with friends", "랑 — 사과랑", "이랑 — 책이랑"]
+        ]
+      },
+      "sections": [
+        {
+          "heading": "Same meaning, different rooms",
+          "paragraphs": [
+            "The three forms carry the same grammar but not the same register. A news article, a report or a business email uses 와/과. A conversation at a café uses 하고. A text to a close friend uses 랑.",
+            "Getting the register wrong is rarely a misunderstanding — it is a tone. 와/과 in a casual chat sounds stiff, and 랑 in a job interview sounds too familiar. 와/과 is also what you will read in textbooks and see in writing, so learn it first."
+          ]
+        },
+        {
+          "heading": "The particle attaches to the first noun",
+          "paragraphs": [
+            "In a list, the linker hangs on the first noun, not the last: 사과와 바나나, not 사과 바나나와. For three or more, link the first two and leave the last plain: 사과와 바나나, 딸기.",
+            "For “with”, the same forms attach to the person: 친구와 같이, 친구하고 같이, 친구랑 같이 all mean “together with a friend”. 와/과 함께 is the polite, formal version you will hear in business settings."
+          ]
+        },
+        {
+          "heading": "Linking sentences is a different job",
+          "paragraphs": [
+            "와/과, 하고 and 랑 connect nouns, never clauses. To join two actions use -고: 밥을 먹고 갔어요 (I ate and then went). Or start a new sentence with 그리고, the written “and then”.",
+            "This is one of the most common slips for English speakers, because English uses one word — and — for both jobs."
+          ]
+        }
+      ],
+      "examples": [
+        { "ko": "사과와 바나나를 샀어요.", "ro": "sagwawa bananareul sasseoyo.", "en": "I bought apples and bananas.", "note": "사과 ends in a vowel: 와." },
+        { "ko": "책과 공책을 준비하세요.", "ro": "chaekgwa gongchaegeul junbihaseyo.", "en": "Please prepare a book and a notebook.", "note": "책 ends in ㄱ: 과." },
+        { "ko": "친구하고 영화를 봤어요.", "ro": "chinguhago yeonghwareul bwatseoyo.", "en": "I watched a movie with a friend.", "note": "하고 in everyday speech, after either ending." },
+        { "ko": "저는 동생이랑 살아요.", "ro": "jeoneun dongsaengirang sarayo.", "en": "I live with my younger sibling.", "note": "동생 ends in ㅇ, so 이랑." },
+        { "ko": "물이랑 주스 주세요.", "ro": "murirang juseu juseyo.", "en": "Water and juice, please.", "note": "Casual but perfectly polite inside a request." },
+        { "ko": "대표님과 함께 갈게요.", "ro": "daepyonimgwa hamkke galgeyo.", "en": "I'll go together with the CEO.", "note": "과 + 함께 is the business register." }
+      ],
+      "mistake": {
+        "wrong": "책와 공책을 샀어요.",
+        "right": "책과 공책을 샀어요.",
+        "why": "책 ends in the consonant ㄱ, so the form is 과. 와 only follows a vowel, as in 사과와. The pair is decided by the sound of the first noun."
+      },
+      "quiz": {
+        "question": "사과___ 우유를 샀어요.",
+        "choices": [
+          { "text": "와", "correct": true, "feedback": "Right. 사과 ends in a vowel, so it takes 와." },
+          { "text": "과", "correct": false, "feedback": "과 follows a consonant. 사과 ends in the vowel ㅏ." },
+          { "text": "이", "correct": false, "feedback": "이 marks a subject here, not “and” — and it needs a consonant ending anyway." },
+          { "text": "가", "correct": false, "feedback": "가 marks a subject, so the list would break." }
+        ],
+        "explanation": "Vowel → 와, consonant → 과. 사과 ends in ㅏ, so 사과와 우유."
+      },
+      "faq": [
+        { "q": "Which of the three is most polite?", "a": "와/과 is the most formal and neutral, 하고 is the everyday polite form, and (이)랑 is casual. All three are grammatically correct in any sentence; only the tone changes." },
+        { "q": "Can 와/과 join two sentences?", "a": "No. They link nouns only. Use the verb ending -고 or start a new sentence with 그리고." },
+        { "q": "Does 랑 also mean “with”?", "a": "Yes — 친구랑 같이 means together with a friend. 랑 and 이랑 cover both “and” and “with”, depending on what follows." }
+      ],
+      "related": ["eul-reul-object-particle", "euro-direction-particle", "eun-neun-vs-i-ga"]
+    },
+    {
+      "slug": "euro-direction-particle",
+      "keyword": "으로 로 방향 조사",
+      "title": "(으)로: Direction, Method and Language in Korean",
+      "h1": "(으)로: “Toward”, “By Means Of” and “In Korean”",
+      "level": "Beginner",
+      "readTime": 6,
+      "summary": "(으)로 covers direction, means, material and language. Use 로 after a vowel or ㄹ, 으로 after other consonants. Examples with romanization and a quiz.",
+      "quickAnswer": "(으)로 marks a direction (오른쪽으로 가세요), a means or tool (지하철로 가요, 젓가락으로 먹어요), a material (나무로 만든), or a language (한국어로 말해요). Add 로 after a vowel or ㄹ, and 으로 after any other consonant.",
+      "bullets": [
+        "Vowel or ㄹ ending → 로: 학교로, 서울로",
+        "Other consonants → 으로: 집으로, 버스로",
+        "Not for existence — 있다/없다 take 에"
+      ],
+      "table": {
+        "headers": ["Meaning", "Example", "English"],
+        "rows": [
+          ["Direction", "오른쪽으로 가세요", "Go to the right"],
+          ["Means, transport", "지하철로 왔어요", "I came by subway"],
+          ["Tool", "젓가락으로 먹어요", "I eat with chopsticks"],
+          ["Material", "나무로 만든 책상", "a desk made of wood"],
+          ["Language", "한국어로 말해 주세요", "Please speak in Korean"],
+          ["Cause, with a noun", "감기로 학교를 못 갔어요", "I couldn't go to school because of a cold"],
+          ["Result of change", "물이 얼음으로 변했어요", "The water turned into ice"]
+        ]
+      },
+      "sections": [
+        {
+          "heading": "Form: 로 or 으로",
+          "paragraphs": [
+            "Check the final sound of the noun. A vowel takes 로: 학교로, 커피로, 한국어로. A consonant takes 으로: 집으로, 버스로, 공원으로.",
+            "ㄹ is the exception that makes the rule feel strange: although it is a consonant, nouns ending in ㄹ take 로, not 으로. 서울로, 물로, 연필로, 호텔로. There is no 으로 after ㄹ."
+          ]
+        },
+        {
+          "heading": "Four jobs in everyday speech",
+          "paragraphs": [
+            "Direction: which way you head. 오른쪽으로, 위로, 이 길로, 부산으로.",
+            "Means and tools: how you do something. 지하철로, 버스로, 젓가락으로, 카드로, 한국어로.",
+            "Material: what something is made of. 나무로, 가죽으로, 종이로, 쌀로.",
+            "Change or cause: what something becomes, or the reason for a state. 얼음으로 변하다, 감기로 결석하다."
+          ]
+        },
+        {
+          "heading": "으로 vs 에",
+          "paragraphs": [
+            "Both can follow a place, but they answer different questions. 학교에 가요 says school is the destination — the place the movement arrives at. 학교로 가요 says you are heading in that direction, which suits instructions, routes and maps: 이 길로 가세요 (take this road).",
+            "For simple existence there is no choice: 있다 and 없다 take 에. 집에 있어요, never 집으로 있어요."
+          ]
+        }
+      ],
+      "examples": [
+        { "ko": "오른쪽으로 가세요.", "ro": "oreunjjogeuro gaseyo.", "en": "Go to the right.", "note": "Direction on a route." },
+        { "ko": "지하철로 왔어요.", "ro": "jihacheollo wasseoyo.", "en": "I came by subway.", "note": "ㄹ ending takes 로, not 으로." },
+        { "ko": "젓가락으로 먹어요.", "ro": "jeotgarageuro meogeoyo.", "en": "I eat with chopsticks.", "note": "A tool: 으로 after ㄱ." },
+        { "ko": "이 가방은 가죽으로 만들었어요.", "ro": "i gabangeun gajugeuro mandeureosseoyo.", "en": "This bag is made of leather.", "note": "Material." },
+        { "ko": "한국어로 말해 주세요.", "ro": "hangugeoro malhae juseyo.", "en": "Please speak in Korean.", "note": "The language you speak in." },
+        { "ko": "감기로 학교에 못 갔어요.", "ro": "gamgiro hakgyoe mot gasseoyo.", "en": "I couldn't go to school because of a cold.", "note": "A noun cause, often with a negative result." }
+      ],
+      "mistake": {
+        "wrong": "서울으로 가요.",
+        "right": "서울로 가요.",
+        "why": "Nouns ending in ㄹ take 로, not 으로. 서울로, 물로, 연필로, 호텔로 — the ㄹ is the one consonant that skips the 으."
+      },
+      "quiz": {
+        "question": "이 책상은 나무___ 만들었어요.",
+        "choices": [
+          { "text": "로", "correct": true, "feedback": "Right. 나무 ends in a vowel, so the material particle is 로." },
+          { "text": "으로", "correct": false, "feedback": "으로 follows a consonant. 나무 ends in ㅜ." },
+          { "text": "에", "correct": false, "feedback": "에 marks a place or a time, not a material." },
+          { "text": "에서", "correct": false, "feedback": "에서 marks where an action happens or where something comes from." }
+        ],
+        "explanation": "Vowel → 로, consonant → 으로, ㄹ → 로. 나무 ends in ㅜ, so 나무로 만들었어요."
+      },
+      "faq": [
+        { "q": "Is 로 the same as 으로?", "a": "Yes — they are one particle in two shapes. 로 after a vowel or ㄹ, 으로 after any other consonant." },
+        { "q": "When should I use 에 instead of 로?", "a": "Use 에 for a destination or a fixed location and for time. Use 로 for a direction or route (“toward”, “along”), a means, a material or a language." },
+        { "q": "Can (으)로 mean “because of”?", "a": "Yes, with nouns: 감기로 (because of a cold), 사고로 (because of an accident). It usually appears with a negative or a change." }
+      ],
+      "related": ["e-vs-eseo", "eul-reul-object-particle", "gwa-wa-hago-and-with"]
+    },
+    {
+      "slug": "joayo-vs-joahaeyo",
+      "keyword": "좋아요 좋아해요 차이",
+      "title": "좋아요 vs 좋아해요: “I Like It” in Korean",
+      "h1": "좋아요 vs 좋아해요: “It's Good” or “I Like It”?",
+      "level": "Beginner",
+      "readTime": 5,
+      "summary": "좋아요 says a thing is good; 좋아해요 says you like it. The particles 이/가 and 을/를 follow each one. Examples, nuance and a one-question quiz.",
+      "quickAnswer": "좋아요 is the adjective 좋다 — “it is good, I find it good” — and its subject takes 이/가: 커피가 좋아요. 좋아해요 is the verb 좋아하다 — “I like it” — and its object takes 을/를: 커피를 좋아해요. Both are correct; 좋아해요 puts the feeling on you, 좋아요 puts the quality on the thing.",
+      "bullets": [
+        "좋아요 (adjective) + 이/가 — 커피가 좋아요",
+        "좋아해요 (verb) + 을/를 — 커피를 좋아해요",
+        "For people, 을/를 is the normal choice"
+      ],
+      "table": {
+        "headers": ["", "좋아요", "좋아해요"],
+        "rows": [
+          ["From", "adjective 좋다 (be good, be likeable)", "verb 좋아하다 (to like)"],
+          ["Particle", "이/가 — 커피가 좋아요", "을/를 — 커피를 좋아해요"],
+          ["Focus", "the thing is good, to me or in general", "my feeling toward the thing"],
+          ["People", "그 사람이 좋아요 — I find that person nice", "그 사람을 좋아해요 — I like that person"],
+          ["Weather, places", "날씨가 좋아요, 여기가 좋아요", "sounds odd with weather"],
+          ["Negative", "안 좋아요 / 좋지 않아요", "안 좋아해요 / 좋아하지 않아요"]
+        ]
+      },
+      "sections": [
+        {
+          "heading": "One is an adjective, one is a verb",
+          "paragraphs": [
+            "좋다 describes a quality: a thing is good, nice or pleasing. Because it is a describing word, what it describes is its subject and takes 이/가. 커피가 좋아요 literally works like “coffee is good” and in practice means “I like coffee” too.",
+            "좋아하다 is an action verb: to like, to be fond of. Its object takes 을/를. 커피를 좋아해요 states your preference directly."
+          ]
+        },
+        {
+          "heading": "Why both are correct",
+          "paragraphs": [
+            "Korean lets you frame the same feeling two ways: put the quality on the thing, or put the feeling in you. Both sound native. 좋아요 is a little more common for places, food and ideas when you are reacting; 좋아해요 is more common when you are talking about your own taste over time.",
+            "The particles are what make the sentence right. Mixing them — 커피를 좋아요 or 커피가 좋아해요 — is the mistake, not the choice of verb."
+          ]
+        },
+        {
+          "heading": "People and fandoms",
+          "paragraphs": [
+            "For people, 좋아해요 is the safe choice: 저는 그 사람을 좋아해요, I like that person. 그 사람이 좋아요 is grammatical but lands like “I find him nice”, and in a certain tone it is a confession.",
+            "For idols, bands and hobbies, 좋아해요 is also the everyday form: K-pop을 좋아해요, 축구를 좋아해요."
+          ]
+        }
+      ],
+      "examples": [
+        { "ko": "커피가 좋아요.", "ro": "keopiga joayo.", "en": "Coffee is good / I like coffee.", "note": "Adjective + 이/가." },
+        { "ko": "커피를 좋아해요.", "ro": "keopireul joahaeyo.", "en": "I like coffee.", "note": "Verb + 을/를." },
+        { "ko": "이 영화 진짜 좋아요.", "ro": "i yeonghwa jinjja joayo.", "en": "This movie is really good.", "note": "A reaction to something you just saw." },
+        { "ko": "저는 K-pop을 좋아해요.", "ro": "jeoneun K-pop-eul joahaeyo.", "en": "I like K-pop.", "note": "Taste, fandom, hobbies." },
+        { "ko": "날씨가 좋아요.", "ro": "nalssiga joayo.", "en": "The weather is nice.", "note": "날씨를 좋아해요 would sound like you are fond of weather." },
+        { "ko": "저는 그 사람을 좋아해요.", "ro": "jeoneun geu sarameul joahaeyo.", "en": "I like that person.", "note": "For people, 을/를 is the normal choice." }
+      ],
+      "mistake": {
+        "wrong": "저는 커피를 좋아요.",
+        "right": "저는 커피를 좋아해요. / 저는 커피가 좋아요.",
+        "why": "를 needs a verb that takes an object, like 좋아하다. 좋아요 is an adjective, so its subject takes 이/가. Pick the particle that matches the word you used."
+      },
+      "quiz": {
+        "question": "저는 한국어___ 좋아해요.",
+        "choices": [
+          { "text": "를", "correct": true, "feedback": "Right. 좋아하다 is a verb, so what you like is its object: 한국어 ends in a vowel, so 를." },
+          { "text": "이", "correct": false, "feedback": "이 belongs with the adjective 좋아요, not the verb 좋아해요." },
+          { "text": "가", "correct": false, "feedback": "가 also belongs with 좋아요. The verb needs an object marker." },
+          { "text": "에", "correct": false, "feedback": "에 marks a place or a time, not a thing you like." }
+        ],
+        "explanation": "좋아하다 takes an object: 을/를. 좋다 takes a subject: 이/가. Same feeling, different grammar."
+      },
+      "faq": [
+        { "q": "Which is more common, 좋아요 or 좋아해요?", "a": "Both are everywhere. Reactions to a thing tend to use 좋아요, statements about your own taste and about people tend to use 좋아해요." },
+        { "q": "How do I say I don't like it?", "a": "안 좋아해요 or 좋아하지 않아요 for the verb, and 별로예요 or 안 좋아요 for the adjective. 좋아하지 않아요 is the softer, more formal option." },
+        { "q": "Is 좋아해요 okay for food?", "a": "Yes, it is natural: 김치를 좋아해요. If you want to praise the food in front of you, 맛있어요 is the better compliment." }
+      ],
+      "related": ["eul-reul-object-particle", "eun-neun-vs-i-ga", "a-eo-yeoyo-polite-speech"]
+    },
+    {
+      "slug": "isseoyo-eopseoyo-have-and-exist",
+      "keyword": "있어요 없어요 차이",
+      "title": "있어요 vs 없어요: Have, There Is, Be At in Korean",
+      "h1": "있어요 vs 없어요: Have, There Is, and Be Somewhere",
+      "level": "Beginner",
+      "readTime": 5,
+      "summary": "있다 covers “have”, “there is” and “be at”; 없어요 is its negative. Learn which particle each use needs, with examples and a one-question quiz.",
+      "quickAnswer": "있어요 means both “there is” and “I have”; 없어요 means “there isn't” or “I don't have”. What you have or what exists takes 이/가: 시간이 있어요. Where it is takes 에: 집에 있어요. The negative is 없어요, never 안 있어요.",
+      "bullets": [
+        "Thing that exists or that you have → 이/가",
+        "Place where it is → 에",
+        "없어요 is already the negative"
+      ],
+      "table": {
+        "headers": ["Use", "Structure", "Example"],
+        "rows": [
+          ["Have", "person + 이/가 있어요", "저는 차가 있어요 — I have a car"],
+          ["There is", "thing + 이/가 있어요", "근처에 편의점이 있어요 — there's a convenience store nearby"],
+          ["Be at", "place + 에 있어요", "저는 지금 집에 있어요 — I'm at home now"],
+          ["Don't have / there isn't", "이/가 없어요", "시간이 없어요 — I don't have time"],
+          ["Asking where something is", "이/가 어디에 있어요?", "화장실이 어디에 있어요? — where is the restroom?"],
+          ["Counted things", "noun + counter + 있어요", "동생이 두 명 있어요 — I have two younger siblings"]
+        ]
+      },
+      "sections": [
+        {
+          "heading": "One verb, three jobs",
+          "paragraphs": [
+            "English splits this work across “have”, “there is” and “be at”. Korean uses 있다 for all three and lets the particles decide the meaning. Change the particle and the same verb changes job.",
+            "That is why 있다 feels slippery at first: it is not three verbs, it is one verb with a location or a subject attached."
+          ]
+        },
+        {
+          "heading": "The particles decide the meaning",
+          "paragraphs": [
+            "What exists or what you own takes 이/가: 시간이 있어요, 차가 있어요, 질문이 있어요. Where it is takes 에: 집에 있어요, 서울에 있어요, 가방 안에 있어요.",
+            "You can use both in one sentence: 저는 지금 사무실에 차가 있어요 — I have a car at the office right now. 에 locates, 이/가 identifies."
+          ]
+        },
+        {
+          "heading": "Never 안 있어요",
+          "paragraphs": [
+            "없다 is already the negative of 있다, so 없어요 covers “there isn't” and “I don't have”. 안 있어요 is not standard Korean, and neither is 있지 않아요 in normal speech.",
+            "For emphasis people say 하나도 없어요 (there isn't a single one) or 전혀 없어요 (there's none at all), not a double negative."
+          ]
+        }
+      ],
+      "examples": [
+        { "ko": "시간이 있어요?", "ro": "sigani isseoyo?", "en": "Do you have time?", "note": "What you have takes 이/가." },
+        { "ko": "화장실이 어디에 있어요?", "ro": "hwajangsiri eodie isseoyo?", "en": "Where is the restroom?", "note": "이 identifies it, 에 asks for the location." },
+        { "ko": "저는 지금 집에 있어요.", "ro": "jeoneun jigeum jibe isseoyo.", "en": "I'm at home right now.", "note": "Being somewhere: place + 에." },
+        { "ko": "우유가 없어요.", "ro": "uyuga eopseoyo.", "en": "There's no milk. / I don't have milk.", "note": "없다 takes 이/가 too." },
+        { "ko": "저는 동생이 두 명 있어요.", "ro": "jeoneun dongsaengi du myeong isseoyo.", "en": "I have two younger siblings.", "note": "Counting uses a counter — 명 for people." },
+        { "ko": "근처에 편의점이 있어요.", "ro": "geuncheoe pyeonuijeomi isseoyo.", "en": "There's a convenience store nearby.", "note": "Place with 에, thing with 이." }
+      ],
+      "mistake": {
+        "wrong": "저는 차를 있어요.",
+        "right": "저는 차가 있어요.",
+        "why": "있다 is not an action verb that takes an object. What you have is its subject, marked 이/가 — the same shape as “a car exists (to me)”."
+      },
+      "quiz": {
+        "question": "저는 차___ 있어요.",
+        "choices": [
+          { "text": "가", "correct": true, "feedback": "Right. 차 ends in a vowel, so the subject particle is 가: 차가 있어요." },
+          { "text": "이", "correct": false, "feedback": "이 is the subject particle for consonants. 차 ends in ㅏ." },
+          { "text": "을", "correct": false, "feedback": "을 marks an object; 있다 does not take an object." },
+          { "text": "를", "correct": false, "feedback": "를 also marks an object. What you have is the subject of 있다." }
+        ],
+        "explanation": "있다 takes 이/가 for the thing that exists or is owned, and 에 for the place. 차 + 가 → 차가 있어요."
+      },
+      "faq": [
+        { "q": "What is the difference between 있어요 and 있다?", "a": "Nothing but politeness. 있다 is the dictionary form, 있어요 is the polite 해요체 form, 있습니다 is the formal one." },
+        { "q": "How do I say “I don't have”?", "a": "이/가 없어요: 시간이 없어요. For a softer, more formal tone: 없습니다 or 있지 않습니다 in writing." },
+        { "q": "Why 집에 있어요 and not 집에서 있어요?", "a": "있다 describes location, not an action, and location takes 에. 집에서 is for actions that happen at home, like 집에서 일해요." }
+      ],
+      "related": ["e-vs-eseo", "eun-neun-vs-i-ga", "an-vs-mot"]
+    },
+    {
+      "slug": "past-tense-ass-eoss-eoyo",
+      "keyword": "았어요 었어요 과거형",
+      "title": "았어요/었어요: Korean Past Tense, Step by Step",
+      "h1": "았어요/었어요: Korean Past Tense in Five Minutes",
+      "level": "Beginner",
+      "readTime": 6,
+      "summary": "Add 았어요 after ㅏ/ㅗ and 었어요 after other vowels; 하다 becomes 했어요. Rules, contractions, irregulars, examples and a one-question quiz.",
+      "quickAnswer": "Drop 다 from the dictionary form and look at the last vowel: ㅏ or ㅗ takes 았어요 (가다 → 갔어요), everything else takes 었어요 (먹다 → 먹었어요), and 하다 verbs become 했어요 (공부하다 → 공부했어요).",
+      "bullets": [
+        "ㅏ / ㅗ → 았어요",
+        "other vowels → 었어요",
+        "하다 → 했어요",
+        "contract: 가았어요 → 갔어요"
+      ],
+      "table": {
+        "headers": ["Dictionary form", "Past (polite)", "Rule"],
+        "rows": [
+          ["가다 (go)", "갔어요", "ㅏ + 았어요 contracts"],
+          ["오다 (come)", "왔어요", "ㅗ + 았어요 becomes 왔어요"],
+          ["보다 (see)", "봤어요", "ㅗ + 았어요 becomes 봤어요"],
+          ["먹다 (eat)", "먹었어요", "ㅓ takes 었어요"],
+          ["배우다 (learn)", "배웠어요", "ㅜ + 었어요 becomes 웠어요"],
+          ["마시다 (drink)", "마셨어요", "ㅣ + 었어요 becomes 셨어요"],
+          ["하다 (do)", "했어요", "하다 becomes 했어요"],
+          ["공부하다 (study)", "공부했어요", "하다 verbs become 했어요"]
+        ]
+      },
+      "sections": [
+        {
+          "heading": "Two steps, then a contraction",
+          "paragraphs": [
+            "Step one: remove 다. Step two: choose 았 or 었 by the vowel of the last syllable — ㅏ and ㅗ take 았, everything else takes 었. Add 어요 and you have the polite past: 먹 + 었 + 어요 = 먹었어요.",
+            "Then squash the vowels together. 가 + 았어요 becomes 갔어요, 오 + 았어요 becomes 왔어요, 보 + 았어요 becomes 봤어요. The contraction is not optional in speech; 갔어요 is what people say, not 가았어요."
+          ]
+        },
+        {
+          "heading": "Contractions you will hear every day",
+          "paragraphs": [
+            "갔어요 (went), 왔어요 (came), 봤어요 (saw), 줬어요 (gave), 샀어요 (bought), 잤어요 (slept), 마셨어요 (drank), 배웠어요 (learned), 만났어요 (met), 기다렸어요 (waited).",
+            "하다 verbs keep it simple: 했어요, 공부했어요, 일했어요, 좋아했어요, 시작했어요."
+          ]
+        },
+        {
+          "heading": "Time words that ask for the past",
+          "paragraphs": [
+            "어제 (yesterday), 지난주 (last week), 지난달, 작년, 아까 (a moment ago) and 벌써 (already) all point at finished time, and the verb should follow: 어제 영화를 봤어요, not 봐요.",
+            "For a formal register, swap the ending: 했습니다 instead of 했어요. The tense is the same; only the politeness changes."
+          ]
+        },
+        {
+          "heading": "Irregulars worth learning early",
+          "paragraphs": [
+            "듣다 → 들었어요 (ㄷ irregular), 춥다 → 추웠어요 (ㅂ irregular), 쓰다 → 썼어요 (ㅡ irregular), 모르다 → 몰랐어요 (르 irregular), 하다 → 했어요.",
+            "These five cover most of what surprises beginners. Everything else follows the two-step rule."
+          ]
+        }
+      ],
+      "examples": [
+        { "ko": "어제 영화를 봤어요.", "ro": "eoje yeonghwareul bwatseoyo.", "en": "I watched a movie yesterday.", "note": "보다 → 봤어요." },
+        { "ko": "아침에 빵을 먹었어요.", "ro": "achime ppangeul meogeosseoyo.", "en": "I ate bread this morning.", "note": "먹다 → 먹었어요." },
+        { "ko": "주말에 친구를 만났어요.", "ro": "jumare chingureul mannasseoyo.", "en": "I met a friend on the weekend.", "note": "만나다 → 만났어요." },
+        { "ko": "한국어를 오 년 배웠어요.", "ro": "hangugeoreul o nyeon baewosseoyo.", "en": "I studied Korean for five years.", "note": "배우다 → 배웠어요." },
+        { "ko": "숙제를 다 했어요.", "ro": "sukjereul da haesseoyo.", "en": "I finished all my homework.", "note": "하다 → 했어요." },
+        { "ko": "지난주에 부산에 갔어요.", "ro": "jinanju-e busane gasseoyo.", "en": "I went to Busan last week.", "note": "가다 → 갔어요." }
+      ],
+      "mistake": {
+        "wrong": "어제 영화를 봐요.",
+        "right": "어제 영화를 봤어요.",
+        "why": "어제 is finished time, so the verb needs the past form. 봐요 would describe a habit or something happening now, which clashes with “yesterday”."
+      },
+      "quiz": {
+        "question": "지난주에 부산에 ___.",
+        "choices": [
+          { "text": "갔어요", "correct": true, "feedback": "Right. 지난주 is finished time, so 가다 becomes 갔어요." },
+          { "text": "가요", "correct": false, "feedback": "가요 is the present — a habit or something happening now." },
+          { "text": "갈 거예요", "correct": false, "feedback": "갈 거예요 is the future. 지난주 is already over." },
+          { "text": "가세요", "correct": false, "feedback": "가세요 is a polite request or a statement about someone else in the present." }
+        ],
+        "explanation": "Past time words ask for 았/었어요. 가 + 았어요 contracts to 갔어요."
+      },
+      "faq": [
+        { "q": "How do I make the past tense of 하다 verbs?", "a": "하다 becomes 했어요: 공부했어요, 일했어요, 시작했어요. Do not add 았/었 to 하다 itself." },
+        { "q": "What is the difference between 았어요 and 했습니다?", "a": "Politeness, not tense. 았어요/었어요 is 해요체 for everyday speech; 했습니다 is the formal 습니다체 used in presentations, news and writing." },
+        { "q": "Do I always need the past tense with 어제?", "a": "For a finished action, yes. If you are describing a general habit that includes yesterday, present is fine: 저는 어제도 아침에 운동해요 — I exercise in the morning, yesterday too." }
+      ],
+      "related": ["a-eo-yeoyo-polite-speech", "an-vs-mot", "e-vs-eseo"]
+    }
+  ]
+}

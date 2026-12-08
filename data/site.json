@@ -1,0 +1,15 @@
+{
+  "name": "BattleLingo Learn",
+  "shortName": "BL Learn",
+  "tagline": "Korean grammar, one confusing pair at a time.",
+  "description": "Short, clear Korean grammar lessons from the team behind BattleLingo — each one ends with a single quiz question you can answer in fifteen seconds.",
+  "baseUrl": "https://henry88587113-tech.github.io/battlelingo-learn",
+  "basePath": "/battlelingo-learn",
+  "repoUrl": "https://github.com/henry88587113-tech/battlelingo-learn",
+  "mainSite": "https://battlelingo.com",
+  "ctaUrl": "https://battlelingo.com/q?utm_source=seo_learn&utm_medium=organic&utm_campaign=pseo_pilot",
+  "playUrl": "https://battlelingo.com/q?utm_source=seo_learn&utm_medium=organic&utm_campaign=pseo_pilot",
+  "learnUrl": "https://battlelingo.com/q?utm_source=seo_learn&utm_medium=organic&utm_campaign=pseo_pilot&utm_content=korean_battle",
+  "updated": "2026-12-09",
+  "locale": "en"
+}

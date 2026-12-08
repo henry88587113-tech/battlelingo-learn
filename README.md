@@ -1,0 +1,56 @@
+# BattleLingo Learn
+
+Static lesson hub for [BattleLingo](https://battlelingo.com) — short Korean grammar guides for English-speaking learners, each ending with a one-question quiz.
+
+- **Live site:** https://henry88587113-tech.github.io/battlelingo-learn/
+- **Ten lessons (pilot):** 은/는 vs 이/가 · 을/를 · 에 vs 에서 · 안 vs 못 · 아/어요 · 와/과·하고·(이)랑 · (으)로 · 좋아요 vs 좋아해요 · 있어요/없어요 · 았어요/었어요
+
+## How it is built
+
+```
+data/site.json          site name, canonical base URL, base path, CTA links
+data/lessons.json       every lesson: slug, title, summary, quick answer, table,
+                        sections, examples (Korean + romanization + English), mistake,
+                        quiz (4 choices, one correct), FAQ, related slugs
+public/                 styles.css, app.js (quiz + search), favicon.svg, og.png
+scripts/build.mjs       generates dist/ — index, <slug>/index.html, sitemap, robots, 404
+scripts/check.mjs       post-build validation (titles, meta, JSON-LD, links, quiz)
+scripts/make-og.py      redraws public/og.png (Pillow, no network)
+scripts/serve.mjs       local preview of dist/ at the same base path as Pages
+.github/workflows/deploy.yml   build → check → deploy dist/ to GitHub Pages
+```
+
+No dependencies, no framework, no client-side rendering: every page is complete HTML.
+
+```bash
+node scripts/build.mjs     # writes dist/
+node scripts/check.mjs     # validates dist/
+node scripts/serve.mjs     # http://localhost:4173/battlelingo-learn/
+```
+
+## Adding a lesson
+
+1. Append an object to `data/lessons.json` (copy an existing one; every field is required by the build and the checks).
+2. Use a keyword-style slug: `eun-neun-vs-i-ga`, `e-vs-eseo`.
+3. Write 3 sections, 4–6 examples with romanization, one common mistake, and a quiz with four choices and exactly one `"correct": true`.
+4. Link to at least two other lessons in `related` — internal links are what make a programmatic set work as a set.
+5. `node scripts/build.mjs && node scripts/check.mjs`, then commit and push. GitHub Actions rebuilds and deploys.
+
+The index page, sitemap, internal links, prev/next pager and JSON-LD all come from the data file, so ten pages become a hundred without touching the generator.
+
+## Moving to a custom domain
+
+`data/site.json` holds `baseUrl` and `basePath`. When `learn.battlelingo.com` is connected to this repository, set:
+
+```json
+"baseUrl": "https://learn.battlelingo.com",
+"basePath": ""
+```
+
+…add the domain in **Settings → Pages**, and push. All canonical URLs, asset paths and the sitemap follow.
+
+## Content rules
+
+- Written for learners whose first language is English; Korean examples always carry Revised Romanization and an English translation.
+- One answer per quiz question. The explanation matters as much as the answer.
+- Nothing on this site touches the live BattleLingo app; the CTA links carry `utm_source=seo_learn` so traffic from here is measurable in the quiz funnel.

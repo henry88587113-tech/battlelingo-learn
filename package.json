@@ -1,0 +1,15 @@
+{
+  "name": "battlelingo-learn",
+  "version": "1.0.0",
+  "private": true,
+  "description": "BattleLingo Learn — static Korean grammar lesson hub (programmatic SEO pilot)",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "serve": "node scripts/serve.mjs",
+    "check": "node scripts/check.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
