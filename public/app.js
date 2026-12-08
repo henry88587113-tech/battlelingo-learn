@@ -36,7 +36,9 @@
           if (wrongMark) wrongMark.textContent = "✕";
         }
         var explanation = quiz.querySelector(".quiz-explain");
-        var text = btn.dataset.feedback || "";
+        // the choice feedback already opens with a verdict word; strip it so the
+        // final message reads "Correct. <reason>" once, not twice
+        var text = (btn.dataset.feedback || "").replace(/^(Right|Correct|Yes)\.\s*/i, "");
         if (explanation && explanation.dataset.text) {
           text += " " + explanation.dataset.text;
         }

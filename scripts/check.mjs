@@ -75,7 +75,7 @@ async function checkPage(file, { expectH1, expectQuiz }) {
   const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
   for (const href of hrefs) {
     if (!href.startsWith("/")) continue;
-    const hashless = href.split("#")[0] || "/";
+    const hashless = href.split("#")[0].split("?")[0] || "/";
     if (!hashless.startsWith(base)) {
       fail(`${label}: internal link outside base path: ${href}`);
       continue;
@@ -88,7 +88,7 @@ async function checkPage(file, { expectH1, expectQuiz }) {
   }
 
   // asset references resolve
-  const srcs = [...html.matchAll(/(?:src|href)="(\/[^"]*\.(?:css|js|svg|png))"/g)].map((m) => m[1]);
+  const srcs = [...html.matchAll(/(?:src|href)="(\/[^"?]*\.(?:css|js|svg|png))[^"]*"/g)].map((m) => m[1]);
   for (const src of srcs) {
     const target = path.join(DIST, src.slice(base.length));
     if (!(await exists(target))) fail(`${label}: missing asset ${src}`);
@@ -119,6 +119,7 @@ for (const lesson of lessons) {
   if (lesson.faq?.length < 2) fail(`${lesson.slug}: needs at least 2 FAQ entries`);
   if (lesson.examples?.length < 4) fail(`${lesson.slug}: needs at least 4 examples`);
   if (lesson.related?.length < 2) fail(`${lesson.slug}: needs at least 2 related lessons`);
+  if (!lesson.tags?.length) fail(`${lesson.slug}: needs search tags`);
 }
 
 // supporting files

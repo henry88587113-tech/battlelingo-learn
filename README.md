@@ -17,7 +17,8 @@ scripts/build.mjs       generates dist/ — index, <slug>/index.html, sitemap, r
 scripts/check.mjs       post-build validation (titles, meta, JSON-LD, links, quiz)
 scripts/make-og.py      redraws public/og.png (Pillow, no network)
 scripts/serve.mjs       local preview of dist/ at the same base path as Pages
-.github/workflows/deploy.yml   build → check → deploy dist/ to GitHub Pages
+scripts/publish.sh      build → check → push dist/ to the gh-pages branch
+ci/github-actions-deploy.yml   optional Actions workflow (see Deployment)
 ```
 
 No dependencies, no framework, no client-side rendering: every page is complete HTML.
@@ -26,7 +27,19 @@ No dependencies, no framework, no client-side rendering: every page is complete 
 node scripts/build.mjs     # writes dist/
 node scripts/check.mjs     # validates dist/
 node scripts/serve.mjs     # http://localhost:4173/battlelingo-learn/
+bash scripts/publish.sh    # build + check + publish to GitHub Pages
 ```
+
+## Deployment
+
+GitHub Pages serves this repository from the **`gh-pages` branch** (Settings → Pages →
+Deploy from a branch → `gh-pages` / root). `scripts/publish.sh` builds, verifies, and force-pushes
+`dist/` there; Pages rebuilds within a minute.
+
+`ci/github-actions-deploy.yml` is the same pipeline as a GitHub Actions workflow. It sits outside
+`.github/workflows/` because the GitHub account used here has no permission to push workflow files —
+move it into `.github/workflows/deploy.yml` if that permission is granted, and remove the branch
+publishing step.
 
 ## Adding a lesson
 

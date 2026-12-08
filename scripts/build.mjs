@@ -12,6 +12,7 @@
  */
 
 import { readFile, writeFile, mkdir, rm, cp } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import path from "node:path";
 
@@ -21,7 +22,19 @@ const DIST = path.join(ROOT, "dist");
 const site = JSON.parse(await readFile(path.join(ROOT, "data/site.json"), "utf8"));
 const { lessons } = JSON.parse(await readFile(path.join(ROOT, "data/lessons.json"), "utf8"));
 
-const BASE = site.basePath || "";                      // "/battlelingo-learn" on project pages, "" on a custom domain
+const BASE = site.basePath || "";
+
+/** Cache-busting query from the asset's own bytes, so a changed file is always re-fetched. */
+async function assetVersion(file) {
+  try {
+    const body = await readFile(path.join(ROOT, "public", file));
+    return createHash("sha1").update(body).digest("hex").slice(0, 8);
+  } catch {
+    return "1";
+  }
+}
+const STYLE_V = await assetVersion("styles.css");
+const SCRIPT_V = await assetVersion("app.js");                      // "/battlelingo-learn" on project pages, "" on a custom domain
 const rel = (p) => `${BASE}${p}`;                      // in-site link
 const abs = (p) => `${site.baseUrl}${p}`;              // canonical / OG
 
@@ -83,7 +96,7 @@ function head({ title, description, canonical, og = {}, jsonld = [] }) {
 <meta name="twitter:description" content="${esc(og.description || description)}">
 <meta name="twitter:image" content="${esc(og.image || ogImage)}">
 <link rel="icon" href="${rel("/favicon.svg")}" type="image/svg+xml">
-<link rel="stylesheet" href="${rel("/styles.css")}">
+<link rel="stylesheet" href="${rel("/styles.css")}?v=${STYLE_V}">
 ${jsonld.map(jsonLd).join("\n")}
 </head>`;
 }
@@ -125,7 +138,7 @@ function footer() {
       Romanization follows the Revised Romanization system. Last updated ${esc(site.updated)}.</p>
   </div>
 </footer>
-<script src="${rel("/app.js")}" defer></script>
+<script src="${rel("/app.js")}?v=${SCRIPT_V}" defer></script>
 </body>
 </html>`;
 }
@@ -133,7 +146,7 @@ function footer() {
 /* ------------------------------------------------------------------ pieces */
 
 function lessonCard(lesson) {
-  return `<a class="card" href="${rel(lessonPath(lesson))}" data-lesson-card data-keywords="${esc(lesson.keyword)} ${esc(lesson.slug)}">
+  return `<a class="card" href="${rel(lessonPath(lesson))}" data-lesson-card data-keywords="${esc(lesson.keyword)} ${esc(lesson.slug)} ${esc((lesson.tags || []).join(" "))}">
   <div class="chip-row">
     <span class="chip chip-level">${esc(lesson.level)}</span>
     <span class="chip chip-quiz">1-question quiz</span>
@@ -480,7 +493,7 @@ function render404() {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Page not found | ${esc(site.name)}</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="${rel("/styles.css")}">
+<link rel="stylesheet" href="${rel("/styles.css")}?v=${STYLE_V}">
 </head>
 <body>
 ${header()}
