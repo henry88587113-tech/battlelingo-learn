@@ -25,6 +25,8 @@ scripts/check.mjs       post-build validation (titles, meta, JSON-LD, links, qui
 scripts/make-og.py      redraws public/og.png (Pillow, no network)
 scripts/serve.mjs       local preview of dist/ at the same base path as Pages
 scripts/publish.sh      build → check → push dist/ to the gh-pages branch
+scripts/reddit-radar.mjs  read-only radar: fresh r/Korean and r/TOPIK learner questions
+                        that one of these lessons answers, with answer notes (no posting)
 ci/github-actions-deploy.yml   optional Actions workflow (see Deployment)
 ```
 
@@ -36,6 +38,28 @@ node scripts/check.mjs     # validates dist/
 node scripts/serve.mjs     # http://localhost:4173/battlelingo-learn/
 bash scripts/publish.sh    # build + check + publish to GitHub Pages
 ```
+
+## Reddit question radar
+
+`scripts/reddit-radar.mjs` reads public r/Korean and r/TOPIK posts and comments, finds
+learner questions the lessons already answer, and writes answer notes for a person to
+write up in their own words. It never posts, comments, votes or messages — posting is a
+person's decision, and r/Korean bans AI-written comments outright.
+
+Reddit blocks its own JSON from datacenter IPs (403/429), so the radar reads the
+Arctic Shift archive of Reddit, which is updated within minutes to a couple of hours
+(Reddit's JSON is still tried as a fallback).
+
+```bash
+node scripts/reddit-radar.mjs                    # human-readable report (last 48h)
+node scripts/reddit-radar.mjs --format md --out radar.md
+node scripts/reddit-radar.mjs --hours 72 --comments 100 --limit 60
+node scripts/reddit-radar.mjs --state state/seen-reddit.json --mark-seen --require-match
+```
+
+Seen ids live in `state/` (gitignored). `--require-match` makes the exit code 1 when
+nothing new matched, so the command can gate a scheduled run; exit 2 means Reddit could
+not be read.
 
 ## Deployment
 
