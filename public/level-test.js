@@ -516,14 +516,6 @@
     });
     y = tagTop + tagLines.length * 40;
 
-    /* divider */
-    y = Math.max(y + 40, 906);
-    ctx.strokeStyle = "rgba(255,255,255,.14)";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(M, y);
-    ctx.lineTo(W - M, y);
-    ctx.stroke();
 
     /* breakdown — three topics at most keeps the card readable */
     ctx.textAlign = "left";
@@ -548,7 +540,9 @@
     var weakLines = lines(weakText);
 
     var blockH = 34 + strongLines.length * 35 + 34 + 34 + weakLines.length * 35;
-    var blockY = Math.max(y + 34, H - 132 - 46 - blockH);
+    var footerLimit = H - 132 - 46;
+    var slack = footerLimit - (y + 44 + 34 + blockH);
+    var blockY = y + 44 + 34 + (slack > 0 ? Math.round(slack * 0.55) : 0);
 
     function label(text, top) {
       ctx.font = "800 16px " + FONT;
@@ -559,6 +553,13 @@
       ctx.font = "600 27px " + FONT;
       ctx.fillStyle = "rgba(255,255,255,.94)";
     }
+
+    ctx.strokeStyle = "rgba(255,255,255,.14)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(M, blockY - 34);
+    ctx.lineTo(W - M, blockY - 34);
+    ctx.stroke();
 
     label("STRONG AT", blockY);
     blockY += 34;
