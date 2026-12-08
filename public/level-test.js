@@ -241,7 +241,7 @@
 
     buildBreakdown(strong, weak);
     show("result");
-    drawCard(state.canvas, {
+    drawCard(el.canvas, {
       score: score,
       total: TOTAL,
       tier: tier,
@@ -575,8 +575,8 @@
   /* ------------------------------------------------------------------ share */
 
   function canvasBlob(callback) {
-    if (state.canvas.toBlob) {
-      state.canvas.toBlob(function (blob) {
+    if (el.canvas.toBlob) {
+      el.canvas.toBlob(function (blob) {
         callback(blob);
       }, "image/png");
       return;

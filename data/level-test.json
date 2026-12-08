@@ -9,10 +9,26 @@
       "prompt": "Your friend's mother offers you food. How do you say “I eat” politely?",
       "ko": "저는 밥을 ___.",
       "choices": [
-        { "text": "먹다", "correct": false, "why": "먹다 is the dictionary form — the word in a dictionary, never said to a person." },
-        { "text": "먹어요", "correct": true, "why": "Right: the stem 먹- plus -어요 is the everyday polite ending." },
-        { "text": "먹었어요", "correct": false, "why": "That's the past tense: “I ate.”" },
-        { "text": "먹을 거예요", "correct": false, "why": "That's the future: “I will eat.”" }
+        {
+          "text": "먹다",
+          "correct": false,
+          "why": "먹다 is the dictionary form — the word in a dictionary, never said to a person."
+        },
+        {
+          "text": "먹어요",
+          "correct": true,
+          "why": "The stem 먹- plus -어요 is the everyday polite ending."
+        },
+        {
+          "text": "먹었어요",
+          "correct": false,
+          "why": "That's the past tense: “I ate.”"
+        },
+        {
+          "text": "먹을 거예요",
+          "correct": false,
+          "why": "That's the future: “I will eat.”"
+        }
       ],
       "explain": "Take the dictionary stem 먹- and add -어요 → 먹어요. This -아요/-어요 form is polite without being stiff, and it works in cafés, shops and family dinners alike."
     },
@@ -24,10 +40,26 @@
       "prompt": "“I drink water.” Which particle goes in the gap?",
       "ko": "물___ 마셔요.",
       "choices": [
-        { "text": "이", "correct": false, "why": "이/가 marks the subject — with 이, the water would be the one drinking." },
-        { "text": "을", "correct": true, "why": "Right: 물 is the thing the action lands on." },
-        { "text": "에", "correct": false, "why": "에 marks a place or a time, not an object." },
-        { "text": "와", "correct": false, "why": "와/과 means “and” or “with”." }
+        {
+          "text": "이",
+          "correct": false,
+          "why": "이/가 marks the subject — with 이, the water would be the one drinking."
+        },
+        {
+          "text": "을",
+          "correct": true,
+          "why": "물 is the thing the action lands on."
+        },
+        {
+          "text": "에",
+          "correct": false,
+          "why": "에 marks a place or a time, not an object."
+        },
+        {
+          "text": "와",
+          "correct": false,
+          "why": "와/과 means “and” or “with”."
+        }
       ],
       "explain": "The object particle 을/를 attaches to whatever the verb acts on: 물을 마셔요. Use 을 after a consonant, 를 after a vowel — 물 ends in ㄹ, so it takes 을."
     },
@@ -39,10 +71,26 @@
       "prompt": "“I watched a movie yesterday.” Which form fills the gap?",
       "ko": "어제 영화를 ___.",
       "choices": [
-        { "text": "봐요", "correct": false, "why": "That's the present: “I watch.”" },
-        { "text": "볼 거예요", "correct": false, "why": "That's the future: “I'm going to watch.”" },
-        { "text": "봤어요", "correct": true, "why": "Right: 어제 (“yesterday”) means it already happened." },
-        { "text": "보세요", "correct": false, "why": "That's an invitation: “Please watch.”" }
+        {
+          "text": "봐요",
+          "correct": false,
+          "why": "That's the present: “I watch.”"
+        },
+        {
+          "text": "볼 거예요",
+          "correct": false,
+          "why": "That's the future: “I'm going to watch.”"
+        },
+        {
+          "text": "봤어요",
+          "correct": true,
+          "why": "어제 (“yesterday”) means it already happened."
+        },
+        {
+          "text": "보세요",
+          "correct": false,
+          "why": "That's an invitation: “Please watch.”"
+        }
       ],
       "explain": "Past tense adds -았어요/-었어요 to the stem, and here the vowels merge: 보- + -았어요 → 봤어요. Words like 어제, 지난주 and 아까 pull the whole sentence into this form."
     },
@@ -54,10 +102,26 @@
       "prompt": "You can't swim — you never learned. Which sentence says that?",
       "ko": "저는 수영을 ___.",
       "choices": [
-        { "text": "안 해요", "correct": false, "why": "안 means “I don't, by choice.” That sounds like you're refusing, not unable." },
-        { "text": "못 해요", "correct": true, "why": "Right: 못 is “can't” — no ability, no chance." },
-        { "text": "안 못 해요", "correct": false, "why": "Korean doesn't stack 안 and 못 like this." },
-        { "text": "못 안 해요", "correct": false, "why": "Swapping the order doesn't fix it — pick one: 안 for choice, 못 for ability." }
+        {
+          "text": "안 해요",
+          "correct": false,
+          "why": "안 means “I don't, by choice.” That sounds like you're refusing, not unable."
+        },
+        {
+          "text": "못 해요",
+          "correct": true,
+          "why": "못 is “can't” — no ability, no chance."
+        },
+        {
+          "text": "안 못 해요",
+          "correct": false,
+          "why": "Korean doesn't stack 안 and 못 like this."
+        },
+        {
+          "text": "못 안 해요",
+          "correct": false,
+          "why": "Swapping the order doesn't fix it — pick one: 안 for choice, 못 for ability."
+        }
       ],
       "explain": "안 = won't (you could, but you don't). 못 = can't (you're unable). 수영을 못 해요 is “I can't swim” — the plain fact that swimming isn't in your skill set."
     },
@@ -69,10 +133,26 @@
       "prompt": "You're introducing yourself to a new class. Which one sounds natural?",
       "ko": "___ 학생이에요.",
       "choices": [
-        { "text": "제가", "correct": false, "why": "제가 highlights you as the answer to “who?” — like pointing at yourself in a crowd." },
-        { "text": "저를", "correct": false, "why": "를 marks an object: “me”, the thing being acted on." },
-        { "text": "저는", "correct": true, "why": "Right: 는 sets the topic — “as for me…”." },
-        { "text": "저에", "correct": false, "why": "에 isn't used to mark a person this way." }
+        {
+          "text": "제가",
+          "correct": false,
+          "why": "제가 highlights you as the answer to “who?” — like pointing at yourself in a crowd."
+        },
+        {
+          "text": "저를",
+          "correct": false,
+          "why": "를 marks an object: “me”, the thing being acted on."
+        },
+        {
+          "text": "저는",
+          "correct": true,
+          "why": "는 sets the topic — “as for me…”."
+        },
+        {
+          "text": "저에",
+          "correct": false,
+          "why": "에 isn't used to mark a person this way."
+        }
       ],
       "explain": "When you introduce yourself, the topic marker is the natural choice: 저는 학생이에요. 제가 학생이에요 answers “Who is the student?” — it puts the spotlight on you instead of on the fact."
     }
