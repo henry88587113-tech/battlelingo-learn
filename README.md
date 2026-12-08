@@ -12,8 +12,11 @@ data/site.json          site name, canonical base URL, base path, CTA links
 data/lessons.json       every lesson: slug, title, summary, quick answer, table,
                         sections, examples (Korean + romanization + English), mistake,
                         quiz (4 choices, one correct), FAQ, related slugs
-public/                 styles.css, app.js (quiz + search), favicon.svg, og.png
-scripts/build.mjs       generates dist/ — index, <slug>/index.html, sitemap, robots, 404
+data/level-test.json    5-question level test: questions (4 choices, one correct, why,
+                        lesson slug) and the four ranks (score range, Korean name, level)
+public/                 styles.css, app.js (quiz + search), level-test.css,
+                        level-test.js (test + canvas share card), favicon.svg, og.png
+scripts/build.mjs       generates dist/ — index, level-test/, <slug>/index.html, sitemap, robots, 404
 scripts/check.mjs       post-build validation (titles, meta, JSON-LD, links, quiz)
 scripts/make-og.py      redraws public/og.png (Pillow, no network)
 scripts/serve.mjs       local preview of dist/ at the same base path as Pages
@@ -40,6 +43,18 @@ Deploy from a branch → `gh-pages` / root). `scripts/publish.sh` builds, verifi
 `.github/workflows/` because the GitHub account used here has no permission to push workflow files —
 move it into `.github/workflows/deploy.yml` if that permission is granted, and remove the branch
 publishing step.
+
+## The level test (/level-test/)
+
+Five questions from polite endings to 은/는 vs 이/가, about a minute, no sign-up. The score picks
+one of four ranks (Hangul Tourist 0–1, Seoul Subway Explorer 2–3, K-Drama Subtitle Breaker 4,
+Honorifics Master 5). The result screen draws a 1080×1350 PNG on `<canvas>` — rank, score ring,
+strengths, and what to work on — with **Download image**, **Copy share link** (`?score=N`, which
+greets the next visitor with the sender's score) and the native share sheet when the browser has one.
+
+Every question and rank lives in `data/level-test.json`. A question's `lesson` slug must exist in
+`data/lessons.json`; `scripts/check.mjs` fails the build otherwise, and also checks that one rank
+covers each score from 0 to 5 and that the page carries the download/copy/share controls.
 
 ## Adding a lesson
 
