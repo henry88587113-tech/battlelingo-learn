@@ -92,6 +92,7 @@
   letter-spacing: .06em; text-transform: uppercase; background: rgba(255, 255, 255, .1);
   border: 1px solid rgba(255, 255, 255, .2);
 }
+.lt-mock-tag { margin: 12px 0 0; max-width: 26ch; text-align: center; font-size: .74rem; line-height: 1.5; color: rgba(255, 255, 255, .68); }
 .lt-mock-foot { margin-top: auto; width: 100%; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .14); }
 .lt-mock-foot span { display: block; font-size: .5rem; font-weight: 800; letter-spacing: .16em; color: rgba(255, 255, 255, .45); }
 .lt-mock-foot b { display: block; margin-top: 4px; font-size: .72rem; font-weight: 600; color: rgba(255, 255, 255, .88); }

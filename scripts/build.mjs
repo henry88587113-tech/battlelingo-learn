@@ -639,6 +639,7 @@ ${rankList}
             <p class="lt-mock-rank">K-Drama Subtitle Breaker</p>
             <p class="lt-mock-ko" lang="ko">드라마 자막 돌파자</p>
             <span class="lt-mock-pill">B1 · Following the plot</span>
+            <p class="lt-mock-tag">You caught almost everything. Time to drop the subtitles.</p>
             <div class="lt-mock-foot">
               <span>STRONG AT</span><b>Polite endings · Past tense</b>
             </div>
