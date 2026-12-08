@@ -82,9 +82,9 @@
 .lt-mock-ring circle { fill: none; stroke-width: 9; }
 .lt-mock-ring .track { stroke: rgba(255, 255, 255, .14); }
 .lt-mock-ring .prog { stroke: url(#ltMockGrad); stroke-linecap: round; stroke-dasharray: 251 314; }
-.lt-mock-ring span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.5rem; font-weight: 800; letter-spacing: -.03em; }
+.lt-mock-ring span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 2px; font-weight: 800; letter-spacing: -.03em; }
 .lt-mock-ring span b { font-size: 2.1rem; }
-.lt-mock-ring span i, .lt-mock-ring span em { font-style: normal; font-size: .9rem; color: rgba(255, 255, 255, .6); }
+.lt-mock-ring span em { font-style: normal; font-size: .95rem; color: rgba(255, 255, 255, .6); transform: translateY(9px); }
 .lt-mock-rank { margin: 10px 0 0; font-size: 1.16rem; font-weight: 800; letter-spacing: -.02em; text-align: center; line-height: 1.15; }
 .lt-mock-ko { margin: 3px 0 0; font-size: .8rem; color: rgba(255, 255, 255, .6); }
 .lt-mock-pill {
