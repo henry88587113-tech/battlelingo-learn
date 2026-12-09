@@ -101,6 +101,7 @@
       nameEn: o.nameEn || "",
       theme: o.theme,
       mark: o.mark || o.name.slice(0, 1),
+      logoUrl: o.logoUrl || "",
       status: o.status || "active",
       createdAt: o.createdAt || "2026-12-09",
       tagline: o.tagline || "",
@@ -146,10 +147,11 @@
     school({
       id: "sch_cheongdam",
       slug: "cheongdam-ace",
-      name: "청담 에이스 어학원",
-      nameEn: "Cheongdam ACE Language Academy",
+      name: "에이스 영어학원",
+      nameEn: "ACE English Academy",
       theme: "epic",
       mark: "A",
+      logoUrl: "./assets/ace-logo.png",
       tagline: "한 단어의 차이가 점수가 된다. 어휘의 왕좌를 차지하라.",
       questions: toQuestions([
         ["풍부한", "abundant", "absent", "abrupt", "absurd"],
@@ -239,7 +241,10 @@
     if (raw) {
       try {
         var list = JSON.parse(raw);
-        if (Array.isArray(list) && list.length) return list;
+        if (Array.isArray(list) && list.length) {
+          if (upgradeSchools(list)) write(KEY, JSON.stringify(list));
+          return list;
+        }
       } catch (e) {
         /* corrupted — reseed below */
       }
@@ -247,6 +252,33 @@
     var seeded = clone(DEFAULT_SCHOOLS);
     write(KEY, JSON.stringify(seeded));
     return seeded;
+  }
+
+  /**
+   * Browsers that opened the prototype before a sample school got a logo keep
+   * their old copy in localStorage, so fill in what the seed now provides.
+   */
+  function upgradeSchools(list) {
+    var changed = false;
+    var byslug = {};
+    DEFAULT_SCHOOLS.forEach(function (s) {
+      byslug[s.slug] = s;
+    });
+    list.forEach(function (s) {
+      var seed = s && byslug[s.slug];
+      if (!seed) return;
+      if (!s.logoUrl && seed.logoUrl) {
+        s.logoUrl = seed.logoUrl;
+        changed = true;
+      }
+      // the old sample name, only when nobody edited it
+      if (s.slug === "cheongdam-ace" && s.name === "청담 에이스 어학원") {
+        s.name = seed.name;
+        s.nameEn = seed.nameEn;
+        changed = true;
+      }
+    });
+    return changed;
   }
 
   function saveSchools(list) {

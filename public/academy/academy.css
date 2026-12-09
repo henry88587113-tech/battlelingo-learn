@@ -330,6 +330,27 @@ html[data-theme="academy"] .crest {
   box-shadow: 0 0 0 3px #fff, 0 0 0 4px var(--line-strong);
 }
 
+/* a school that uploaded its own crest: the logo fills the same box */
+.crest.has-logo {
+  padding: 0;
+  overflow: hidden;
+  background: #0b1220;
+  box-shadow: 0 0 0 1px rgba(240, 199, 106, 0.5), 0 8px 20px -12px rgba(0, 0, 0, 0.65);
+}
+
+.crest.has-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+html[data-theme="academy"] .crest.has-logo {
+  border-radius: 12px;
+  background: #0b1220;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 4px var(--line-strong);
+}
+
 .brand-text {
   display: flex;
   flex-direction: column;
@@ -844,6 +865,23 @@ html[data-theme="academy"] .hud-row {
   display: block;
   color: var(--ink);
   font-size: 0.8rem;
+}
+
+.hud-emblem p span {
+  display: block;
+}
+
+.hud-emblem.has-logo img {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  border-radius: 9px;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px rgba(240, 199, 106, 0.55);
+}
+
+.hud-emblem.has-logo > svg {
+  display: none;
 }
 
 @media (max-width: 940px) {

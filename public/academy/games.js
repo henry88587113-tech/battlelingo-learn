@@ -133,13 +133,33 @@
     if (!BLA.muted()) BLA.beep("tap");
   };
 
+  Arena.prototype.paintMark = function () {
+    var el = this.hud.mark;
+    var logo = this.school.logoUrl;
+    if (!logo) {
+      el.classList.remove("has-logo");
+      el.textContent = this.school.mark || this.school.name.slice(0, 1);
+      return;
+    }
+    el.classList.add("has-logo");
+    el.innerHTML = '<img src="' + BLA.esc(logo) + '" alt="" decoding="async">';
+    var self = this;
+    var img = el.querySelector("img");
+    if (img) {
+      img.addEventListener("error", function () {
+        el.classList.remove("has-logo");
+        el.textContent = self.school.mark || self.school.name.slice(0, 1);
+      });
+    }
+  };
+
   Arena.prototype.open = function (mode) {
     this.mode = mode;
     this.root.hidden = false;
     this.root.setAttribute("aria-hidden", "false");
     document.body.classList.add("is-arena");
     document.documentElement.classList.add("is-arena");
-    this.hud.mark.textContent = this.school.mark || this.school.name.slice(0, 1);
+    this.paintMark();
     this.hud.name.textContent = this.school.name;
     this.hud.mode.textContent = META[mode].kicker;
     this.hud.round.textContent = "";

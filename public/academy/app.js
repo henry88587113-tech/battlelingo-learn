@@ -119,11 +119,54 @@
 
   /* ------------------------------------------------------------------ paint */
 
-  function paintBrand() {
-    var initials = school.mark || school.name.slice(0, 1);
-    $$("[data-crest]").forEach(function (el) {
-      el.textContent = initials;
+  function paintCrest(el) {
+    var logo = school.logoUrl;
+    if (logo) {
+      el.classList.add("has-logo");
+      el.innerHTML = '<img src="' + BLA.esc(logo) + '" alt="" decoding="async">';
+      var img = el.querySelector("img");
+      if (img) {
+        img.addEventListener("error", function () {
+          el.classList.remove("has-logo");
+          el.textContent = school.mark || school.name.slice(0, 1);
+        });
+      }
+      return;
+    }
+    el.classList.remove("has-logo");
+    el.textContent = school.mark || school.name.slice(0, 1);
+  }
+
+  function paintBriefing() {
+    $$("[data-hud-emblem]").forEach(function (el) {
+      var logo = school.logoUrl;
+      var img = el.querySelector("img");
+      if (logo) {
+        el.classList.add("has-logo");
+        if (!img) {
+          img = document.createElement("img");
+          img.alt = "";
+          img.decoding = "async";
+          el.insertBefore(img, el.firstChild);
+        }
+        img.src = logo;
+      } else if (img) {
+        img.parentNode.removeChild(img);
+        el.classList.remove("has-logo");
+      }
+      var title = el.querySelector("[data-emblem-title]");
+      if (title) title.textContent = logo ? school.name : "영고 × BattleLingo";
+      var note = el.querySelector("[data-emblem-note]");
+      if (note) {
+        note.textContent = logo
+          ? "학원 로고 적용 · 템플릿 3종 · 게임 8종"
+          : "학원 전용 학습 아레나 · 템플릿 3종 · 게임 8종";
+      }
     });
+  }
+
+  function paintBrand() {
+    $$("[data-crest]").forEach(paintCrest);
     $$("[data-school-name]").forEach(function (el) {
       el.textContent = school.name;
     });
@@ -142,6 +185,7 @@
     $$("[data-year]").forEach(function (el) {
       el.textContent = String(new Date().getFullYear());
     });
+    paintBriefing();
     BLA.rememberSchool(school.slug);
   }
 

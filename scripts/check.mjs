@@ -237,7 +237,7 @@ if (!(await exists(academyIndex))) {
   fail("missing dist/academy/index.html");
 } else {
   const html = await readFile(academyIndex, "utf8");
-  for (const asset of ["academy.css", "arena.css", "courses.js", "store.js", "games.js", "app.js", "assets/arena-tactical.jpg", "assets/arena-epic.jpg"]) {
+  for (const asset of ["academy.css", "arena.css", "courses.js", "store.js", "games.js", "app.js", "assets/arena-tactical.jpg", "assets/arena-epic.jpg", "assets/ace-logo.png"]) {
     if (!(await exists(path.join(DIST, "academy", asset)))) fail(`missing dist/academy/${asset}`);
   }
   if (!html.includes('data-play="duel"')) fail("academy: no game entry points");
