@@ -237,11 +237,13 @@ if (!(await exists(academyIndex))) {
   fail("missing dist/academy/index.html");
 } else {
   const html = await readFile(academyIndex, "utf8");
-  for (const asset of ["academy.css", "arena.css", "store.js", "games.js", "app.js", "assets/arena-tactical.jpg", "assets/arena-epic.jpg"]) {
+  for (const asset of ["academy.css", "arena.css", "courses.js", "store.js", "games.js", "app.js", "assets/arena-tactical.jpg", "assets/arena-epic.jpg"]) {
     if (!(await exists(path.join(DIST, "academy", asset)))) fail(`missing dist/academy/${asset}`);
   }
   if (!html.includes('data-play="duel"')) fail("academy: no game entry points");
   if (!html.includes('src="app.js?v=')) fail("academy: app.js is not wired with a version stamp");
+  if (!html.includes('data-course-bar')) fail("academy: course tabs are missing");
+  if (!html.includes('src="courses.js?v=')) fail("academy: courses.js is not wired");
   if (html.includes("__V__")) fail("academy: version placeholder was not replaced");
   if (html.includes("undefined")) fail("academy: template leaked undefined");
 }

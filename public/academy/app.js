@@ -1,14 +1,15 @@
 /* ==========================================================================
    BattleLingo × 영고 — Academy Arena · page controller
-   Reads ?school= & ?theme= (or this browser's saved settings), paints the
-   academy's branding, renders the game cards, questions and local records,
-   and hands play over to the game engine (games.js).
+   School + theme + course come from the URL (?school=&theme=&course=) or from
+   this browser's saved console/choices. One engine, every course, every game.
    ========================================================================== */
 (function () {
   "use strict";
 
   var BLA = window.BLA;
+  var BLAC = window.BLAC;
   var META = window.AcademyArena.META;
+  var COURSES = BLAC.COURSES;
 
   var $ = function (selector, root) {
     return (root || document).querySelector(selector);
@@ -22,6 +23,7 @@
   var themeId = ctx.themeId;
   var arena = null;
   var toastTimer = 0;
+  var COURSE_KEY = "bl_academy_course_v1";
 
   if (!school) {
     document.body.innerHTML =
@@ -30,9 +32,65 @@
     return;
   }
 
+  var GAME_ORDER = ["duel", "match", "cloze", "synonym", "grammar", "relay", "ox", "team"];
+  var GAME_MIN = { duel: 4, match: 4, team: 4, relay: 3, cloze: 3, synonym: 4, grammar: 3, ox: 4 };
+  var GAME_CHIPS = {
+    duel: ["8라운드", "문제당 10초", "콤보 가산점"],
+    match: ["75초", "6쌍 세트", "콤보 보너스"],
+    cloze: ["5문장", "문장당 12초", "빈칸 저격"],
+    synonym: ["5라운드", "동의어·반의어", "12초"],
+    grammar: ["4문항", "어법 함정", "14초"],
+    relay: ["5문장", "100초", "문장 조립"],
+    ox: ["25초", "연속 정답", "무제한 판정"],
+    team: ["5라운드", "3인 1팀", "AI 팀원"]
+  };
+
+  /* ------------------------------------------------------------------ course */
+
+  function readCourseId() {
+    var fromUrl = null;
+    try {
+      fromUrl = new URLSearchParams(location.search).get("course");
+    } catch (e) {
+      fromUrl = null;
+    }
+    if (fromUrl && COURSES.some(function (c) { return c.id === fromUrl; })) return fromUrl;
+    var saved = null;
+    try {
+      saved = localStorage.getItem(COURSE_KEY);
+    } catch (e) {
+      saved = null;
+    }
+    if (saved && COURSES.some(function (c) { return c.id === saved; })) return saved;
+    return "school";
+  }
+
+  var courseId = readCourseId();
+  var course = BLAC.courseData(school, courseId);
+
+  function gameCount(mode) {
+    if (mode === "duel" || mode === "match" || mode === "team") return course.words.length;
+    if (mode === "relay" || mode === "cloze") return course.sentences.length;
+    if (mode === "synonym") return course.synonym.length;
+    if (mode === "grammar") return course.grammar.length;
+    return course.ox.length;
+  }
+
   /* ------------------------------------------------------------------ theme */
 
   var THEME_COLORS = { tactical: "#07090c", epic: "#120826", academy: "#f7f4ec" };
+
+  function syncUrl() {
+    try {
+      history.replaceState(
+        null,
+        "",
+        "?school=" + encodeURIComponent(school.slug) + "&theme=" + themeId + "&course=" + courseId
+      );
+    } catch (e) {
+      /* file:// or blocked history — selects still work */
+    }
+  }
 
   function applyTheme(id, remember) {
     themeId = BLA.THEME_IDS.indexOf(id) >= 0 ? id : "tactical";
@@ -47,19 +105,15 @@
     $$("[data-tagline]").forEach(function (el) {
       el.textContent = school.tagline || theme.tagline;
     });
-    var headline = document.querySelector(".hero h1");
-    if (headline) headline.setAttribute("aria-label", school.name + " — " + (school.tagline || theme.tagline));
     $$("[data-hero-cta]").forEach(function (el) {
       el.textContent = theme.cta;
     });
+    var headline = document.querySelector(".hero h1");
+    if (headline) headline.setAttribute("aria-label", school.name + " — " + (school.tagline || theme.tagline));
     if (arena) arena.themeId = themeId;
     document.title = school.name + " · " + theme.name + " | 영고 × BattleLingo";
     if (remember) {
-      try {
-        history.replaceState(null, "", "?school=" + encodeURIComponent(school.slug) + "&theme=" + themeId);
-      } catch (e) {
-        /* file:// or blocked history — the SELECT still works */
-      }
+      syncUrl();
     }
   }
 
@@ -77,13 +131,13 @@
       el.textContent = school.nameEn || "Academy Arena";
     });
     $$("[data-qcount]").forEach(function (el) {
-      el.textContent = String(school.questions.length);
-    });
-    $$("[data-qcount2]").forEach(function (el) {
-      el.textContent = String(school.questions.length);
+      el.textContent = String(course.words.length);
     });
     $$("[data-hud-count]").forEach(function (el) {
-      el.textContent = school.questions.length + "문항";
+      el.textContent = course.words.length + "문항";
+    });
+    $$("[data-game-count]").forEach(function (el) {
+      el.textContent = "8";
     });
     $$("[data-year]").forEach(function (el) {
       el.textContent = String(new Date().getFullYear());
@@ -91,55 +145,71 @@
     BLA.rememberSchool(school.slug);
   }
 
+  function renderCourseTabs() {
+    var bar = $("[data-course-bar]");
+    if (!bar) return;
+    bar.innerHTML = COURSES.map(function (item) {
+      var data = BLAC.courseData(school, item.id);
+      return (
+        '<button class="course-tab' + (item.id === courseId ? " is-on" : "") + '" type="button" role="tab" aria-selected="' +
+        (item.id === courseId ? "true" : "false") + '" data-course="' + item.id + '">' +
+          '<span class="ct-label">' + BLA.esc(item.label) + "</span>" +
+          '<span class="ct-name">' + BLA.esc(item.name) + "</span>" +
+          '<span class="ct-count">' + data.words.length + "어휘 · " + data.sentences.length + "문장</span>" +
+        "</button>"
+      );
+    }).join("");
+  }
+
   function renderGames() {
     var grid = $("[data-game-grid]");
     if (!grid) return;
-    var cards = ["duel", "match", "relay"]
-      .map(function (key) {
-        var meta = META[key];
-        var chips = {
-          duel: ["8라운드", "문제당 10초", "콤보 가산점"],
-          match: ["75초", "6쌍 세트", "콤보 보너스"],
-          relay: ["5문장", "100초", "3단어 이상 정답"]
-        }[key];
-        return (
-          '<article class="game-card">' +
-            '<div class="game-top">' +
-              '<span class="game-glyph" aria-hidden="true">' + meta.glyph + "</span>" +
-              '<span class="game-chip">' + meta.kicker + "</span>" +
-            "</div>" +
-            "<h3>" + BLA.esc(meta.name) + "</h3>" +
-            "<p>" + BLA.esc(meta.blurb) + "</p>" +
-            '<ul class="game-meta">' + chips.map(function (c) { return "<li>" + BLA.esc(c) + "</li>"; }).join("") + "</ul>" +
-            '<button class="game-play" type="button" data-play="' + key + '">플레이 <span>→</span></button>' +
-          "</article>"
-        );
-      })
-      .join("");
-    grid.innerHTML = cards +
-      '<article class="game-card is-soon">' +
-        '<div class="game-top">' +
-          '<span class="game-glyph" aria-hidden="true">' +
-            '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="6"/><circle cx="32" cy="16" r="6"/><circle cx="24" cy="32" r="6"/><path d="M20.8 18.8 22.6 28M27.2 18.8 25.4 28M22 16h4"/></svg>' +
-          "</span>" +
-          '<span class="game-chip is-next">3 : 3 · NEXT</span>' +
-        "</div>" +
-        "<h3>3:3 팀 대항전 릴레이</h3>" +
-        "<p>학급·반 대항 릴레이는 12/19 리허설 이후 순차로 엽니다. 지금은 규칙 미리보기로 흐름을 확인하세요.</p>" +
-        '<ul class="game-meta"><li>3인 1팀</li><li>5게임 릴레이</li><li>60초 마감</li></ul>' +
-        '<button class="game-play" type="button" data-soon>미리보기 <span>→</span></button>' +
-      "</article>";
+    grid.innerHTML = GAME_ORDER.map(function (key) {
+      var meta = META[key];
+      var count = gameCount(key);
+      var enough = count >= GAME_MIN[key];
+      return (
+        '<article class="game-card' + (enough ? "" : " is-off") + '">' +
+          '<div class="game-top">' +
+            '<span class="game-glyph" aria-hidden="true">' + meta.glyph + "</span>" +
+            '<span class="game-chip">' + meta.kicker + "</span>" +
+          "</div>" +
+          "<h3>" + BLA.esc(meta.name) + "</h3>" +
+          "<p>" + BLA.esc(meta.blurb) + "</p>" +
+          '<ul class="game-meta"><li class="count">' + count + "문항</li>" +
+            GAME_CHIPS[key].map(function (chip) { return "<li>" + BLA.esc(chip) + "</li>"; }).join("") +
+          "</ul>" +
+          (enough
+            ? '<button class="game-play" type="button" data-play="' + key + '">플레이 <span>→</span></button>'
+            : '<button class="game-play" type="button" disabled>문제 준비 중</button>') +
+        "</article>"
+      );
+    }).join("");
+  }
+
+  function renderCourseCopy() {
+    var title = $("[data-course-title]");
+    var desc = $("[data-course-desc]");
+    var note = $("[data-course-note]");
+    if (title) title.textContent = course.name + " 세트";
+    if (desc) {
+      desc.textContent =
+        course.desc + " — 어휘 " + course.words.length + "개, 문장 " + course.sentences.length +
+        "개, 유의어 " + course.synonym.length + "쌍, 어법 " + course.grammar.length +
+        "문항이 여덟 게임에 나뉘어 들어갑니다.";
+    }
+    if (note) note.textContent = course.id === "school" ? "원장님이 올린 문제 = 이 코스" : "관리자에서 학원 문제를 관리합니다";
   }
 
   function renderQuestions() {
     var list = $("[data-q-list]");
     if (!list) return;
-    var questions = school.questions || [];
-    if (!questions.length) {
+    var words = course.words || [];
+    if (!words.length) {
       list.innerHTML = '<p class="q-empty">아직 문제가 없습니다. 관리자 콘솔에서 첫 문제를 올려 주세요.</p>';
       return;
     }
-    list.innerHTML = questions
+    list.innerHTML = words
       .slice(0, 5)
       .map(function (item, i) {
         return (
@@ -153,37 +223,38 @@
       .join("");
   }
 
-  var RECORD_TARGET = { duel: 1300, match: 3200, relay: 1600 };
+  var RECORD_TARGET = { duel: 1300, match: 3200, relay: 1600, cloze: 900, synonym: 900, grammar: 800, ox: 1800, team: 1200 };
+
+  function recordKey(mode) {
+    return courseId + "|" + mode;
+  }
 
   function renderRecords() {
     var box = $("[data-records]");
     if (!box) return;
     var records = BLA.getRecord(school.slug);
-    box.innerHTML = ["duel", "match", "relay"]
-      .map(function (key) {
-        var meta = META[key];
-        var rec = records[key];
-        if (!rec) {
-          return (
-            '<article class="record-card">' +
-              '<div class="rc-top"><span>' + BLA.esc(meta.kicker) + "</span></div>" +
-              '<p class="rc-empty">아직 기록이 없습니다.<br>첫 판을 시작해 학원 기록을 세워 보세요.</p>' +
-              '<button class="game-play" type="button" data-play="' + key + '">' + BLA.esc(meta.short) + ' 시작 <span>→</span></button>' +
-            "</article>"
-          );
-        }
-        var pct = Math.min(100, Math.round((rec.best / RECORD_TARGET[key]) * 100));
+    box.innerHTML = GAME_ORDER.map(function (key) {
+      var meta = META[key];
+      var rec = records[recordKey(key)];
+      if (!rec) {
         return (
-          '<article class="record-card">' +
-            '<div class="rc-top"><span>' + BLA.esc(meta.short) + "</span><b>BEST</b></div>" +
-            '<p class="rc-score">' + rec.best + "<span>점</span></p>" +
-            '<p class="rc-detail">' + BLA.esc(rec.detail || "") + "</p>" +
-            '<p class="rc-detail">' + BLA.esc(rec.at || "") + " 기록</p>" +
-            '<i class="rc-bar" style="--pct:' + pct + '%"></i>' +
+          '<article class="record-card is-empty">' +
+            '<div class="rc-top"><span>' + BLA.esc(meta.short) + "</span></div>" +
+            '<p class="rc-empty">기록 없음</p>' +
+            '<button class="rc-go" type="button" data-play="' + key + '">첫 판 <span>→</span></button>' +
           "</article>"
         );
-      })
-      .join("");
+      }
+      var pct = Math.min(100, Math.round((rec.best / RECORD_TARGET[key]) * 100));
+      return (
+        '<article class="record-card">' +
+          '<div class="rc-top"><span>' + BLA.esc(meta.short) + "</span><b>BEST</b></div>" +
+          '<p class="rc-score">' + rec.best + "<span>점</span></p>" +
+          '<p class="rc-detail">' + BLA.esc(rec.detail || "") + "</p>" +
+          '<i class="rc-bar" style="--pct:' + pct + '%"></i>' +
+        "</article>"
+      );
+    }).join("");
   }
 
   /* ------------------------------------------------------------------ toast */
@@ -207,13 +278,19 @@
       toast("이 학원은 지금 일시정지 상태입니다. 관리자 콘솔에서 다시 켜 주세요.");
       return;
     }
+    var count = gameCount(mode);
+    if (count < GAME_MIN[mode]) {
+      toast("이 코스에는 " + META[mode].name + " 문항이 부족합니다. 다른 코스를 골라 주세요.");
+      return;
+    }
     if (!arena) {
       arena = new window.AcademyArena.Arena({
         root: $("#arena"),
         school: school,
+        course: course,
         themeId: themeId,
         onRecord: function (modeKey, record) {
-          var isBest = record.best > 0 ? BLA.putRecord(school.slug, modeKey, record) : false;
+          var isBest = record.best > 0 ? BLA.putRecord(school.slug, recordKey(modeKey), record) : false;
           renderRecords();
           if (isBest) toast("🎉 새 최고 기록! " + record.best + "점 · " + META[modeKey].short);
         },
@@ -223,6 +300,7 @@
       });
     }
     arena.school = school;
+    arena.course = course;
     arena.themeId = themeId;
     arena.open(mode);
   }
@@ -264,7 +342,28 @@
     if (!($("#arena") && !$("#arena").hidden)) document.body.classList.remove("is-arena");
   }
 
+  /* ------------------------------------------------------------------ events */
+
   document.addEventListener("click", function (event) {
+    var courseBtn = event.target.closest("[data-course]");
+    if (courseBtn) {
+      courseId = courseBtn.getAttribute("data-course");
+      course = BLAC.courseData(school, courseId);
+      try {
+        localStorage.setItem(COURSE_KEY, courseId);
+      } catch (e) {
+        /* private mode: the tab still switches */
+      }
+      syncUrl();
+      renderCourseTabs();
+      renderGames();
+      renderCourseCopy();
+      renderQuestions();
+      renderRecords();
+      paintBrand();
+      BLA.beep("tap");
+      return;
+    }
     var playBtn = event.target.closest("[data-play]");
     if (playBtn) {
       play(playBtn.getAttribute("data-play"));
@@ -298,7 +397,11 @@
     var fresh = BLA.getSchool(school.slug);
     if (!fresh) return;
     school = fresh;
+    course = BLAC.courseData(school, courseId);
     paintBrand();
+    renderCourseTabs();
+    renderGames();
+    renderCourseCopy();
     renderQuestions();
     renderRecords();
     if (school.status !== "active") renderPaused();
@@ -308,9 +411,12 @@
 
   applyTheme(themeId, false);
   paintBrand();
+  renderCourseTabs();
   renderGames();
+  renderCourseCopy();
   renderQuestions();
   renderRecords();
+  syncUrl();
 
   if (school.status !== "active") {
     renderPaused();
@@ -318,7 +424,7 @@
     toast("요청한 학원 주소를 찾지 못해 기본 학원으로 열었습니다.");
   }
 
-  window.__blAcademy = { school: school, themeId: themeId };
+  window.__blAcademy = { school: school, themeId: themeId, course: courseId };
   window.__blReady = true;
   document.documentElement.setAttribute("data-ready", "1");
 })();

@@ -29,6 +29,51 @@
       glyph:
         '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="16" height="11" rx="2.6"/><rect x="27" y="8" width="16" height="11" rx="2.6"/><rect x="5" y="29" width="16" height="11" rx="2.6"/><rect x="27" y="29" width="16" height="11" rx="2.6"/><path d="M21 13.5h6M21 34.5h6M13 19v10M35 19v10"/></svg>'
     },
+    cloze: {
+      name: "빈칸 스나이퍼",
+      short: "빈칸",
+      kicker: "CLOZE · SNIPER",
+      blurb: "문장의 빈칸에 들어갈 말을 저격. 12초 안에 정확히 맞히면 보너스.",
+      rounds: "5문장 · 문장당 12초",
+      glyph:
+        '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="13"/><path d="M24 3v8M24 37v8M3 24h8M37 24h8"/><circle cx="24" cy="24" r="3.2" fill="currentColor" stroke="none"/></svg>'
+    },
+    synonym: {
+      name: "동의어·반의어 듀얼",
+      short: "유의어",
+      kicker: "VOCAB · DUEL",
+      blurb: "주어진 단어의 동의어와 반의어를 번갈아 고르는 어휘 대결.",
+      rounds: "5라운드 · 라운드당 12초",
+      glyph:
+        '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17h30l-7-7M42 31H12l7 7"/><circle cx="14" cy="17" r="2.4" fill="currentColor" stroke="none"/><circle cx="34" cy="31" r="2.4" fill="currentColor" stroke="none"/></svg>'
+    },
+    grammar: {
+      name: "어법·오류 찾기",
+      short: "어법",
+      kicker: "GRAMMAR · HUNT",
+      blurb: "수능·내신 단골 어법 함정. 올바른 문장 하나를 골라내는 정밀 모드.",
+      rounds: "4문항 · 문항당 14초",
+      glyph:
+        '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 25 6 6L24 16"/><path d="M29 15h13M29 24h13M29 33h9"/></svg>'
+    },
+    ox: {
+      name: "OX 타임어택",
+      short: "OX",
+      kicker: "OX · BLITZ",
+      blurb: "25초 동안 최대한 많은 참·거짓 판정. 연속 정답이 점수를 키운다.",
+      rounds: "25초 · 무제한 문항",
+      glyph:
+        '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="24" r="9"/><path d="m33 16 10 16M43 16 33 32"/></svg>'
+    },
+    team: {
+      name: "3:3 팀 대항전",
+      short: "3:3 팀전",
+      kicker: "3 : 3 · TEAM RELAY",
+      blurb: "AI 팀원과 한 팀이 되어 3:3 릴레이. 내 정답이 팀 점수로 바로 붙는다.",
+      rounds: "5라운드 · 3인 1팀",
+      glyph:
+        '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="6"/><circle cx="32" cy="16" r="6"/><circle cx="24" cy="33" r="6"/><path d="M20.8 18.8 22.6 29M27.2 18.8 25.4 29M22 16h4"/></svg>'
+    },
     relay: {
       name: "문장 완성 릴레이",
       short: "문장 릴레이",
@@ -60,6 +105,7 @@
       sound: this.root.querySelector("[data-sfx]")
     };
     this.school = options.school;
+    this.course = options.course || null;
     this.themeId = options.themeId;
     this.onRecord = options.onRecord || function () {};
     this.onExit = options.onExit || function () {};
@@ -101,7 +147,10 @@
     document.addEventListener("keydown", this.boundKey);
     if (mode === "duel") this.startDuel();
     else if (mode === "match") this.startMatch();
-    else this.startRelay();
+    else if (mode === "relay") this.startRelay();
+    else if (mode === "ox") this.startOx();
+    else if (mode === "team") this.startTeam();
+    else this.startQuiz(mode);
   };
 
   Arena.prototype.exit = function () {
@@ -186,7 +235,7 @@
   /* ================================================================== DUEL */
 
   Arena.prototype.startDuel = function () {
-    var pool = this.school.questions || [];
+    var pool = (this.course ? this.course.words : this.school.questions) || [];
     if (pool.length < 4) {
       this.renderNotice("문제가 부족합니다", "관리자에서 문제를 4개 이상 올려 주세요.");
       return;
@@ -235,7 +284,7 @@
         '</div>' +
         '<div class="combo-chip" data-combo hidden>COMBO <b>×1</b></div>' +
         '<div class="q-panel">' +
-          '<div class="q-head"><span class="q-idx" data-qidx>Q1</span><span class="q-tip">뜻에 맞는 영어 단어 · 1~4 키</span></div>' +
+          '<div class="q-head"><span class="q-idx" data-qidx>Q1</span><span class="q-tip">뜻에 맞는 단어 · 1~4 키</span></div>' +
           '<p class="q-text" data-qtext></p>' +
           '<div class="opts" data-opts></div>' +
           '<p class="q-feedback" role="status" aria-live="polite" data-qfb></p>' +
@@ -490,7 +539,7 @@
   /* ================================================================= MATCH */
 
   Arena.prototype.startMatch = function () {
-    var pool = this.school.questions || [];
+    var pool = (this.course ? this.course.words : this.school.questions) || [];
     if (pool.length < 4) {
       this.renderNotice("문제가 부족합니다", "관리자에서 문제를 4개 이상 올려 주세요.");
       return;
@@ -692,7 +741,10 @@
   /* ================================================================= RELAY */
 
   Arena.prototype.startRelay = function () {
-    var sentences = BLA.shuffle(BLA.sentencePool(this.school)).slice(0, 5);
+    var pool = this.course && this.course.sentences && this.course.sentences.length
+      ? this.course.sentences
+      : BLA.sentencePool(this.school);
+    var sentences = BLA.shuffle(pool).slice(0, 5);
     if (!sentences.length) {
       this.renderNotice("문장이 없습니다", "관리자에서 문제를 올리면 문장 릴레이가 채워집니다.");
       return;
@@ -962,6 +1014,674 @@
     this.hud.body.querySelector("[data-arena-exit]").addEventListener("click", function () {
       self.exit();
     });
+  };
+
+
+  /* ============================================================ QUIZ MODES
+     빈칸 스나이퍼 · 동의어·반의어 듀얼 · 어법·오류 찾기
+     One 12–14s round loop: prompt, body, four options, combo + speed bonus. */
+
+  function clozeItems(sentences) {
+    var pool = [];
+    sentences.forEach(function (sentence) {
+      sentence.replace(/[.,!?;:]/g, "").split(/\s+/).forEach(function (word) {
+        if (word.length >= 3) pool.push(word);
+      });
+    });
+    return sentences.map(function (sentence) {
+      var words = sentence.split(" ");
+      var best = 0;
+      words.forEach(function (word, i) {
+        var clean = word.replace(/[.,!?;:]/g, "").length;
+        var bestClean = words[best].replace(/[.,!?;:]/g, "").length;
+        if (clean > bestClean) best = i;
+      });
+      var raw = words[best];
+      var answer = raw.replace(/[.,!?;:]+$/, "");
+      var wrongs = [];
+      BLA.shuffle(pool).forEach(function (candidate) {
+        if (wrongs.length >= 3) return;
+        if (candidate.toLowerCase() === answer.toLowerCase()) return;
+        if (wrongs.some(function (x) { return x.toLowerCase() === candidate.toLowerCase(); })) return;
+        wrongs.push(candidate);
+      });
+      while (wrongs.length < 3) wrongs.push(["another", "sentence", "option"][wrongs.length]);
+      var body = words
+        .map(function (word, i) {
+          if (i !== best) return BLA.esc(word);
+          return '<span class="blank">' + BLA.esc(word.replace(answer, "______")) + "</span>";
+        })
+        .join(" ");
+      return {
+        tag: "빈칸",
+        prompt: "빈칸에 알맞은 말은?",
+        body: body,
+        big: false,
+        long: false,
+        options: BLA.shuffle(
+          [{ text: answer, correct: true }].concat(wrongs.map(function (w) { return { text: w, correct: false }; }))
+        )
+      };
+    });
+  }
+
+  function synonymItems(list) {
+    return list.map(function (item) {
+      var near = item.kind !== "ant";
+      return {
+        tag: near ? "동의어" : "반의어",
+        prompt: near ? "다음 단어와 뜻이 가장 가까운 것은?" : "다음 단어와 뜻이 가장 먼 것은?",
+        body: BLA.esc(item.q),
+        big: true,
+        long: false,
+        options: BLA.shuffle(
+          [{ text: item.a, correct: true }].concat(item.w.map(function (w) { return { text: w, correct: false }; }))
+        )
+      };
+    });
+  }
+
+  function grammarItems(list) {
+    return list.map(function (item) {
+      return {
+        tag: "어법",
+        prompt: item.q,
+        body: "",
+        big: false,
+        long: true,
+        options: BLA.shuffle(
+          [{ text: item.a, correct: true }].concat(item.w.map(function (w) { return { text: w, correct: false }; }))
+        )
+      };
+    });
+  }
+
+  Arena.prototype.startQuiz = function (mode) {
+    var course = this.course || { sentences: [], synonym: [], grammar: [] };
+    var items = [];
+    var timeLimit = 12000;
+    if (mode === "cloze") {
+      items = clozeItems(course.sentences || []).slice(0, 5);
+    } else if (mode === "synonym") {
+      items = synonymItems(course.synonym || []).slice(0, 5);
+    } else {
+      items = grammarItems(course.grammar || []).slice(0, 4);
+      timeLimit = 14000;
+    }
+    if (!items.length) {
+      this.renderNotice("문제가 부족합니다", "이 코스에는 아직 문제가 없습니다. 다른 코스를 고르거나 관리자에서 문제를 올려 주세요.");
+      return;
+    }
+    this.state = {
+      mode: mode,
+      items: items,
+      idx: 0,
+      score: 0,
+      combo: 0,
+      bestCombo: 0,
+      correct: 0,
+      timeLimit: timeLimit,
+      left: timeLimit,
+      answered: false,
+      over: false
+    };
+    this.renderQuizShell(mode);
+    this.nextQuizRound();
+    this.startQuizClock();
+  };
+
+  Arena.prototype.renderQuizShell = function (mode) {
+    this.hud.body.innerHTML =
+      '<div class="qmode">' +
+        '<div class="qm-head">' +
+          '<span class="qm-kicker">' + BLA.esc(META[mode].kicker) + "</span>" +
+          '<div class="qm-bar"><i data-qm-bar></i></div>' +
+          '<span class="qm-score"><b data-qm-score>0</b><em>점</em></span>' +
+        "</div>" +
+        '<div class="qm-panel">' +
+          '<div class="qm-row">' +
+            '<span class="q-idx" data-qm-tag>Q1</span>' +
+            '<span class="qm-tag" data-qm-kind>빈칸</span>' +
+            '<span class="qm-clock"><b data-qm-time>12</b>s</span>' +
+          "</div>" +
+          '<p class="qm-prompt" data-qm-prompt></p>' +
+          '<p class="qm-body" data-qm-body></p>' +
+          '<div class="opts" data-qm-opts></div>' +
+          '<p class="q-feedback" data-qm-fb></p>' +
+        "</div>" +
+        '<div class="qm-foot"><span data-qm-index>1 / 5</span><span data-qm-combo>COMBO ×1</span></div>' +
+      "</div>";
+    this.qmEls = {
+      bar: this.hud.body.querySelector("[data-qm-bar]"),
+      score: this.hud.body.querySelector("[data-qm-score]"),
+      tag: this.hud.body.querySelector("[data-qm-tag]"),
+      kind: this.hud.body.querySelector("[data-qm-kind]"),
+      time: this.hud.body.querySelector("[data-qm-time]"),
+      prompt: this.hud.body.querySelector("[data-qm-prompt]"),
+      body: this.hud.body.querySelector("[data-qm-body]"),
+      opts: this.hud.body.querySelector("[data-qm-opts]"),
+      fb: this.hud.body.querySelector("[data-qm-fb]"),
+      index: this.hud.body.querySelector("[data-qm-index]"),
+      combo: this.hud.body.querySelector("[data-qm-combo]"),
+      panel: this.hud.body.querySelector(".qm-panel")
+    };
+  };
+
+  Arena.prototype.startQuizClock = function () {
+    var st = this.state;
+    var self = this;
+    var last = performance.now();
+    this.every(100, function () {
+      if (!st || st.over || st.answered) return;
+      var now = performance.now();
+      st.left = Math.max(0, st.left - (now - last));
+      last = now;
+      if (self.qmEls) {
+        self.qmEls.time.textContent = String(Math.ceil(st.left / 1000));
+        self.qmEls.bar.style.width = (st.left / st.timeLimit) * 100 + "%";
+        self.qmEls.time.classList.toggle("is-low", st.left <= 3000);
+      }
+      if (st.left <= 0) self.timeoutQuiz();
+    });
+  };
+
+  Arena.prototype.nextQuizRound = function () {
+    var st = this.state;
+    if (!st) return;
+    if (st.idx >= st.items.length) {
+      this.finishQuiz();
+      return;
+    }
+    var item = st.items[st.idx];
+    st.current = item;
+    st.answered = false;
+    st.left = st.timeLimit;
+    var els = this.qmEls;
+    els.tag.textContent = "Q" + (st.idx + 1);
+    els.kind.textContent = item.tag;
+    els.prompt.textContent = item.prompt;
+    els.body.className = "qm-body" + (item.big ? " is-word" : "");
+    if (item.big) els.body.textContent = item.body;
+    else els.body.innerHTML = item.body || "";
+    els.fb.textContent = "\u00a0";
+    els.fb.className = "q-feedback";
+    els.index.textContent = st.idx + 1 + " / " + st.items.length;
+    els.combo.textContent = st.combo > 1 ? "COMBO ×" + st.combo : "";
+    els.time.textContent = String(Math.ceil(st.timeLimit / 1000));
+    els.bar.style.width = "100%";
+    els.opts.className = "opts" + (item.long ? " is-long" : "");
+    els.opts.innerHTML = item.options
+      .map(function (option, i) {
+        return '<button class="opt" type="button" data-qopt="' + i + '"><b>' + (i + 1) + "</b><span>" + BLA.esc(option.text) + "</span></button>";
+      })
+      .join("");
+    var self = this;
+    els.opts.querySelectorAll("[data-qopt]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        self.answerQuiz(parseInt(button.getAttribute("data-qopt"), 10));
+      });
+    });
+    this.hud.round.textContent = st.idx + 1 + " / " + st.items.length;
+  };
+
+  Arena.prototype.answerQuiz = function (index) {
+    var st = this.state;
+    if (!st || st.answered || st.over) return;
+    st.answered = true;
+    var item = st.current;
+    var option = item.options[index];
+    var buttons = this.qmEls.opts.querySelectorAll("[data-qopt]");
+    buttons.forEach(function (button, i) {
+      if (item.options[i].correct) button.classList.add("is-correct");
+    });
+    if (option.correct) {
+      st.combo += 1;
+      st.bestCombo = Math.max(st.bestCombo, st.combo);
+      st.correct += 1;
+      var speed = Math.round((st.left / st.timeLimit) * 40);
+      var mult = 1 + Math.min(st.combo - 1, 5) * 0.1;
+      var points = Math.round((100 + speed) * mult);
+      st.score += points;
+      buttons[index].classList.add("is-picked", "is-good");
+      this.qmEls.score.textContent = String(st.score);
+      this.qmEls.fb.textContent = "정답 +" + points + (st.combo > 1 ? " · COMBO ×" + st.combo : "");
+      this.qmEls.fb.className = "q-feedback is-good";
+      this.qmEls.combo.textContent = st.combo > 1 ? "COMBO ×" + st.combo : "";
+      this.feed("HIT · <b>+" + points + "</b>" + (speed > 20 ? " ⚡속도" : ""), "good");
+      BLA.beep("correct");
+      this.shake(false);
+      var self = this;
+      this.after(900, function () {
+        st.idx += 1;
+        self.nextQuizRound();
+      });
+    } else {
+      st.combo = 0;
+      buttons[index].classList.add("is-picked", "is-bad");
+      this.qmEls.fb.textContent = "오답 · 정답은 " + item.options.filter(function (o) { return o.correct; })[0].text;
+      this.qmEls.fb.className = "q-feedback is-bad";
+      this.qmEls.combo.textContent = "";
+      this.feed("MISS · <span>" + BLA.esc(option.text) + "</span>", "bad");
+      BLA.beep("wrong");
+      this.shake(true);
+      var self2 = this;
+      this.after(1100, function () {
+        st.idx += 1;
+        self2.nextQuizRound();
+      });
+    }
+  };
+
+  Arena.prototype.timeoutQuiz = function () {
+    var st = this.state;
+    if (!st || st.answered || st.over) return;
+    st.answered = true;
+    var item = st.current;
+    this.qmEls.opts.querySelectorAll("[data-qopt]").forEach(function (button, i) {
+      if (item.options[i].correct) button.classList.add("is-correct");
+    });
+    this.qmEls.fb.textContent = "시간 초과 · 정답은 " + item.options.filter(function (o) { return o.correct; })[0].text;
+    this.qmEls.fb.className = "q-feedback is-bad";
+    this.feed("TIME OUT · <span>무응답</span>", "bad");
+    BLA.beep("wrong");
+    var self = this;
+    this.after(1200, function () {
+      st.idx += 1;
+      self.nextQuizRound();
+    });
+  };
+
+  Arena.prototype.finishQuiz = function () {
+    var st = this.state;
+    if (!st || st.over) return;
+    st.over = true;
+    this.stopTimers();
+    var total = st.items.length;
+    var accuracy = Math.round((st.correct / total) * 100);
+    this.onRecord(st.mode, {
+      best: st.score,
+      detail: st.correct + "/" + total + " 정답 · 최고 콤보 ×" + st.bestCombo
+    });
+    this.renderResult({
+      mode: st.mode,
+      tone: accuracy >= 70 ? "win" : accuracy > 0 ? "draw" : "lose",
+      verdict: accuracy === 100 ? "PERFECT" : accuracy >= 70 ? "CLEAR" : accuracy > 0 ? "CLOSE" : "MISS",
+      title: accuracy === 100 ? "완벽한 라운드" : accuracy >= 70 ? "목표 달성" : "다시 조준",
+      sub: accuracy === 100 ? "모든 문항을 정확히 맞혔습니다." : "콤보를 이어 가면 점수가 크게 붙습니다.",
+      score: st.score,
+      scoreLabel: "획득 점수",
+      stats: [
+        ["정답", st.correct + " / " + total],
+        ["정답률", accuracy + "%"],
+        ["최고 콤보", "×" + st.bestCombo],
+        ["코스", this.course ? this.course.short : "학원"]
+      ]
+    });
+    BLA.beep(accuracy >= 70 ? "win" : "lose");
+  };
+
+  /* ================================================================== OX */
+
+  Arena.prototype.startOx = function () {
+    var course = this.course || {};
+    var items = (course.ox || []).slice();
+    if (items.length < 4) {
+      this.renderNotice("문제가 부족합니다", "이 코스에는 OX 문항을 만들 단어가 부족합니다.");
+      return;
+    }
+    this.state = {
+      mode: "ox",
+      items: BLA.shuffle(items).concat(BLA.shuffle(items)),
+      idx: 0,
+      score: 0,
+      streak: 0,
+      best: 0,
+      correct: 0,
+      total: 0,
+      left: 25000,
+      locked: false,
+      over: false
+    };
+    this.hud.body.innerHTML =
+      '<div class="oxmode">' +
+        '<div class="qm-head">' +
+          '<span class="qm-kicker">OX · BLITZ</span>' +
+          '<div class="qm-bar"><i data-ox-bar></i></div>' +
+          '<span class="qm-score"><b data-ox-score>0</b><em>점</em></span>' +
+        "</div>" +
+        '<div class="ox-panel">' +
+          '<span class="ox-time"><b data-ox-time>25</b>초</span>' +
+          '<p class="ox-statement" data-ox-text></p>' +
+          '<div class="ox-answers">' +
+            '<button class="ox-btn is-o" type="button" data-ox="true"><span>O</span><em>맞다</em></button>' +
+            '<button class="ox-btn is-x" type="button" data-ox="false"><span>X</span><em>틀리다</em></button>' +
+          "</div>" +
+          '<p class="ox-feedback" data-ox-fb></p>' +
+        "</div>" +
+        '<div class="qm-foot"><span data-ox-streak>연속 정답 0</span><span data-ox-count>0문항 판정</span></div>' +
+      "</div>";
+    this.oxEls = {
+      bar: this.hud.body.querySelector("[data-ox-bar]"),
+      score: this.hud.body.querySelector("[data-ox-score]"),
+      time: this.hud.body.querySelector("[data-ox-time]"),
+      text: this.hud.body.querySelector("[data-ox-text]"),
+      fb: this.hud.body.querySelector("[data-ox-fb]"),
+      streak: this.hud.body.querySelector("[data-ox-streak]"),
+      count: this.hud.body.querySelector("[data-ox-count]"),
+      o: this.hud.body.querySelector('[data-ox="true"]'),
+      x: this.hud.body.querySelector('[data-ox="false"]')
+    };
+    var self = this;
+    [this.oxEls.o, this.oxEls.x].forEach(function (button) {
+      button.addEventListener("click", function () {
+        self.answerOx(button.getAttribute("data-ox") === "true");
+      });
+    });
+    this.nextOx();
+    this.startOxClock();
+  };
+
+  Arena.prototype.nextOx = function () {
+    var st = this.state;
+    if (!st || st.over) return;
+    if (st.idx >= st.items.length) st.idx = 0;
+    st.current = st.items[st.idx];
+    st.locked = false;
+    this.oxEls.text.textContent = st.current.text;
+    this.oxEls.fb.textContent = "\u00a0";
+    this.oxEls.fb.className = "ox-feedback";
+    this.oxEls.o.classList.remove("is-correct", "is-bad");
+    this.oxEls.x.classList.remove("is-correct", "is-bad");
+    this.oxEls.count.textContent = st.total + "문항 판정";
+    this.hud.round.textContent = "";
+  };
+
+  Arena.prototype.answerOx = function (value) {
+    var st = this.state;
+    if (!st || st.locked || st.over) return;
+    st.locked = true;
+    var item = st.current;
+    st.total += 1;
+    var correct = item.answer === value;
+    (value ? this.oxEls.o : this.oxEls.x).classList.add(correct ? "is-correct" : "is-bad");
+    if (correct) {
+      st.correct += 1;
+      st.streak += 1;
+      st.best = Math.max(st.best, st.streak);
+      var points = 100 + Math.min(st.streak, 10) * 20;
+      st.score += points;
+      this.oxEls.score.textContent = String(st.score);
+      this.oxEls.fb.textContent = "정답 +" + points;
+      this.oxEls.fb.className = "ox-feedback is-good";
+      this.oxEls.streak.textContent = "연속 정답 " + st.streak;
+      this.feed("O/X HIT · <b>+" + points + "</b>", "good");
+      BLA.beep("correct");
+    } else {
+      st.streak = 0;
+      this.oxEls.fb.textContent = "오답 · " + item.why;
+      this.oxEls.fb.className = "ox-feedback is-bad";
+      this.oxEls.streak.textContent = "연속 정답 0";
+      this.feed("O/X MISS · <span>" + BLA.esc(item.why) + "</span>", "bad");
+      BLA.beep("wrong");
+      this.shake(true);
+    }
+    this.oxEls.count.textContent = st.total + "문항 판정";
+    var self = this;
+    this.after(correct ? 380 : 760, function () {
+      st.idx += 1;
+      self.nextOx();
+    });
+  };
+
+  Arena.prototype.startOxClock = function () {
+    var st = this.state;
+    var self = this;
+    var last = performance.now();
+    this.every(100, function () {
+      if (!st || st.over) return;
+      var now = performance.now();
+      st.left = Math.max(0, st.left - (now - last));
+      last = now;
+      self.oxEls.time.textContent = String(Math.ceil(st.left / 1000));
+      self.oxEls.bar.style.width = (st.left / 25000) * 100 + "%";
+      if (st.left <= 0) self.finishOx();
+    });
+  };
+
+  Arena.prototype.finishOx = function () {
+    var st = this.state;
+    if (!st || st.over) return;
+    st.over = true;
+    this.stopTimers();
+    this.onRecord("ox", { best: st.score, detail: st.total + "문항 · 최고 연속 " + st.best });
+    this.renderResult({
+      mode: "ox",
+      tone: st.score > 0 ? "win" : "lose",
+      verdict: "TIME UP",
+      title: "OX 종료",
+      sub: st.total + "문항을 판정했습니다. 연속 정답이 길어질수록 점수가 커집니다.",
+      score: st.score,
+      scoreLabel: "획득 점수",
+      stats: [
+        ["판정", st.total + "문항"],
+        ["정답", st.correct],
+        ["최고 연속", st.best],
+        ["코스", this.course ? this.course.short : "학원"]
+      ]
+    });
+    BLA.beep("round");
+  };
+
+  /* ============================================================== 3 : 3 */
+
+  Arena.prototype.startTeam = function () {
+    var pool = (this.course ? this.course.words : this.school.questions) || [];
+    if (pool.length < 4) {
+      this.renderNotice("문제가 부족합니다", "관리자에서 문제를 4개 이상 올려 주세요.");
+      return;
+    }
+    var rounds = Math.min(5, pool.length);
+    this.state = {
+      mode: "team",
+      rounds: rounds,
+      idx: 0,
+      items: BLA.shuffle(pool).slice(0, rounds),
+      a: [{ name: "나", you: true, pts: 0 }, { name: "지수", pts: 0 }, { name: "민준", pts: 0 }],
+      b: [{ name: "서연", pts: 0 }, { name: "도윤", pts: 0 }, { name: "하은", pts: 0 }],
+      scoreA: 0,
+      scoreB: 0,
+      correct: 0,
+      answered: false,
+      left: 12000,
+      timeLimit: 12000,
+      over: false
+    };
+    this.teamEls = null;
+    this.hud.body.innerHTML =
+      '<div class="teammode">' +
+        '<div class="team-top">' +
+          '<div class="team-side a"><div class="team-label"><span>A팀</span><b data-team-a>0</b></div><div class="team-members" data-team-am></div></div>' +
+          '<div class="team-vs"><span>VS</span><em data-team-round>1 / ' + rounds + "</em></div>" +
+          '<div class="team-side b"><div class="team-label"><span>B팀</span><b data-team-b>0</b></div><div class="team-members" data-team-bm></div></div>' +
+        "</div>" +
+        '<div class="qm-panel">' +
+          '<div class="qm-row"><span class="q-idx" data-team-qidx>Q1</span><span class="qm-tag">TEAM</span><span class="qm-clock"><b data-team-time>12</b>s</span></div>' +
+          '<p class="qm-prompt">뜻에 맞는 단어를 고르면 우리 팀 점수로 바로 붙습니다</p>' +
+          '<p class="qm-body" data-team-q></p>' +
+          '<div class="opts" data-team-opts></div>' +
+          '<p class="q-feedback" data-team-fb></p>' +
+        "</div>" +
+      "</div>";
+    this.teamEls = {
+      a: this.hud.body.querySelector("[data-team-a]"),
+      b: this.hud.body.querySelector("[data-team-b]"),
+      am: this.hud.body.querySelector("[data-team-am]"),
+      bm: this.hud.body.querySelector("[data-team-bm]"),
+      round: this.hud.body.querySelector("[data-team-round]"),
+      qidx: this.hud.body.querySelector("[data-team-qidx]"),
+      time: this.hud.body.querySelector("[data-team-time]"),
+      q: this.hud.body.querySelector("[data-team-q]"),
+      opts: this.hud.body.querySelector("[data-team-opts]"),
+      fb: this.hud.body.querySelector("[data-team-fb]")
+    };
+    this.renderTeamMembers();
+    this.nextTeamRound();
+    this.startTeamClock();
+  };
+
+  Arena.prototype.renderTeamMembers = function () {
+    var st = this.state;
+    var self = this;
+    var chip = function (member, side, index) {
+      return (
+        '<span class="member' + (member.lit ? " is-lit" : "") + (member.you ? " is-you" : "") + '">' +
+          "<i>" + BLA.esc(member.name) + "</i><b>" + member.pts + "</b></span>"
+      );
+    };
+    this.teamEls.am.innerHTML = st.a.map(function (m, i) { return chip(m, "a", i); }).join("");
+    this.teamEls.bm.innerHTML = st.b.map(function (m, i) { return chip(m, "b", i); }).join("");
+    this.teamEls.a.textContent = String(st.scoreA);
+    this.teamEls.b.textContent = String(st.scoreB);
+  };
+
+  Arena.prototype.nextTeamRound = function () {
+    var st = this.state;
+    if (!st) return;
+    if (st.idx >= st.rounds) {
+      this.finishTeam();
+      return;
+    }
+    var item = st.items[st.idx];
+    st.current = item;
+    st.answered = false;
+    st.left = st.timeLimit;
+    st.a.concat(st.b).forEach(function (m) { m.lit = false; });
+    this.renderTeamMembers();
+    this.teamEls.round.textContent = st.idx + 1 + " / " + st.rounds;
+    this.teamEls.qidx.textContent = "Q" + (st.idx + 1);
+    this.teamEls.q.textContent = item.q;
+    this.teamEls.fb.textContent = "\u00a0";
+    this.teamEls.fb.className = "q-feedback";
+    this.teamEls.time.textContent = String(Math.ceil(st.timeLimit / 1000));
+    var options = BLA.shuffle([{ text: item.a, correct: true }].concat(item.w.map(function (w) {
+      return { text: w, correct: false };
+    })));
+    st.options = options;
+    this.teamEls.opts.innerHTML = options
+      .map(function (option, i) {
+        return '<button class="opt" type="button" data-topt="' + i + '"><b>' + (i + 1) + "</b><span>" + BLA.esc(option.text) + "</span></button>";
+      })
+      .join("");
+    var self = this;
+    this.teamEls.opts.querySelectorAll("[data-topt]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        self.answerTeam(parseInt(button.getAttribute("data-topt"), 10));
+      });
+    });
+    this.hud.round.textContent = st.idx + 1 + " / " + st.rounds;
+  };
+
+  Arena.prototype.answerTeam = function (index) {
+    var st = this.state;
+    if (!st || st.answered || st.over) return;
+    st.answered = true;
+    var option = st.options[index];
+    this.teamEls.opts.querySelectorAll("[data-topt]").forEach(function (button, i) {
+      if (st.options[i].correct) button.classList.add("is-correct");
+    });
+    if (option.correct) {
+      st.correct += 1;
+      st.a[0].pts += 120;
+      st.a[0].lit = true;
+      st.scoreA += 120;
+      this.feed("A팀 · 나 <b>+120</b>", "good");
+      this.teamEls.fb.textContent = "정답! 우리 팀 +120";
+      this.teamEls.fb.className = "q-feedback is-good";
+      BLA.beep("correct");
+    } else {
+      this.teamEls.opts.querySelectorAll("[data-topt]")[index].classList.add("is-picked", "is-bad");
+      this.feed("A팀 · 나 <span>오답</span>", "bad");
+      this.teamEls.fb.textContent = "오답 · 정답은 " + st.options.filter(function (o) { return o.correct; })[0].text;
+      this.teamEls.fb.className = "q-feedback is-bad";
+      BLA.beep("wrong");
+      this.shake(true);
+    }
+    this.resolveTeammates();
+    var self = this;
+    this.after(1300, function () {
+      st.idx += 1;
+      self.nextTeamRound();
+    });
+  };
+
+  Arena.prototype.resolveTeammates = function () {
+    var st = this.state;
+    st.a.slice(1).forEach(function (member) {
+      if (Math.random() < 0.6) {
+        member.pts += 60;
+        member.lit = true;
+        st.scoreA += 60;
+      }
+    });
+    st.b.forEach(function (member) {
+      if (Math.random() < 0.62) {
+        member.pts += 60;
+        member.lit = true;
+        st.scoreB += 60;
+      }
+    });
+    this.renderTeamMembers();
+    if (st.a[1].lit || st.a[2].lit) this.feed("A팀 · 팀원 지원 사격", "good");
+    if (st.b.some(function (m) { return m.lit; })) this.feed("B팀 반격", "bot");
+  };
+
+  Arena.prototype.startTeamClock = function () {
+    var st = this.state;
+    var self = this;
+    var last = performance.now();
+    this.every(100, function () {
+      if (!st || st.over || st.answered) return;
+      var now = performance.now();
+      st.left = Math.max(0, st.left - (now - last));
+      last = now;
+      self.teamEls.time.textContent = String(Math.ceil(st.left / 1000));
+      if (st.left <= 0) {
+        st.answered = true;
+        self.teamEls.fb.textContent = "시간 초과 · 팀원들이 버텼습니다";
+        self.teamEls.fb.className = "q-feedback is-bad";
+        self.resolveTeammates();
+        self.after(900, function () {
+          st.idx += 1;
+          self.nextTeamRound();
+        });
+      }
+    });
+  };
+
+  Arena.prototype.finishTeam = function () {
+    var st = this.state;
+    if (!st || st.over) return;
+    st.over = true;
+    this.stopTimers();
+    var win = st.scoreA > st.scoreB;
+    var draw = st.scoreA === st.scoreB;
+    this.onRecord("team", { best: st.scoreA, detail: "A " + st.scoreA + " : " + st.scoreB + " B · 내 정답 " + st.correct });
+    this.renderResult({
+      mode: "team",
+      tone: draw ? "draw" : win ? "win" : "lose",
+      verdict: draw ? "TEAM DRAW" : win ? "TEAM WIN" : "TEAM LOSE",
+      title: draw ? "무승부" : win ? "A팀 승리" : "B팀에 밀렸습니다",
+      sub: "A팀 " + st.scoreA + "점 · B팀 " + st.scoreB + "점",
+      score: st.scoreA,
+      scoreLabel: "A팀 점수",
+      stats: [
+        ["B팀", st.scoreB],
+        ["내 정답", st.correct + " / " + st.rounds],
+        ["A팀", st.a.map(function (m) { return m.pts; }).join(" · ")],
+        ["B팀", st.b.map(function (m) { return m.pts; }).join(" · ")]
+      ]
+    });
+    BLA.beep(win ? "win" : "lose");
   };
 
   global.AcademyArena = { Arena: Arena, META: META };

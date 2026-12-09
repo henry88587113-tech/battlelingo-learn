@@ -1353,3 +1353,428 @@ html[data-theme="tactical"] .result {
     gap: 8px;
   }
 }
+
+/* ==========================================================================
+   Quiz modes (빈칸 · 유의어 · 어법) + OX + 3:3 team
+   ========================================================================== */
+.qmode,
+.oxmode,
+.teammode {
+  width: min(100%, 1040px);
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 2vw, 18px);
+  animation: enter 0.34s var(--ease);
+}
+
+.qm-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+}
+
+.qm-kicker {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.2em;
+  color: var(--a-accent);
+  white-space: nowrap;
+}
+
+.qm-bar {
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.qm-bar i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--a-accent), var(--a-accent-2));
+  transition: width 0.12s linear;
+}
+
+.qm-score {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--a-dim);
+  white-space: nowrap;
+}
+
+.qm-score b {
+  font-size: 1.25rem;
+  color: var(--a-ink);
+  margin-right: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.qm-score em {
+  font-style: normal;
+}
+
+.qm-panel {
+  position: relative;
+  padding: clamp(18px, 3vw, 30px);
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-radius);
+  background: color-mix(in srgb, var(--a-panel) 70%, rgba(6, 8, 11, 0.55));
+  box-shadow: 0 30px 70px -50px #000;
+}
+
+html[data-theme="tactical"] .qm-panel {
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+  border-radius: 0;
+  border-color: rgba(255, 138, 0, 0.35);
+  background:
+    linear-gradient(180deg, rgba(255, 138, 0, 0.05), transparent 30%),
+    rgba(8, 11, 15, 0.82);
+}
+
+.qm-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.qm-tag {
+  padding: 3px 8px;
+  border: 1px solid var(--a-line);
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: var(--a-soft);
+}
+
+.qm-clock {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--a-dim);
+}
+
+.qm-clock b {
+  font-size: 1.1rem;
+  color: var(--a-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.qm-clock b.is-low {
+  color: var(--a-bad);
+}
+
+.qm-prompt {
+  margin-bottom: 10px;
+  font-size: 0.86rem;
+  color: var(--a-soft);
+}
+
+.qm-body {
+  margin-bottom: clamp(14px, 3vw, 24px);
+  font-family: var(--font-head, var(--font-sans));
+  font-size: clamp(1.08rem, 3vw, 1.55rem);
+  font-weight: 600;
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.qm-body.is-word {
+  font-family: var(--font-mono);
+  font-size: clamp(1.7rem, 6vw, 2.6rem);
+  font-weight: 700;
+  color: var(--a-accent-2);
+  letter-spacing: 0.02em;
+}
+
+.qm-body .blank {
+  display: inline-block;
+  min-width: 96px;
+  padding: 0 8px;
+  border-bottom: 2px solid var(--a-accent);
+  color: var(--a-accent);
+  text-align: center;
+}
+
+.qm-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--a-dim);
+}
+
+.opts.is-long {
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.opts.is-long .opt {
+  min-height: 0;
+  padding: 12px 14px;
+  font-size: clamp(0.84rem, 1.9vw, 0.94rem);
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.opts.is-long .opt b {
+  align-self: flex-start;
+}
+
+/* ------------------------------------------------------------------ OX */
+.ox-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: clamp(16px, 3vw, 26px);
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-radius);
+  background: color-mix(in srgb, var(--a-panel) 60%, rgba(6, 8, 11, 0.5));
+}
+
+html[data-theme="tactical"] .ox-panel {
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+  border-radius: 0;
+  border-color: rgba(255, 138, 0, 0.35);
+}
+
+.ox-time {
+  align-self: center;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  color: var(--a-dim);
+}
+
+.ox-time b {
+  font-size: 1.2rem;
+  color: var(--a-ink);
+  margin-right: 3px;
+}
+
+.ox-statement {
+  padding: clamp(18px, 4vw, 34px) clamp(14px, 3vw, 26px);
+  border-block: 1px solid var(--a-line);
+  font-family: var(--font-head, var(--font-sans));
+  font-size: clamp(1.15rem, 3.4vw, 1.85rem);
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+  min-height: clamp(120px, 22vw, 170px);
+  display: grid;
+  place-items: center;
+}
+
+.ox-answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(8px, 2vw, 14px);
+}
+
+.ox-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: clamp(12px, 2.4vw, 20px);
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-radius);
+  background: var(--a-panel);
+  transition: transform 0.16s var(--ease), border-color 0.16s, background 0.16s;
+}
+
+.ox-btn span {
+  font-family: var(--font-head, var(--font-sans));
+  font-size: clamp(2rem, 7vw, 3rem);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.ox-btn em {
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: var(--a-dim);
+}
+
+.ox-btn.is-o span {
+  color: var(--a-good);
+}
+
+.ox-btn.is-x span {
+  color: var(--a-bad);
+}
+
+.ox-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--a-accent);
+}
+
+.ox-btn.is-correct {
+  border-color: var(--a-good);
+  background: color-mix(in srgb, var(--a-good) 16%, transparent);
+}
+
+.ox-btn.is-bad {
+  border-color: var(--a-bad);
+  background: color-mix(in srgb, var(--a-bad) 16%, transparent);
+  animation: optShake 0.3s;
+}
+
+.ox-feedback {
+  min-height: 1.4em;
+  text-align: center;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--a-soft);
+}
+
+.ox-feedback.is-good {
+  color: var(--a-good);
+}
+
+.ox-feedback.is-bad {
+  color: var(--a-bad);
+}
+
+/* ------------------------------------------------------------------ 3 : 3 */
+.team-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: clamp(8px, 2vw, 16px);
+  align-items: stretch;
+}
+
+.team-side {
+  padding: 10px 14px;
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-radius);
+  background: var(--a-panel);
+}
+
+.team-side.a {
+  border-left: 3px solid var(--a-accent);
+}
+
+.team-side.b {
+  border-right: 3px solid #7f93a8;
+}
+
+.team-label {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--a-dim);
+}
+
+.team-label b {
+  margin-left: auto;
+  font-size: 1.5rem;
+  color: var(--a-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.team-side.b .team-label b {
+  margin-left: 0;
+  margin-right: auto;
+  order: -1;
+}
+
+.team-side.b .team-label {
+  justify-content: flex-end;
+}
+
+.team-members {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.team-side.b .team-members {
+  justify-content: flex-end;
+}
+
+.member {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: 1px solid var(--a-line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 0.72rem;
+  color: var(--a-soft);
+}
+
+.member i {
+  font-style: normal;
+}
+
+.member b {
+  font-family: var(--font-mono);
+  color: var(--a-ink);
+}
+
+.member.is-you {
+  border-color: var(--a-accent);
+  color: var(--a-accent-2);
+}
+
+.member.is-lit {
+  border-color: var(--a-good);
+  background: color-mix(in srgb, var(--a-good) 14%, transparent);
+  color: var(--a-good);
+}
+
+.team-vs {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--a-dim);
+  text-align: center;
+}
+
+.team-vs span {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--a-accent);
+  letter-spacing: 0.12em;
+}
+
+@media (max-width: 620px) {
+  .qm-kicker {
+    display: none;
+  }
+  .qm-head {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .team-side {
+    padding: 8px 10px;
+  }
+  .member {
+    font-size: 0.66rem;
+    padding: 2px 6px;
+  }
+  .team-label b {
+    font-size: 1.1rem;
+  }
+}

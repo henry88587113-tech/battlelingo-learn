@@ -1082,7 +1082,7 @@ const academyDir = path.join(publicDir, "academy");
 if (existsSync(academyDir)) {
   await cp(academyDir, path.join(DIST, "academy"), { recursive: true });
   // one stamp for the whole academy bundle: a fixed file is never served from cache
-  const academyFiles = ["store.js", "games.js", "app.js", "academy.css", "arena.css", "admin/admin.js", "admin/admin.css"];
+  const academyFiles = ["courses.js", "store.js", "games.js", "app.js", "academy.css", "arena.css", "admin/admin.js", "admin/admin.css"];
   const stamp = createHash("sha1");
   for (const file of academyFiles) {
     const from = path.join(academyDir, file);
