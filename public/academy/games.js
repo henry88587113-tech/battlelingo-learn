@@ -674,6 +674,7 @@
     this.renderResult({
       mode: "match",
       tone: st.score > 0 ? "win" : "lose",
+      verdict: "TIME UP",
       title: "블리츠 종료",
       sub: st.set + "세트를 클리어했습니다. 콤보를 이어 가면 점수가 두 배로 붙습니다.",
       score: st.score,
@@ -904,7 +905,8 @@
     this.onRecord("relay", { best: st.score, detail: st.done + "/" + total + " 문장" });
     this.renderResult({
       mode: "relay",
-      tone: st.done === total ? "win" : st.done > 0 ? "win" : "lose",
+      tone: st.done === total ? "win" : st.done > 0 ? "draw" : "lose",
+      verdict: st.done === total ? "CLEAR" : "TIME UP",
       title: st.done === total ? "릴레이 완주" : "시간 종료",
       sub: st.done + "문장을 완성했습니다. 문장이 길어질수록 점수가 크게 붙습니다.",
       score: st.score,
@@ -935,7 +937,7 @@
         return '<div class="result-stat"><span>' + BLA.esc(s[0]) + "</span><b>" + BLA.esc(String(s[1])) + "</b></div>";
       })
       .join("");
-    var verdict = { win: "VICTORY", lose: "DEFEAT", draw: "DRAW" }[data.tone] || "RESULT";
+    var verdict = data.verdict || { win: "VICTORY", lose: "DEFEAT", draw: "DRAW" }[data.tone] || "RESULT";
     this.hud.body.innerHTML =
       '<div class="result is-' + data.tone + '">' +
         '<span class="result-verdict">' + verdict + "</span>" +
