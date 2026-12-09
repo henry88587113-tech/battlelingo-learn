@@ -227,8 +227,29 @@ for (const lesson of lessons) {
 }
 
 // supporting files
-for (const file of ["sitemap.xml", "robots.txt", "404.html", ".nojekyll", "styles.css", "app.js", "favicon.svg", "og.png", "level-test.css", "level-test.js", "daily.css", "daily.js"]) {
+for (const file of ["sitemap.xml", "robots.txt", "404.html", ".nojekyll", "styles.css", "app.js", "favicon.svg", "og.png", "level-test.css", "level-test.js", "daily.css", "daily.js", "google13864eac9ac9738f.html"]) {
   if (!(await exists(path.join(DIST, file)))) fail(`missing dist/${file}`);
+}
+
+// academy prototype (school template + owner console)
+const academyIndex = path.join(DIST, "academy", "index.html");
+if (!(await exists(academyIndex))) {
+  fail("missing dist/academy/index.html");
+} else {
+  const html = await readFile(academyIndex, "utf8");
+  for (const asset of ["academy.css", "arena.css", "store.js", "games.js", "app.js", "assets/arena-tactical.jpg", "assets/arena-epic.jpg"]) {
+    if (!(await exists(path.join(DIST, "academy", asset)))) fail(`missing dist/academy/${asset}`);
+  }
+  if (!html.includes('data-play="duel"')) fail("academy: no game entry points");
+  if (html.includes("undefined")) fail("academy: template leaked undefined");
+}
+const academyAdmin = path.join(DIST, "academy", "admin", "index.html");
+if (!(await exists(academyAdmin))) fail("missing dist/academy/admin/index.html");
+else {
+  const html = await readFile(academyAdmin, "utf8");
+  if (!html.includes('data-list')) fail("academy admin: school list mount missing");
+  if (!html.includes('data-editor-ta')) fail("academy admin: question editor missing");
+  if (!(await exists(path.join(DIST, "academy", "admin", "admin.js")))) fail("missing dist/academy/admin/admin.js");
 }
 
 const sitemap = await readFile(path.join(DIST, "sitemap.xml"), "utf8");

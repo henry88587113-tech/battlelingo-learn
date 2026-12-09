@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>학원 관리 콘솔 | 영고 × BattleLingo</title>
+<meta name="description" content="학원 목록, 사용 ON/일시정지, 새 학원 생성, 원장님 문제 업로드까지 한 화면에서 관리하는 통합 콘솔.">
+<meta name="theme-color" content="#0b0f16">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="admin.css">
+<script>
+  window.__blErrors = [];
+  window.addEventListener("error", function (e) {
+    window.__blErrors.push("error: " + (e.message || "unknown"));
+  });
+  window.addEventListener("unhandledrejection", function (e) {
+    window.__blErrors.push("promise: " + (e.reason && e.reason.message ? e.reason.message : String(e.reason)));
+  });
+</script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../">
+      <span class="logo" aria-hidden="true">B</span>
+      <span class="brand-text"><b>BattleLingo <em>× 영고</em></b><span>ACADEMY CONSOLE</span></span>
+    </a>
+    <nav class="top-nav">
+      <a class="ghost-link" href="../" target="_blank" rel="noopener">학생 화면 열기 ↗</a>
+      <button class="btn btn-primary" type="button" data-add>+ 새 학원 추가</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap main">
+  <section class="head">
+    <div>
+      <span class="eyebrow">OWNER CONSOLE · PROTOTYPE</span>
+      <h1>학원 관리 콘솔</h1>
+      <p>학원을 추가하고, 사용을 켜고 끄고, 원장님 문제를 올리면 학생 화면에 바로 반영됩니다. 코드는 하나, 학원마다 이름·템플릿·문제만 다릅니다.</p>
+    </div>
+    <div class="head-side">
+      <span class="status"><i></i> 저장 위치: 이 브라우저</span>
+      <a class="btn btn-line" href="#questions">문제 업로드로 이동</a>
+    </div>
+  </section>
+
+  <p class="notice">
+    <b>시범 버전 안내</b> — 학원 설정과 문제는 지금 이 브라우저의 저장소에 보관됩니다(서버 DB 연결 전). 실제 서비스에서는 학원 계정별로 서버에 저장되어 원장님·사장님 어느 기기에서 열어도 같은 화면이 나옵니다.
+  </p>
+
+  <section class="stats" aria-label="요약">
+    <div class="stat"><span>등록 학원</span><b data-stat-schools>0</b><em>곳</em></div>
+    <div class="stat"><span>사용 중</span><b data-stat-active class="good">0</b><em>곳</em></div>
+    <div class="stat"><span>일시정지</span><b data-stat-paused>0</b><em>곳</em></div>
+    <div class="stat"><span>등록 문제</span><b data-stat-questions>0</b><em>문항</em></div>
+  </section>
+
+  <section class="panel" id="schools">
+    <header class="panel-head">
+      <div>
+        <h2>학원 목록</h2>
+        <p>링크를 복사해 원장님께 보내면 끝. 계약이 끝나면 스위치만 끄면 됩니다.</p>
+      </div>
+      <div class="panel-tools">
+        <label class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+          <input type="search" placeholder="학원 이름·주소 검색" data-search aria-label="학원 검색">
+        </label>
+        <button class="btn" type="button" data-add>+ 새 학원</button>
+      </div>
+    </header>
+    <div class="created" data-created hidden>
+      <div>
+        <span class="created-tag">전용 링크 생성 완료</span>
+        <code data-created-url></code>
+      </div>
+      <div class="created-ops">
+        <button class="btn btn-sm" type="button" data-copy-created>링크 복사</button>
+        <a class="btn btn-sm btn-primary" data-open-created href="#" target="_blank" rel="noopener">바로 열기 ↗</a>
+      </div>
+    </div>
+    <div class="list" data-list></div>
+    <p class="empty" data-empty hidden>검색 결과가 없습니다.</p>
+  </section>
+
+  <section class="panel" id="questions">
+    <header class="panel-head">
+      <div>
+        <h2>원장님 문제 업로드</h2>
+        <p>한 줄에 하나씩 <b>문제 | 정답 | 오답1 | 오답2 | 오답3</b>. 저장하면 세 게임에 동시에 반영됩니다.</p>
+      </div>
+      <div class="panel-tools">
+        <label class="select-wrap">
+          <span>학원</span>
+          <select data-editor-select aria-label="문제를 올릴 학원"></select>
+        </label>
+      </div>
+    </header>
+
+    <div class="editor">
+      <div class="editor-form">
+        <div class="editor-meta">
+          <span data-editor-name>한겨레고등학교 영어반</span>
+          <span class="muted" data-editor-count>12문항 등록됨</span>
+        </div>
+        <label class="sr-only" for="editorTa">문제 붙여넣기</label>
+        <textarea id="editorTa" data-editor-ta spellcheck="false" placeholder="사과 | apple | orange | grape | melon&#10;학교 | school | station | market | library"></textarea>
+        <div class="editor-actions">
+          <button class="btn btn-sm" type="button" data-sample>샘플 불러오기</button>
+          <button class="btn btn-sm" type="button" data-reset>기본 12문항으로</button>
+          <button class="btn btn-primary" type="button" data-save>저장하고 게임에 반영</button>
+        </div>
+        <ul class="errors" data-errors hidden></ul>
+        <p class="saved" data-saved hidden></p>
+      </div>
+      <div class="editor-preview">
+        <div class="preview-head">
+          <h3>현재 문제</h3>
+          <span data-preview-count>0문항</span>
+        </div>
+        <div class="preview-list" data-preview></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel tips">
+    <h2>운영 팁</h2>
+    <div class="tip-grid">
+      <div><b>1. 학원 추가</b><p>이름과 영문 슬러그, 템플릿만 고르면 전용 주소가 바로 생깁니다.</p></div>
+      <div><b>2. 문제는 붙여넣기</b><p>엑셀에서 다섯 칸을 복사해 붙이면 그대로 인식합니다. 오류 줄은 번호로 알려 줍니다.</p></div>
+      <div><b>3. 계약 관리</b><p>사용 스위치를 끄면 그 학원 주소는 ‘일시정지’ 화면으로 바뀝니다. 데이터는 지워지지 않습니다.</p></div>
+      <div><b>4. 링크 공유</b><p><code>?school=슬러그&amp;theme=템플릿</code> 이 붙은 주소를 원장님·학부모에게 그대로 보내면 됩니다.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>© <span data-year>2026</span> BattleLingo · 영고 — 학원 커스텀 플랫폼 시범 콘솔</span>
+    <span>템플릿 3종 · 문제 3게임 공유 · 콘솔 오류 0 검증</span>
+  </div>
+</footer>
+
+<div class="sheet" data-sheet hidden>
+  <form class="sheet-card" data-form novalidate>
+    <button class="sheet-x" type="button" data-close aria-label="닫기">✕</button>
+    <span class="eyebrow">NEW ACADEMY</span>
+    <h2>새 학원 추가</h2>
+    <p class="sheet-sub">이름·주소·템플릿만 정하면 전용 게임 사이트가 바로 열립니다. 문제는 다음 단계에서 올립니다.</p>
+
+    <label class="field">
+      <span>학원 이름 <b>*</b></span>
+      <input type="text" name="name" data-name placeholder="예: 분당 글로벌 어학원" maxlength="40" required>
+    </label>
+    <label class="field">
+      <span>영문 슬러그 (주소에 들어감)</span>
+      <div class="slug-row">
+        <input type="text" name="slug" data-slug placeholder="bundang-global" pattern="[a-z0-9-]+" maxlength="32">
+        <button class="btn btn-sm" type="button" data-auto-slug>자동</button>
+      </div>
+    </label>
+    <p class="slug-preview">전용 링크 <code data-slug-preview>/academy/?school=…</code></p>
+
+    <fieldset class="themes">
+      <legend>디자인 템플릿 <b>*</b></legend>
+      <div class="theme-cards" data-theme-cards></div>
+    </fieldset>
+
+    <p class="form-error" data-form-error hidden></p>
+
+    <div class="sheet-actions">
+      <button class="btn btn-ghost" type="button" data-close>취소</button>
+      <button class="btn btn-primary" type="submit">만들고 링크 받기</button>
+    </div>
+  </form>
+</div>
+
+<div class="toast" data-toast role="status" aria-live="polite"></div>
+
+<script src="../store.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="ko" data-theme="tactical">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>학원 전용 영어 아레나 | 영고 × BattleLingo</title>
+<meta name="description" content="영어 학원마다 자기 이름·디자인·문제로 열리는 학습 게임 아레나. 1:1 스피드 배틀, 단어 짝짓기 블리츠, 문장 완성 릴레이 3종을 바로 플레이합니다.">
+<meta name="theme-color" content="#07090c">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preload" as="image" href="assets/arena-tactical.jpg">
+<link rel="stylesheet" href="academy.css">
+<link rel="stylesheet" href="arena.css">
+<script>
+  window.__blErrors = [];
+  window.addEventListener("error", function (e) {
+    window.__blErrors.push("error: " + (e.message || "unknown"));
+  });
+  window.addEventListener("unhandledrejection", function (e) {
+    window.__blErrors.push("promise: " + (e.reason && e.reason.message ? e.reason.message : String(e.reason)));
+  });
+</script>
+</head>
+<body>
+<div class="art" aria-hidden="true"><span class="art-grid"></span></div>
+
+<header class="topbar">
+  <div class="wrap bar">
+    <a class="brand" href="./" aria-label="아레나 홈">
+      <span class="crest" data-crest aria-hidden="true">한</span>
+      <span class="brand-text">
+        <b data-school-name>한겨레고등학교 영어반</b>
+        <em data-school-en>Academy Arena</em>
+      </span>
+    </a>
+    <nav class="top-nav" aria-label="주요 메뉴">
+      <a href="#games">게임 3종</a>
+      <a href="#questions">문제</a>
+      <a class="admin-link" href="admin/">관리자</a>
+    </nav>
+    <div class="theme-pick">
+      <label for="themeSelect">템플릿</label>
+      <select id="themeSelect" data-theme-select aria-label="디자인 템플릿 미리보기">
+        <option value="tactical">전술 아레나</option>
+        <option value="epic">에픽 아레나</option>
+        <option value="academy">명문 아카데미</option>
+      </select>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <span class="kicker">
+          <span class="dot" aria-hidden="true"></span>
+          <em data-theme-label>TACTICAL HUD</em>
+          <span>영고 × BattleLingo</span>
+          <span class="kicker-live">ACADEMY</span>
+        </span>
+        <h1>
+          <span class="h1-school" data-school-name>한겨레고등학교 영어반</span>
+          <span class="h1-line" data-tagline>10초 안에 정답을 쏘고, 콤보로 몰아쳐라.</span>
+        </h1>
+        <p class="lede">배틀링고의 3종 게임을 우리 학원 이름과 우리 학원 문제로. 학생은 링크만 누르면 바로 플레이하고, 원장님은 관리자에서 문제만 올리면 됩니다.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary btn-lg" type="button" data-play="duel" data-hero-cta>1:1 배틀 시작</button>
+          <a class="btn btn-line" href="#games">게임 3종 보기</a>
+        </div>
+        <dl class="hero-stats">
+          <div><dt>문제 세트</dt><dd><b data-qcount>12</b>문항</dd></div>
+          <div><dt>게임</dt><dd><b>3</b>종</dd></div>
+          <div><dt>라운드</dt><dd><b>10</b>초</dd></div>
+          <div><dt>설치·가입</dt><dd><b>없음</b></dd></div>
+        </dl>
+      </div>
+
+      <aside class="hero-hud" aria-hidden="true">
+        <div class="hud-card">
+          <div class="hud-card-tag"><span>ARENA BRIEFING</span><i></i></div>
+          <div class="hud-rows">
+            <div class="hud-row"><span>문제 세트</span><b data-hud-count>12문항</b></div>
+            <div class="hud-row"><span>게임 모드</span><b>3종 + 3:3</b></div>
+            <div class="hud-row"><span>라운드</span><b>10초</b></div>
+            <div class="hud-row"><span>상태</span><b class="on">READY</b></div>
+          </div>
+          <div class="hud-emblem">
+            <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 4.5 33 9v10.5c0 7.4-5.1 12.9-13 16-7.9-3.1-13-8.6-13-16V9Z"/>
+              <path d="m14 19.5 4.2 4.2 8-8.4"/>
+            </svg>
+            <p><b>영고 × BattleLingo</b>학원 전용 학습 아레나 · 템플릿 3종 · 문제 무제한</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section" id="games">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">3 GAMES · PLAYABLE NOW</span>
+        <h2>우리 게임 3종, 학원 문제 그대로</h2>
+        <p>배틀링고에서 실제로 쓰는 게임 방식을 영어 학습용으로 옮겼습니다. 봇과의 1:1 배틀, 단어 블리츠, 문장 릴레이 — 전부 지금 눌러서 플레이할 수 있습니다.</p>
+      </div>
+      <div class="game-grid" data-game-grid></div>
+    </div>
+  </section>
+
+  <section class="section surface" id="questions">
+    <div class="wrap q-wrap">
+      <div class="q-copy">
+        <span class="eyebrow">QUESTION SET · LIVE</span>
+        <h2>원장님이 올린 문제가<br>세 게임에 바로 꽂힙니다</h2>
+        <p>관리자에서 <b>문제 | 정답 | 오답1 | 오답2 | 오답3</b> 형식으로 붙여넣으면 끝. 문제를 저장하는 순간 이 페이지의 세 게임이 그 문제로 바뀝니다. 단어 블리츠는 문제와 정답을 짝으로 쓰고, 문장 릴레이는 세 단어 이상인 정답을 문장으로 사용합니다.</p>
+        <div class="q-badges">
+          <span class="q-badge"><b data-qcount2>12</b> 문항 등록됨</span>
+          <span class="q-badge"><b>3</b> 게임 공유</span>
+          <span class="q-badge">즉시 반영</span>
+        </div>
+        <a class="btn btn-line" href="admin/#questions">관리자에서 문제 올리기 →</a>
+      </div>
+      <div class="q-list" data-q-list aria-label="등록된 문제 미리보기"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">HOW IT OPENS</span>
+        <h2>학원 하나가 열리는 데 3분</h2>
+        <p>코드는 하나, 학원마다 다른 것은 이름·템플릿·문제 세 가지뿐입니다.</p>
+      </div>
+      <div class="game-grid">
+        <article class="game-card">
+          <div class="game-top"><span class="game-glyph" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.4"/><path d="M3 9h18M8.5 4v5M15.5 4v5"/></svg>
+          </span><span class="game-chip">STEP 01</span></div>
+          <h3>템플릿 고르기</h3>
+          <p>전술 아레나 · 에픽 아레나 · 명문 아카데미 중 학원 분위기에 맞는 디자인을 고릅니다.</p>
+          <ul class="game-meta"><li>3가지 테마</li><li>색·로고 자동 적용</li></ul>
+        </article>
+        <article class="game-card">
+          <div class="game-top"><span class="game-glyph" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v17M4.5 8.5 12 3.5l7.5 5M5 8.5h14"/><path d="M5 8.5 2.5 15h5ZM19 8.5 16.5 15h5Z"/></svg>
+          </span><span class="game-chip">STEP 02</span></div>
+          <h3>문제 붙여넣기</h3>
+          <p>수업 단어·시험 범위를 한 줄에 하나씩 붙여넣으면 세 게임에 동시에 반영됩니다.</p>
+          <ul class="game-meta"><li>엑셀 복사 가능</li><li>오류 줄 자동 검사</li></ul>
+        </article>
+        <article class="game-card">
+          <div class="game-top"><span class="game-glyph" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4L11.5 5"/><path d="M14 11a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.5-1.5"/></svg>
+          </span><span class="game-chip">STEP 03</span></div>
+          <h3>전용 링크 공유</h3>
+          <p>학원 이름이 들어간 주소를 학생·학부모에게 보냅니다. 앱 설치도, 회원가입도 없습니다.</p>
+          <ul class="game-meta"><li>모바일 OK</li><li>PC OK</li></ul>
+        </article>
+        <article class="game-card is-soon">
+          <span class="soon-tag">NEXT</span>
+          <div class="game-top"><span class="game-glyph" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><circle cx="12" cy="16" r="3"/><path d="M10.4 9.4 11.6 14M13.6 9.4 12.4 14M11 8h2"/></svg>
+          </span><span class="game-chip">3 : 3</span></div>
+          <h3>팀 대항전 준비 중</h3>
+          <p>학급·반 대항 3:3 릴레이는 12/19 리허설 이후 순차로 열립니다. 지금은 미리보기로 흐름을 확인하세요.</p>
+          <button class="game-play" type="button" data-soon>미리보기 <span>→</span></button>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section surface" id="records">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">LOCAL RECORDS</span>
+        <h2>이 기기의 최고 기록</h2>
+        <p>학생이 각자 기기에서 세운 최고 점수입니다. 서버 없는 시범 버전이라 이 브라우저에만 남고, 실제 서비스에서는 학원별 랭킹으로 모입니다.</p>
+      </div>
+      <div class="record-grid" data-records></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <span class="crest" data-crest aria-hidden="true">한</span>
+        <div>
+          <b>영고 × BattleLingo</b>
+          <span>학원 전용 학습 게임 플랫폼 · 시범 버전</span>
+        </div>
+      </div>
+      <nav class="foot-links" aria-label="바로가기">
+        <a href="#games">게임 3종</a>
+        <a href="#questions">문제 세트</a>
+        <a href="admin/">관리자 콘솔</a>
+        <a href="https://battlelingo.com" rel="noopener">배틀링고</a>
+        <a href="https://younggo.kr/" rel="noopener">영고</a>
+      </nav>
+    </div>
+    <div class="foot-note">
+      <span>© <span data-year>2026</span> BattleLingo · 영고. 시범 제작본이며 학원 설정은 이 브라우저에 저장됩니다.</span>
+      <span>템플릿 3종 · 문제 즉시 반영 · 콘솔 오류 0 검증</span>
+    </div>
+  </div>
+</footer>
+
+<div class="modal" id="teamModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="teamTitle">
+    <button class="modal-x" type="button" data-close aria-label="닫기">✕</button>
+    <span class="eyebrow">COMING NEXT · 3 : 3</span>
+    <h2 id="teamTitle">3:3 팀 대항전 릴레이</h2>
+    <p>한 반을 세 명씩 나눠 학급 대항으로 겨루는 방식입니다. 배틀링고 대회에서 검증한 릴레이 규칙을 그대로 가져옵니다.</p>
+    <ol class="team-flow">
+      <li><b>1</b><span>3인 1팀, 같은 게임을 순서대로 이어서 플레이합니다.</span></li>
+      <li><b>2</b><span>게임이 끝나면 상대를 기다리지 않고 바로 다음 게임으로 넘어갑니다.</span></li>
+      <li><b>3</b><span>5게임을 먼저 끝낸 팀이 나오면 남은 팀에 60초 카운트다운, 그 시점 점수로 마감합니다.</span></li>
+      <li><b>4</b><span>동점이면 점수 → 걸린 시간 → 정답 제출 시각 순으로 가립니다.</span></li>
+    </ol>
+    <div class="team-slots" aria-hidden="true">
+      <div class="a">A팀 · 1</div><div class="a">A팀 · 2</div><div class="a">A팀 · 3</div>
+      <div>B팀 · 1</div><div>B팀 · 2</div><div>B팀 · 3</div>
+    </div>
+    <div class="modal-actions">
+      <a class="btn btn-primary" href="admin/">관리자 콘솔 열기</a>
+      <button class="btn btn-ghost" type="button" data-close>닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="arena" id="arena" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="게임 아레나">
+  <div class="arena-bg" aria-hidden="true"></div>
+  <header class="arena-hud">
+    <button class="hud-exit" type="button" data-arena-exit aria-label="게임 종료">✕<span>나가기</span></button>
+    <div class="hud-brand">
+      <span class="hud-mark" data-hud-mark aria-hidden="true">한</span>
+      <span class="hud-name" data-hud-name>학원</span>
+      <span class="hud-mode" data-hud-mode>1 : 1</span>
+    </div>
+    <div class="hud-side">
+      <span class="hud-round" data-hud-round></span>
+      <button class="hud-sound" type="button" data-sfx aria-label="소리 끄기">🔊</button>
+    </div>
+  </header>
+  <div class="arena-body" data-arena-body></div>
+  <div class="killfeed" data-killfeed aria-live="polite"></div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="store.js"></script>
+<script src="games.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

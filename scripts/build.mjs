@@ -1076,7 +1076,15 @@ for (const file of ["styles.css", "app.js", "favicon.svg", "og.png", "level-test
   if (existsSync(from)) await cp(from, path.join(DIST, file));
 }
 
+// academy prototype — one self-contained bundle (index, admin, engine, art),
+// copied as-is so the school template never fights the lesson generator.
+const academyDir = path.join(publicDir, "academy");
+if (existsSync(academyDir)) {
+  await cp(academyDir, path.join(DIST, "academy"), { recursive: true });
+}
+
 const pages = lessons.length + 4;
 console.log(`Built ${pages} pages (1 index, 1 daily challenge, 1 level test, ${lessons.length} lessons, 1 404) into dist/`);
+console.log(`  academy: ${existsSync(academyDir) ? "dist/academy/ (school + admin)" : "skipped"}`);
 console.log(`  base path: ${BASE || "(root)"}`);
 console.log(`  canonical: ${abs("/")}`);
