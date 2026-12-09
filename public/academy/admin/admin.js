@@ -259,6 +259,7 @@
     $$("[data-theme-cards] input").forEach(function (input) {
       input.addEventListener("change", function () {
         chosenTheme = input.value;
+        renderSlugPreview();
       });
     });
   }
@@ -282,7 +283,8 @@
 
   function renderSlugPreview() {
     var name = $("[data-name]").value.trim();
-    var slug = $("[data-slug]").value.trim() || BLA.slugify(name);
+    var typed = $("[data-slug]").value.trim();
+    var slug = typed || (/[a-z0-9가-힣]/i.test(name) ? BLA.slugify(name) : "");
     var base = location.origin + BLA.basePathFrom(location);
     $("[data-slug-preview]").textContent = base + "?school=" + (slug || "…") + "&theme=" + chosenTheme;
   }

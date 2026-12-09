@@ -242,7 +242,7 @@
           '<a class="btn btn-line" href="?school=' + encodeURIComponent(school.slug) + '">다시 확인</a>' +
         "</div>" +
       "</section>";
-    $$(".top-nav a:not(.admin-link)").forEach(function (a) {
+    $$(".top-nav a:not(.admin-link), .foot-links a[href^='#']").forEach(function (a) {
       a.removeAttribute("href");
     });
   }
