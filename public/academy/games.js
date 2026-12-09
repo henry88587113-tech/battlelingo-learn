@@ -1022,10 +1022,15 @@
      One 12–14s round loop: prompt, body, four options, combo + speed bonus. */
 
   function clozeItems(sentences) {
+    var stop = {
+      the: 1, a: 1, an: 1, to: 1, of: 1, and: 1, in: 1, for: 1, is: 1, are: 1, was: 1, were: 1,
+      my: 1, by: 1, on: 1, at: 1, it: 1, that: 1, this: 1, with: 1, as: 1, be: 1, we: 1, i: 1,
+      you: 1, they: 1, he: 1, she: 1, our: 1, their: 1, his: 1, her: 1, from: 1, when: 1, than: 1
+    };
     var pool = [];
     sentences.forEach(function (sentence) {
       sentence.replace(/[.,!?;:]/g, "").split(/\s+/).forEach(function (word) {
-        if (word.length >= 3) pool.push(word);
+        if (word.length >= 4 && !stop[word.toLowerCase()]) pool.push(word);
       });
     });
     return sentences.map(function (sentence) {
@@ -1049,7 +1054,7 @@
       var body = words
         .map(function (word, i) {
           if (i !== best) return BLA.esc(word);
-          return '<span class="blank">' + BLA.esc(word.replace(answer, "______")) + "</span>";
+          return '<span class="blank" aria-label="빈칸"></span>';
         })
         .join(" ");
       return {
@@ -1142,7 +1147,7 @@
           '<div class="qm-row">' +
             '<span class="q-idx" data-qm-tag>Q1</span>' +
             '<span class="qm-tag" data-qm-kind>빈칸</span>' +
-            '<span class="qm-clock"><b data-qm-time>12</b>s</span>' +
+            '<span class="qm-clock"><b data-qm-time>12s</b></span>' +
           "</div>" +
           '<p class="qm-prompt" data-qm-prompt></p>' +
           '<p class="qm-body" data-qm-body></p>' +
@@ -1172,12 +1177,16 @@
     var self = this;
     var last = performance.now();
     this.every(100, function () {
-      if (!st || st.over || st.answered) return;
       var now = performance.now();
+      if (!st || st.over) return;
+      if (st.answered) {
+        last = now;
+        return;
+      }
       st.left = Math.max(0, st.left - (now - last));
       last = now;
       if (self.qmEls) {
-        self.qmEls.time.textContent = String(Math.ceil(st.left / 1000));
+        self.qmEls.time.textContent = Math.ceil(st.left / 1000) + "s";
         self.qmEls.bar.style.width = (st.left / st.timeLimit) * 100 + "%";
         self.qmEls.time.classList.toggle("is-low", st.left <= 3000);
       }
@@ -1207,7 +1216,7 @@
     els.fb.className = "q-feedback";
     els.index.textContent = st.idx + 1 + " / " + st.items.length;
     els.combo.textContent = st.combo > 1 ? "COMBO ×" + st.combo : "";
-    els.time.textContent = String(Math.ceil(st.timeLimit / 1000));
+    els.time.textContent = Math.ceil(st.timeLimit / 1000) + "s";
     els.bar.style.width = "100%";
     els.opts.className = "opts" + (item.long ? " is-long" : "");
     els.opts.innerHTML = item.options
@@ -1505,7 +1514,7 @@
           '<div class="team-side b"><div class="team-label"><span>B팀</span><b data-team-b>0</b></div><div class="team-members" data-team-bm></div></div>' +
         "</div>" +
         '<div class="qm-panel">' +
-          '<div class="qm-row"><span class="q-idx" data-team-qidx>Q1</span><span class="qm-tag">TEAM</span><span class="qm-clock"><b data-team-time>12</b>s</span></div>' +
+          '<div class="qm-row"><span class="q-idx" data-team-qidx>Q1</span><span class="qm-tag">TEAM</span><span class="qm-clock"><b data-team-time>12s</b></span></div>' +
           '<p class="qm-prompt">뜻에 맞는 단어를 고르면 우리 팀 점수로 바로 붙습니다</p>' +
           '<p class="qm-body" data-team-q></p>' +
           '<div class="opts" data-team-opts></div>' +
@@ -1562,7 +1571,7 @@
     this.teamEls.q.textContent = item.q;
     this.teamEls.fb.textContent = "\u00a0";
     this.teamEls.fb.className = "q-feedback";
-    this.teamEls.time.textContent = String(Math.ceil(st.timeLimit / 1000));
+    this.teamEls.time.textContent = Math.ceil(st.timeLimit / 1000) + "s";
     var options = BLA.shuffle([{ text: item.a, correct: true }].concat(item.w.map(function (w) {
       return { text: w, correct: false };
     })));
@@ -1640,11 +1649,15 @@
     var self = this;
     var last = performance.now();
     this.every(100, function () {
-      if (!st || st.over || st.answered) return;
       var now = performance.now();
+      if (!st || st.over) return;
+      if (st.answered) {
+        last = now;
+        return;
+      }
       st.left = Math.max(0, st.left - (now - last));
       last = now;
-      self.teamEls.time.textContent = String(Math.ceil(st.left / 1000));
+      self.teamEls.time.textContent = Math.ceil(st.left / 1000) + "s";
       if (st.left <= 0) {
         st.answered = true;
         self.teamEls.fb.textContent = "시간 초과 · 팀원들이 버텼습니다";

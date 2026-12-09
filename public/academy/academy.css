@@ -982,6 +982,19 @@ html[data-theme="academy"] .game-glyph {
   color: #14243c;
 }
 
+.game-side {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+}
+
+.game-count {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+}
+
 .game-chip {
   padding: 5px 9px;
   border: 1px solid var(--line-2);

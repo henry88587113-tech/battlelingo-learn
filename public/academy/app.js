@@ -39,7 +39,7 @@
     match: ["75초", "6쌍 세트", "콤보 보너스"],
     cloze: ["5문장", "문장당 12초", "빈칸 저격"],
     synonym: ["5라운드", "동의어·반의어", "12초"],
-    grammar: ["4문항", "어법 함정", "14초"],
+    grammar: ["4라운드", "어법 함정", "14초"],
     relay: ["5문장", "100초", "문장 조립"],
     ox: ["25초", "연속 정답", "무제한 판정"],
     team: ["5라운드", "3인 1팀", "AI 팀원"]
@@ -172,11 +172,12 @@
         '<article class="game-card' + (enough ? "" : " is-off") + '">' +
           '<div class="game-top">' +
             '<span class="game-glyph" aria-hidden="true">' + meta.glyph + "</span>" +
-            '<span class="game-chip">' + meta.kicker + "</span>" +
+            '<span class="game-side"><span class="game-chip">' + meta.kicker + "</span>" +
+            '<span class="game-count">' + count + "문항</span></span>" +
           "</div>" +
           "<h3>" + BLA.esc(meta.name) + "</h3>" +
           "<p>" + BLA.esc(meta.blurb) + "</p>" +
-          '<ul class="game-meta"><li class="count">' + count + "문항</li>" +
+          '<ul class="game-meta">' +
             GAME_CHIPS[key].map(function (chip) { return "<li>" + BLA.esc(chip) + "</li>"; }).join("") +
           "</ul>" +
           (enough

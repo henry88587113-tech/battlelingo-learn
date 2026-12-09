@@ -111,14 +111,15 @@ rendered payload.
 One engine that becomes any academy's game site: the school name, template and question set
 come from `?school=&theme=` (or from the owner console's saved data).
 
-- `/academy/` — the student arena. Three templates (`tactical`, `epic`, `academy`) with three
-  playable English games: 1:1 speed duel vs a bot, word-match blitz, and sentence relay.
-  A 3:3 team-relay card previews the tournament mode.
+- `/academy/` — the student arena. Three templates (`tactical`, `epic`, `academy`), four course
+  tabs (학원 내신·기초 영어 · 수능 영어 · TOPIK 한국어 · 배틀링고 릴레이) and eight playable
+  games: 1:1 speed duel, word-match blitz, cloze sniper, synonym/antonym duel, grammar hunt,
+  sentence relay, OX blitz and a 3:3 team relay against AI teammates.
 - `/academy/admin/` — the owner console: school list with ON / pause, `+ 새 학원` (name, slug,
   template → shareable link), and the director's question upload
   (`문제 | 정답 | 오답1 | 오답2 | 오답3`, one per line) that reaches all three games at once.
-- `public/academy/` holds the bundle (`store.js` data layer, `games.js` engine, `app.js` page,
-  `admin/`), copied as-is to `dist/academy/` with one cache-busting stamp.
+- `public/academy/` holds the bundle (`courses.js` packs, `store.js` data layer, `games.js`
+  engine, `app.js` page, `admin/`), copied as-is to `dist/academy/` with one cache-busting stamp.
 - Prototype storage is `localStorage`; the real service moves schools and questions to a server
   so every device sees the same data.
 
