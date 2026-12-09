@@ -106,6 +106,22 @@ refuses to build unless every entry has four choices, exactly one without a `why
 an explanation and an existing lesson slug (or `null`), and `scripts/check.mjs` re-checks the
 rendered payload.
 
+## The academy prototype (/academy/)
+
+One engine that becomes any academy's game site: the school name, template and question set
+come from `?school=&theme=` (or from the owner console's saved data).
+
+- `/academy/` — the student arena. Three templates (`tactical`, `epic`, `academy`) with three
+  playable English games: 1:1 speed duel vs a bot, word-match blitz, and sentence relay.
+  A 3:3 team-relay card previews the tournament mode.
+- `/academy/admin/` — the owner console: school list with ON / pause, `+ 새 학원` (name, slug,
+  template → shareable link), and the director's question upload
+  (`문제 | 정답 | 오답1 | 오답2 | 오답3`, one per line) that reaches all three games at once.
+- `public/academy/` holds the bundle (`store.js` data layer, `games.js` engine, `app.js` page,
+  `admin/`), copied as-is to `dist/academy/` with one cache-busting stamp.
+- Prototype storage is `localStorage`; the real service moves schools and questions to a server
+  so every device sees the same data.
+
 ## Adding a lesson
 
 1. Append an object to `data/lessons.json` (copy an existing one; every field is required by the build and the checks).
