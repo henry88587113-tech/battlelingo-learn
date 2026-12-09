@@ -241,6 +241,8 @@ if (!(await exists(academyIndex))) {
     if (!(await exists(path.join(DIST, "academy", asset)))) fail(`missing dist/academy/${asset}`);
   }
   if (!html.includes('data-play="duel"')) fail("academy: no game entry points");
+  if (!html.includes('src="app.js?v=')) fail("academy: app.js is not wired with a version stamp");
+  if (html.includes("__V__")) fail("academy: version placeholder was not replaced");
   if (html.includes("undefined")) fail("academy: template leaked undefined");
 }
 const academyAdmin = path.join(DIST, "academy", "admin", "index.html");
@@ -249,6 +251,7 @@ else {
   const html = await readFile(academyAdmin, "utf8");
   if (!html.includes('data-list')) fail("academy admin: school list mount missing");
   if (!html.includes('data-editor-ta')) fail("academy admin: question editor missing");
+  if (!html.includes('src="admin.js?v=')) fail("academy admin: admin.js is not wired with a version stamp");
   if (!(await exists(path.join(DIST, "academy", "admin", "admin.js")))) fail("missing dist/academy/admin/admin.js");
 }
 
