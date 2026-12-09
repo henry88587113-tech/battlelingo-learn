@@ -1692,8 +1692,8 @@ html[data-theme="tactical"] .ox-panel {
   font-variant-numeric: tabular-nums;
 }
 
-.team-side.b .team-label {
-  flex-direction: row-reverse;
+.team-side.b .team-label b {
+  margin-left: auto;
 }
 
 .team-members {
