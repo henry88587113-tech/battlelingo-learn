@@ -235,7 +235,7 @@
         '</div>' +
         '<div class="combo-chip" data-combo hidden>COMBO <b>×1</b></div>' +
         '<div class="q-panel">' +
-          '<div class="q-head"><span class="q-idx" data-qidx>Q1</span><span class="q-tip">정답 1개 · 1~4 키로도 선택</span></div>' +
+          '<div class="q-head"><span class="q-idx" data-qidx>Q1</span><span class="q-tip">뜻에 맞는 영어 단어 · 1~4 키</span></div>' +
           '<p class="q-text" data-qtext></p>' +
           '<div class="opts" data-opts></div>' +
           '<p class="q-feedback" role="status" aria-live="polite" data-qfb></p>' +
@@ -527,7 +527,7 @@
         '<div class="match-timer"><span data-time>75</span>s <em data-combo-note></em></div>' +
         '<div class="match-board" data-board>' +
           '<div class="match-col" data-col-left></div>' +
-          '<div class="match-col" data-col-right"></div>' +
+          '<div class="match-col" data-col-right></div>' +
         "</div>" +
         '<p class="match-hint">영어 단어와 한글 뜻을 차례로 누르면 짝이 맞춰집니다. 틀리면 콤보가 끊깁니다.</p>' +
       "</div>";

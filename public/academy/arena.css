@@ -40,8 +40,8 @@
   background-image: url("assets/arena-tactical.jpg");
   background-size: cover;
   background-position: center;
-  opacity: 0.35;
-  filter: saturate(0.9) brightness(0.4);
+  opacity: 0.55;
+  filter: saturate(0.95) brightness(0.55);
 }
 
 .arena-bg::after {
@@ -245,7 +245,7 @@ html[data-theme="academy"] .arena-bg::after {
 .duel,
 .match,
 .relay {
-  width: min(100%, 940px);
+  width: min(100%, 1040px);
   margin: auto;
   animation: enter 0.34s var(--ease);
 }
@@ -499,7 +499,7 @@ html[data-theme="epic"] .q-panel {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 62px;
+  min-height: clamp(58px, 7.4vw, 70px);
   padding: 12px 16px;
   border: 1px solid var(--a-line);
   border-radius: var(--a-radius);
