@@ -118,12 +118,11 @@
       .join("");
     grid.innerHTML = cards +
       '<article class="game-card is-soon">' +
-        '<span class="soon-tag">NEXT</span>' +
         '<div class="game-top">' +
           '<span class="game-glyph" aria-hidden="true">' +
             '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="6"/><circle cx="32" cy="16" r="6"/><circle cx="24" cy="32" r="6"/><path d="M20.8 18.8 22.6 28M27.2 18.8 25.4 28M22 16h4"/></svg>' +
           "</span>" +
-          '<span class="game-chip">3 : 3</span>' +
+          '<span class="game-chip is-next">3 : 3 · NEXT</span>' +
         "</div>" +
         "<h3>3:3 팀 대항전 릴레이</h3>" +
         "<p>학급·반 대항 릴레이는 12/19 리허설 이후 순차로 엽니다. 지금은 규칙 미리보기로 흐름을 확인하세요.</p>" +
