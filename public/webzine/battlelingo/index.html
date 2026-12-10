@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>배틀링고(BattleLingo) 완벽 사용 가이드 | 로그인·대회 팀 코드·실전 게임</title>
+<meta name="description" content="배틀링고 실제 화면으로 만든 사용 가이드. 10초 로그인, 3:3 대회 팀 만들기와 6자리 팀 코드 합류, 8개 종목 실전 게임, 마이페이지 명예 등록증까지 한 장씩 따라 하세요.">
+<link rel="canonical" href="https://henry88587113-tech.github.io/battlelingo-learn/webzine/battlelingo/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="배틀링고(BattleLingo) 완벽 사용 가이드">
+<meta property="og:description" content="로그인부터 3:3 대회 팀 코드 합류, 실전 게임, 명예 등록증까지 — 실제 battlelingo.com 화면 그대로.">
+<meta property="og:url" content="https://henry88587113-tech.github.io/battlelingo-learn/webzine/battlelingo/">
+<meta property="og:image" content="https://henry88587113-tech.github.io/battlelingo-learn/webzine/battlelingo/assets/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#070d1a">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' rx='11' fill='%2322d3ee'/><text x='20' y='28' font-size='20' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='%23070d1a'>B</text></svg>">
+<style>
+/* ---------- reset & tokens ---------- */
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --navy:#070d1a; --navy2:#0c1428; --card:rgba(255,255,255,.048); --card2:rgba(255,255,255,.022);
+  --ink:#eaf1ff; --ink2:#c3cfe6; --muted:#8fa1c0; --cyan:#22d3ee; --cyan-d:#0e7490;
+  --gold:#f6c453; --red:#ff5d6c; --line:rgba(255,255,255,.13); --radius:20px;
+  --sans:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--navy); color:var(--ink); font-family:var(--sans);
+  font-size:clamp(15px,1.6vw,17px); line-height:1.75; word-break:keep-all; overflow-wrap:break-word;
+  overflow-x:clip;
+  -webkit-text-size-adjust:100%;
+  background-image:radial-gradient(900px 500px at 85% -10%,rgba(34,211,238,.14),transparent 70%),
+                   radial-gradient(700px 500px at 5% 8%,rgba(124,92,255,.13),transparent 70%);
+  background-repeat:no-repeat;
+}
+img{max-width:100%; display:block}
+a{color:var(--cyan); text-underline-offset:3px}
+h1,h2,h3,h4{margin:0; line-height:1.25; letter-spacing:-.02em; font-weight:800}
+p{margin:0 0 1em}
+strong{color:#fff; font-weight:700}
+.wrap{max-width:1120px; margin:0 auto; padding:0 clamp(16px,4vw,40px)}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky; top:0; z-index:60; backdrop-filter:blur(14px);
+  background:rgba(7,13,26,.82); border-bottom:1px solid var(--line);
+}
+.topbar .inner{display:flex; align-items:center; gap:14px; max-width:1180px; margin:0 auto; padding:10px clamp(12px,3vw,24px)}
+.brand{display:flex; align-items:center; gap:9px; font-weight:800; text-decoration:none; color:#fff; font-size:.95rem; white-space:nowrap}
+.brand .mark{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--cyan),#7c5cff);display:grid;place-items:center;color:#04121c;font-size:.8rem;font-weight:900}
+.chips{display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; flex:1 1 0; min-width:0; padding:2px 0}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:0 0 auto; border:1px solid var(--line); background:transparent; color:var(--ink2);
+  border-radius:999px; padding:6px 12px; font:inherit; font-size:.8rem; font-weight:600;
+  cursor:pointer; white-space:nowrap; text-decoration:none; transition:.18s;
+}
+.chip:hover{color:#fff; border-color:rgba(34,211,238,.6); background:rgba(34,211,238,.1)}
+.chip.on{background:var(--cyan); border-color:var(--cyan); color:#04121c}
+.print-btn{
+  flex:0 0 auto; border:1px solid rgba(246,196,83,.5); background:rgba(246,196,83,.12); color:var(--gold);
+  border-radius:999px; padding:7px 14px; font:inherit; font-size:.82rem; font-weight:800; cursor:pointer; white-space:nowrap;
+}
+.print-btn:hover{background:rgba(246,196,83,.22)}
+.progress{position:fixed; top:0; left:0; height:3px; width:0; background:linear-gradient(90deg,var(--cyan),var(--gold)); z-index:70; transition:width .1s linear}
+
+/* ---------- sections ---------- */
+section.page{padding:clamp(48px,7vw,96px) 0; scroll-margin-top:64px; border-top:1px solid rgba(255,255,255,.07)}
+section.page:first-of-type{border-top:0}
+.kicker{display:inline-flex; align-items:center; gap:8px; font-size:.76rem; font-weight:800; letter-spacing:.16em; text-transform:uppercase; color:var(--cyan); margin-bottom:14px}
+.kicker::before{content:""; width:22px; height:2px; background:var(--cyan); display:block}
+.chapter-head{display:flex; gap:clamp(12px,3vw,22px); align-items:flex-start; margin-bottom:clamp(22px,4vw,38px)}
+.num{
+  flex:0 0 auto; width:clamp(46px,7vw,64px); height:clamp(46px,7vw,64px); border-radius:16px;
+  display:grid; place-items:center; font-weight:900; font-size:clamp(1.1rem,2.4vw,1.5rem);
+  color:var(--cyan); border:1.5px solid rgba(34,211,238,.45); background:rgba(34,211,238,.08);
+}
+h2.title{font-size:clamp(1.5rem,1.1rem + 2.2vw,2.55rem)}
+.lead{color:var(--ink2); font-size:clamp(1rem,.95rem + .35vw,1.15rem); margin:10px 0 0; max-width:56ch}
+
+/* ---------- cover ---------- */
+.cover{padding:clamp(28px,5vw,64px) 0 clamp(36px,6vw,72px); position:relative}
+.cover-grid{display:grid; grid-template-columns:1.15fr .85fr; gap:clamp(24px,4vw,52px); align-items:center}
+.cover .badge{display:inline-flex; align-items:center; gap:8px; border:1px solid rgba(34,211,238,.45); color:var(--cyan); background:rgba(34,211,238,.08); border-radius:999px; padding:6px 14px; font-size:.78rem; font-weight:800; letter-spacing:.06em}
+h1{font-size:clamp(2rem,1.1rem + 4.4vw,4rem); margin:18px 0 0; letter-spacing:-.035em}
+h1 .accent{background:linear-gradient(100deg,var(--cyan),#8b7bff 55%,var(--gold)); -webkit-background-clip:text; background-clip:text; color:transparent}
+.cover p.deck{color:var(--ink2); font-size:clamp(1rem,.95rem + .5vw,1.2rem); margin:18px 0 0; max-width:34ch}
+.cover .meta{display:flex; flex-wrap:wrap; gap:8px; margin-top:24px}
+.tag{font-size:.78rem; font-weight:700; color:var(--ink2); border:1px solid var(--line); border-radius:999px; padding:5px 11px; background:rgba(255,255,255,.03)}
+.cover-art{position:relative; width:100%; max-width:470px; margin-left:auto}
+.cover-art img{border-radius:26px; box-shadow:0 30px 80px rgba(0,0,0,.55); width:100%; height:auto}
+.cover-art::after{content:""; position:absolute; inset:auto 0 -14% 0; height:50%; background:radial-gradient(closest-side,rgba(34,211,238,.22),transparent); filter:blur(20px); z-index:-1}
+
+/* ---------- toc ---------- */
+.toc{margin-top:clamp(34px,5vw,56px); display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:10px}
+.toc a{display:flex; gap:14px; align-items:center; text-decoration:none; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 16px; transition:.18s}
+.toc a:hover{border-color:rgba(34,211,238,.55); background:rgba(34,211,238,.09); transform:translateY(-2px)}
+.toc .n{font-weight:900; color:var(--cyan); font-size:.9rem; width:24px; flex:0 0 auto}
+.toc .t{font-weight:700; font-size:.98rem; display:block}
+.toc .d{font-size:.8rem; color:var(--muted); display:block; margin-top:2px}
+
+/* ---------- figures ---------- */
+figure{margin:clamp(22px,3.4vw,34px) 0}
+.shot{position:relative; border-radius:var(--radius); overflow:hidden; border:1px solid var(--line); background:#0a1226; box-shadow:0 18px 50px rgba(0,0,0,.4)}
+.shot img{width:100%; height:auto; display:block}
+.shot.tight{display:inline-block; max-width:100%}
+.shot.narrow{max-width:430px; margin:0 auto}
+.shot.poster{max-width:410px; margin:0 auto}
+figcaption{font-size:.83rem; color:var(--muted); margin-top:10px; display:flex; gap:8px; align-items:flex-start}
+figcaption b{color:var(--cyan); font-weight:800; white-space:nowrap}
+.pin{
+  position:absolute; transform:translate(-50%,-50%); width:28px; height:28px; border-radius:50%;
+  background:#ff3b5c; color:#fff; font-weight:900; font-size:.85rem; display:grid; place-items:center;
+  box-shadow:0 0 0 4px rgba(255,59,92,.28), 0 4px 12px rgba(0,0,0,.5); z-index:3; pointer-events:none;
+}
+.pin.cyan{background:var(--cyan); color:#04121c; box-shadow:0 0 0 4px rgba(34,211,238,.3),0 4px 12px rgba(0,0,0,.5)}
+.pin.gold{background:var(--gold); color:#20160a; box-shadow:0 0 0 4px rgba(246,196,83,.3),0 4px 12px rgba(0,0,0,.5)}
+.legend{list-style:none; padding:0; margin:12px 0 0; display:grid; gap:7px; font-size:.88rem; color:var(--ink2)}
+.legend li{display:flex; gap:9px; align-items:flex-start}
+.legend .dot{flex:0 0 auto; width:20px; height:20px; border-radius:50%; background:#ff3b5c; color:#fff; font-size:.72rem; font-weight:900; display:grid; place-items:center; margin-top:3px}
+
+/* ---------- cards & grids ---------- */
+.grid{display:grid; gap:clamp(12px,2vw,18px)}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.card{background:linear-gradient(180deg,var(--card),var(--card2)); border:1px solid var(--line); border-radius:var(--radius); padding:clamp(16px,2.4vw,22px)}
+.card h3{font-size:1.05rem; margin-bottom:6px}
+.card p{color:var(--ink2); font-size:.92rem; margin:0}
+.card .em{font-size:1.5rem; line-height:1; display:block; margin-bottom:10px}
+.card .en{display:block; font-size:.72rem; letter-spacing:.14em; color:var(--muted); font-weight:700; margin-bottom:4px; text-transform:uppercase}
+.card .time{display:inline-block; margin-top:10px; font-size:.76rem; font-weight:700; color:var(--cyan); border:1px solid rgba(34,211,238,.35); background:rgba(34,211,238,.08); border-radius:999px; padding:3px 9px}
+
+/* ---------- steps ---------- */
+.steps{list-style:none; counter-reset:s; padding:0; margin:0; display:grid; gap:14px}
+.steps li{counter-increment:s; position:relative; padding-left:52px; min-height:36px}
+.steps li::before{
+  content:counter(s); position:absolute; left:0; top:0; width:36px; height:36px; border-radius:12px;
+  display:grid; place-items:center; font-weight:900; color:#04121c;
+  background:linear-gradient(135deg,var(--cyan),#63e6f5);
+}
+.steps h4{font-size:1rem; margin:4px 0 2px}
+.steps p{margin:0; color:var(--ink2); font-size:.92rem}
+
+/* ---------- facts ---------- */
+.facts{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; margin:0 0 18px}
+.fact{border:1px solid var(--line); border-radius:14px; padding:13px 15px; background:rgba(255,255,255,.035)}
+.fact dt{font-size:.74rem; font-weight:800; letter-spacing:.08em; color:var(--muted); margin-bottom:4px}
+.fact dd{margin:0; font-weight:800; font-size:.98rem; color:#fff; line-height:1.45}
+.fact dd small{display:block; font-weight:600; font-size:.78rem; color:var(--muted); letter-spacing:0}
+
+.note{
+  border-left:3px solid var(--gold); background:rgba(246,196,83,.08); border-radius:0 14px 14px 0;
+  padding:14px 18px; margin:18px 0; font-size:.92rem; color:#f4e3bd;
+}
+.note b{color:var(--gold)}
+.warn{border-left-color:var(--red); background:rgba(255,93,108,.09); color:#ffd7db}
+.warn b{color:#ff97a2}
+
+/* ---------- phones ---------- */
+.phones{display:flex; gap:clamp(14px,3vw,28px); justify-content:center; flex-wrap:wrap; margin:26px 0}
+.phone{width:min(280px,72vw); border-radius:34px; padding:9px; background:linear-gradient(180deg,#1b2438,#0a1020); border:1px solid rgba(255,255,255,.16); box-shadow:0 22px 50px rgba(0,0,0,.5)}
+.phone .screen{border-radius:26px; overflow:hidden; max-height:610px; background:#060b16}
+.phone .screen img{width:100%; display:block}
+.phone .cap{text-align:center; font-size:.78rem; color:var(--muted); margin:8px 0 2px}
+
+/* ---------- cta ---------- */
+.cta{text-align:center; padding:clamp(30px,5vw,54px) clamp(18px,4vw,40px); border-radius:26px; background:linear-gradient(160deg,rgba(34,211,238,.16),rgba(124,92,255,.16) 55%,rgba(246,196,83,.14)); border:1px solid rgba(34,211,238,.28)}
+.cta h2{font-size:clamp(1.4rem,1rem + 1.8vw,2.1rem)}
+.cta p{color:var(--ink2); margin:12px auto 22px; max-width:44ch}
+.btn{display:inline-flex; align-items:center; gap:9px; background:linear-gradient(135deg,var(--cyan),#5ee6f7); color:#04121c; font-weight:900; text-decoration:none; border-radius:999px; padding:14px 26px; font-size:1rem; box-shadow:0 12px 30px rgba(34,211,238,.28)}
+.btn:hover{filter:brightness(1.06)}
+.btn.ghost{background:transparent; color:var(--ink); border:1px solid var(--line); box-shadow:none; font-weight:800}
+.btn-row{display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:8px}
+.qr{display:flex; gap:18px; align-items:center; justify-content:center; margin-top:26px; flex-wrap:wrap}
+.qr img{width:132px; height:132px; border-radius:14px; background:#fff; padding:8px}
+.qr div{text-align:left; font-size:.88rem; color:var(--ink2); max-width:24ch}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--line); padding:34px 0 90px; color:var(--muted); font-size:.82rem}
+footer p{margin:0 0 8px}
+footer a{color:var(--ink2)}
+
+/* ---------- pager ---------- */
+.pager{
+  position:fixed; right:clamp(12px,3vw,26px); bottom:clamp(12px,3vw,26px); z-index:80;
+  display:flex; align-items:center; gap:4px; padding:6px; border-radius:999px;
+  background:rgba(10,18,36,.9); border:1px solid var(--line); backdrop-filter:blur(12px);
+  box-shadow:0 12px 30px rgba(0,0,0,.45);
+}
+.pager button{width:40px; height:40px; border-radius:50%; border:0; background:rgba(255,255,255,.07); color:var(--ink); font-size:1.05rem; cursor:pointer; display:grid; place-items:center}
+.pager button:hover{background:rgba(34,211,238,.22); color:#fff}
+.pager .count{font-size:.8rem; font-weight:800; color:var(--ink2); padding:0 8px; min-width:52px; text-align:center}
+.pager .count b{color:var(--cyan)}
+
+/* ---------- small screens ---------- */
+@media (max-width:860px){
+  .cover-grid{grid-template-columns:1fr}
+  .cover-art{order:-1; max-width:320px; margin:0 auto}
+  .pin{display:none}
+  .chapter-head{gap:12px}
+  .num{width:44px; height:44px; border-radius:12px; font-size:1rem}
+}
+@media (max-width:700px){
+  .topbar .inner{flex-wrap:wrap; row-gap:8px}
+  .chips{order:3; flex:1 0 100%; width:100%}
+  .print-btn{margin-left:auto; padding:6px 11px; font-size:.76rem}
+}
+@media (max-width:520px){
+  .brand span.name{display:none}
+  .pager{bottom:10px; right:10px}
+  .pager button{width:36px;height:36px}
+}
+
+/* ---------- print / pdf ---------- */
+@media print{
+  @page{margin:14mm 13mm}
+  html{scroll-behavior:auto}
+  body{background:#fff !important; color:#111 !important; font-size:10.5pt; line-height:1.6; background-image:none !important; overflow:visible}
+  .topbar,.pager,.print-btn,.progress,.qr,.btn,.phones,.toast{display:none !important}
+  .wrap{max-width:none; padding:0}
+  section.page{border-top:0; padding:0; margin:0 0 6mm}
+  section.page + section.page .chapter-head{break-before:page; page-break-before:always}
+  /* 인쇄에서는 흰 바탕에 어두운 글자만 남기고, 강조 텍스트는 진하게 유지 */
+  body,h1,h2,h3,h4,p,li,dt,dd,figcaption,strong,em,b,i,span,a,div{color:#111 !important; text-shadow:none !important}
+  .kicker,.card .time,.fact dt,.num,.chip,.toc .n{color:#0e7490 !important}
+  .num{border-color:#9fd8e4 !important; background:#eef9fc !important}
+  .lead,.card p,.steps p,.legend li,.fact dd small{color:#333 !important}
+  .card,.fact,.note,.toc a,.shot{border-color:#d3d9e3 !important; background:#fafbfd !important; box-shadow:none !important}
+  .note{background:#fdf8ea !important; border-left:3px solid #b8860b !important}
+  .note.warn{background:#fdeef0 !important; border-left-color:#b3243a !important}
+  .cta{background:#f1f6fb !important; border-color:#cfe3ef !important}
+  a{color:#0b5f74 !important; text-decoration:none}
+  .steps li::before{background:#0e7490 !important; color:#fff !important}
+  .pin{display:none !important}
+  h2.title{font-size:19pt}
+  h1{font-size:30pt}
+  .cover{padding:0 0 4mm}
+  .cover-grid{grid-template-columns:1.2fr .8fr; gap:8mm}
+  .cover-art{max-width:78mm; margin-left:auto}
+  .cover-art img{max-height:100mm; width:auto; margin-left:auto; box-shadow:none !important}
+  .toc{margin-top:6mm; gap:3mm}
+  .toc a{padding:3mm}
+  .toc .t{font-size:10pt}
+  .toc .d{font-size:8pt}
+  figure{margin:4mm 0; break-inside:avoid; page-break-inside:avoid}
+  .shot img{max-height:none !important; width:100%; height:auto}
+  .shot.poster{max-width:96mm}
+  .shot.narrow{max-width:96mm}
+  .shot.tight{max-width:80mm}
+  .grid{gap:4mm}
+  .card{padding:3.5mm}
+  .steps li{break-inside:avoid}
+  h2,h3,h4{break-after:avoid}
+  footer{border-top:1px solid #ccc}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none !important}}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+
+<header class="topbar">
+  <div class="inner">
+    <a class="brand" href="#cover"><span class="mark">B</span><span class="name">배틀링고 사용 가이드</span></a>
+    <nav class="chips" aria-label="차례">
+      <a class="chip" href="#ch1">1 · 배틀링고란</a>
+      <a class="chip" href="#ch2">2 · 로그인</a>
+      <a class="chip" href="#ch3">3 · 대회·팀 코드</a>
+      <a class="chip" href="#ch4">4 · 실전·등록증</a>
+      <a class="chip" href="#ch5">5 · 바로 시작</a>
+    </nav>
+    <button class="print-btn" type="button" onclick="window.print()">PDF·인쇄</button>
+  </div>
+</header>
+
+<main>
+<!-- ============ 표지 ============ -->
+<section class="page cover" id="cover">
+  <div class="wrap">
+    <div class="cover-grid">
+      <div>
+        <span class="badge">공식 사용 가이드 · 2026. 12.</span>
+        <h1>배틀링고<span class="accent">(BattleLingo)</span><br>완벽 사용 가이드</h1>
+        <p class="deck">로그인 10초, 3:3 대회 팀 코드 합류 1분, 그리고 실전 게임 한 판. 실제 화면 그대로 한 장씩 따라 하면 끝납니다.</p>
+        <div class="meta">
+          <span class="tag">실제 battlelingo.com 화면</span>
+          <span class="tag">폰·PC 모두 가능</span>
+          <span class="tag">가입 무료</span>
+          <span class="tag">읽는 시간 약 5분</span>
+        </div>
+      </div>
+      <div class="cover-art">
+        <img src="assets/cover.jpg" width="1122" height="1402" alt="스마트폰을 든 두 친구가 한국어 퀴즈 배틀을 즐기는 모습을 그린 표지 삽화" fetchpriority="high">
+      </div>
+    </div>
+
+    <nav class="toc" aria-label="목차">
+      <a href="#ch1"><span class="n">1</span><span><span class="t">배틀링고는 어떤 곳인가요?</span><span class="d">8개 종목 · 1:1·2:2·3:3 · 대회 단계</span></span></a>
+      <a href="#ch2"><span class="n">2</span><span><span class="t">10초 만에 로그인하기</span><span class="d">Continue with Google 한 번</span></span></a>
+      <a href="#ch3"><span class="n">3</span><span><span class="t">대회 참가 &amp; 팀 코드 합류</span><span class="d">팀장은 신청, 팀원은 코드 입력</span></span></a>
+      <a href="#ch4"><span class="n">4</span><span><span class="t">실전 게임 &amp; 명예 등록증</span><span class="d">솔로 연습 · 매치룸 · 등록증 PNG</span></span></a>
+      <a href="#ch5"><span class="n">5</span><span><span class="t">바로 시작하기</span><span class="d">battlelingo.com · QR · PDF 저장</span></span></a>
+    </nav>
+  </div>
+</section>
+
+<!-- ============ 1장 ============ -->
+<section class="page" id="ch1">
+  <div class="wrap">
+    <div class="chapter-head">
+      <span class="num">1</span>
+      <div>
+        <span class="kicker">Chapter 1 · 알아보기</span>
+        <h2 class="title">배틀링고는 어떤 곳인가요?</h2>
+        <p class="lead">한국어와 영어를 <strong>짧은 퀴즈 배틀</strong>로 겨루는 실시간 게임 아레나입니다. 혼자 연습하고, 친구와 1:1·2:2·3:3으로 붙고, 대회에서는 예선부터 결승까지 토너먼트로 올라갑니다. 설치할 것도, 돈 낼 것도 없습니다.</p>
+      </div>
+    </div>
+
+    <figure>
+      <div class="shot"><img src="assets/hero.jpg" width="1800" height="865" alt="배틀링고 홈 첫 화면. 세종대왕이 세계를 제패하다 배너와 솔로 연습·매치룸·토너먼트 버튼" loading="lazy"></div>
+      <figcaption><b>실제 화면</b> battlelingo.com 첫 화면. 가운데 큰 버튼 세 개가 시작점입니다 — <em>솔로 연습 · 매치룸 · 토너먼트</em>. (2026-12-10 20:52 KST, 로그인 전)</figcaption>
+    </figure>
+
+    <h3 style="font-size:1.2rem;margin:34px 0 12px">빠른 시작 — 하고 싶은 것부터 고르세요</h3>
+    <div class="grid g4">
+      <div class="card"><span class="em">📝</span><span class="en">TOPIK Exam</span><h3>TOPIK 실전</h3><p>실제 시험 유형·급수를 골라 문제를 풉니다. 초급·중급·고급 <strong>96문제</strong>가 들어 있습니다.</p></div>
+      <div class="card"><span class="em">🎮</span><span class="en">Solo Practice</span><h3>솔로 연습</h3><p>8개 종목을 혼자서 바로 플레이. 점수가 쌓이면 기록에 남습니다.</p></div>
+      <div class="card"><span class="em">⚔️</span><span class="en">Match Room</span><h3>매치룸</h3><p>방을 만들고 <strong>6자리 코드</strong>를 알려 주면 친구가 들어옵니다. 1v1·2v2·3v3·5판 릴레이.</p></div>
+      <div class="card"><span class="em">🏆</span><span class="en">Bracket</span><h3>토너먼트</h3><p>4~32팀이 대진표로 겨루고, 이기면 다음 라운드로 자동 진출합니다.</p></div>
+    </div>
+
+    <div class="note"><b>혼자서도 실전처럼:</b> 빠른 시작 아래에 <strong>🤖 AI 봇과 1:1 대결</strong> 버튼이 있습니다. 단판 또는 5게임 릴레이, 초급·중급·고급 봇 중에 고를 수 있어요.</div>
+
+    <figure>
+      <div class="shot"><img src="assets/quick.jpg" width="1600" height="542" alt="빠른 시작 카드 4개와 AI 봇과 1:1 대결 버튼" loading="lazy"></div>
+      <figcaption><b>실제 화면</b> 홈의 ‘빠른 시작’ 구역. 네 개 카드와 AI 봇 줄이 한눈에 보입니다.</figcaption>
+    </figure>
+
+    <h3 style="font-size:1.2rem;margin:34px 0 6px">8개 종목 — 문제 하나에 15~60초</h3>
+    <p style="color:var(--ink2);font-size:.95rem">종목마다 라운드 시간이 다릅니다. 처음엔 <strong>빈칸 채우기</strong>나 <strong>이미지 클릭</strong>이 가장 쉽습니다.</p>
+    <div class="grid g3">
+      <div class="card"><span class="en">Korean Typing</span><h3>한글 타자 배틀</h3><p>제시된 문장을 그대로 입력합니다. 띄어쓰기는 채점에 영향이 없어요.</p><span class="time">60초 라운드</span></div>
+      <div class="card"><span class="en">Sentence Order</span><h3>문장 배열</h3><p>흩어진 단어 칩을 순서대로 탭해 문장을 완성합니다.</p><span class="time">25초 라운드</span></div>
+      <div class="card"><span class="en">Conjugation</span><h3>동사 활용 타이핑</h3><p>시제·높임·부정 조건에 맞는 동사 형태를 직접 입력합니다.</p><span class="time">18초 라운드</span></div>
+      <div class="card"><span class="en">Fill in the Blank</span><h3>빈칸 채우기</h3><p>빈칸에 알맞은 표현을 네 개의 보기에서 고릅니다.</p><span class="time">15초 라운드</span></div>
+      <div class="card"><span class="en">Listening MC</span><h3>듣기 객관식</h3><p>문장을 듣고 들은 내용과 맞는 보기를 고릅니다. 다시 듣기 가능.</p><span class="time">20초 라운드</span></div>
+      <div class="card"><span class="en">Dictation</span><h3>듣기 받아쓰기</h3><p>들려주는 문장을 그대로 입력합니다. 띄어쓰기·문장부호는 제외.</p><span class="time">20초 라운드</span></div>
+      <div class="card"><span class="en">Image Click</span><h3>이미지 클릭</h3><p>그림 카드와 단어를 서로 맞춥니다. 단어를 보고 그림을, 그림을 보고 단어를.</p><span class="time">15초 라운드</span></div>
+      <div class="card"><span class="en">Tikkitaka</span><h3>한국어 티키타카</h3><p>실전 상황에서 가장 자연스러운 대답을 골라 대화를 이어 갑니다.</p><span class="time">15초 라운드</span></div>
+    </div>
+
+    <figure>
+      <div class="shot"><img src="assets/modes1.jpg" width="1600" height="321" alt="게임 종목 카드 3개. 한글 타자 배틀·문장 배열·동사 활용 타이핑" loading="lazy"></div>
+      <figcaption><b>실제 화면</b> 종목 카드. 카드를 누르면 바로 시작하고, 아래쪽에 라운드 시간이 표시됩니다.</figcaption>
+    </figure>
+
+    <h3 style="font-size:1.2rem;margin:34px 0 6px">5판 릴레이와 대회 단계</h3>
+    <div class="grid g2">
+      <div class="card">
+        <span class="en">Relay Format</span><h3>5판 릴레이</h3>
+        <p>여덟 종목 중 다섯 개를 골라 순서대로 이어 붙여 팀 총점을 겨룹니다. 예: <strong>타자 → 문장배열 → 빈칸 → 동사활용 → 듣기</strong>.</p>
+      </div>
+      <div class="card">
+        <span class="en">Road to Final</span><h3>대회 단계</h3>
+        <p>예선 → TOP100 → TOP32 → 32강 조별리그 → 16강 → 8강 → 4강 → 결승. 승자는 다음 라운드로 <strong>자동 진출</strong>합니다.</p>
+      </div>
+    </div>
+
+    <figure>
+      <div class="shot"><img src="assets/modes3.jpg" width="1600" height="318" alt="이미지 클릭·한국어 티키타카 카드와 5판 릴레이 안내 카드" loading="lazy"></div>
+      <figcaption><b>실제 화면</b> 마지막 줄에 있는 <em>5판 릴레이</em> 카드 — 어느 종목을 어떤 순서로 붙일지 보여 줍니다.</figcaption>
+    </figure>
+
+    <div class="note"><b>한국어 배틀 / 영어 배틀 두 갈래:</b> 왼쪽 메뉴에서 <strong>한국어 배틀</strong>과 <strong>영어 배틀</strong>을 고를 수 있고, 기능은 같습니다. 화면 언어는 한국어·English·Bahasa Indonesia·العربية·日本語·中文·မြန်မာ·Tiếng Việt <strong>8개국어</strong>로 바뀝니다.</div>
+  </div>
+</section>
+
+<!-- ============ 2장 ============ -->
+<section class="page" id="ch2">
+  <div class="wrap">
+    <div class="chapter-head">
+      <span class="num">2</span>
+      <div>
+        <span class="kicker">Chapter 2 · 시작하기</span>
+        <h2 class="title">10초 만에 로그인하기</h2>
+        <p class="lead">로그인은 <strong>구글 계정으로 한 번</strong> 누르면 끝입니다. 가입비 없음, 카드 등록 없음. 아래 세 단계만 따라 하세요.</p>
+      </div>
+    </div>
+
+    <ol class="steps">
+      <li><h4>오른쪽 위 파란 <strong>로그인</strong> 버튼을 누릅니다</h4><p>PC는 화면 오른쪽 위, 폰은 상단 오른쪽의 파란 버튼(🔑)입니다.</p></li>
+      <li><h4><strong>Continue with Google</strong>을 누릅니다</h4><p>평소 쓰는 구글 계정을 고르면 그대로 끝. 구글 계정이 없거나 이메일로 가입하려면 아래 <em>Email / Password</em> 칸을 쓰면 됩니다.</p></li>
+      <li><h4>이름과 함께 접속되면 준비 완료</h4><p>오른쪽 위에 내 이름과 등급이 뜹니다. 이제 팀 신청도, 매치룸 입장도 됩니다.</p></li>
+    </ol>
+
+    <figure>
+      <div class="shot narrow">
+        <img src="assets/login.jpg" width="900" height="1266" alt="배틀링고 로그인 화면. Continue with Google 버튼과 이메일·비밀번호 입력란" loading="lazy">
+        <span class="pin" style="left:50%;top:36%">1</span>
+      </div>
+      <ul class="legend">
+        <li><span class="dot">1</span><span><strong>Continue with Google</strong> — 이 버튼 하나면 가입과 로그인이 동시에 끝납니다. 구글 계정이 이미 있으니 새 비밀번호를 만들 필요가 없어요.</span></li>
+      </ul>
+      <figcaption><b>실제 화면</b> battlelingo.com/login (2026-12-10 20:53 KST). 로그인 화면 문구는 영어로 표시되지만, 누르는 버튼은 위의 하나뿐입니다.</figcaption>
+    </figure>
+
+    <div class="note warn"><b>헷갈리는 포인트 — 팀 신청 전에 로그인!</b> 대회 팀 신청서는 <strong>로그인하지 않아도 눈으로 볼 수는 있지만, 제출은 로그인해야 됩니다.</strong> 신청서 페이지에 “신청은 로그인 없이도 볼 수 있습니다. 제출하려면 가입·로그인이 필요합니다.”라고 안내가 떠요. 이름과 팀원 3명 이름을 다 적은 뒤에 막히지 않도록, <strong>먼저 로그인하고 신청서를 여는</strong> 편이 빠릅니다.</div>
+
+    <div class="grid g2" style="margin-top:26px">
+      <div class="card"><span class="em">🔓</span><h3>로그인 없이 되는 것</h3><p>홈 화면과 게임 소개, 대회 안내 페이지(<em>/1219</em>), 팀 신청 현황 보기는 로그인 없이 열립니다.</p></div>
+      <div class="card"><span class="em">🔐</span><h3>로그인이 필요한 것</h3><p>팀 신청 <strong>제출</strong>, 매치룸 입장(로그인 화면으로 넘어갑니다), 마이페이지의 내 기록·등록증.</p></div>
+    </div>
+
+    <div class="phones">
+      <div class="phone">
+        <div class="screen"><img src="assets/mobile-home.jpg" width="780" height="1688" alt="폰에서 본 배틀링고 홈. 오른쪽 위 파란 로그인 버튼" loading="lazy"></div>
+        <p class="cap">폰 화면 — 오른쪽 위 파란 <strong>로그인</strong></p>
+      </div>
+      <div class="phone">
+        <div class="screen"><img src="assets/mobile-team.jpg" width="780" height="1700" alt="폰에서 본 팀 참가 신청 화면. 로그인 안내와 3초 가입하고 신청 버튼" loading="lazy"></div>
+        <p class="cap">팀 신청 화면 — 로그인 안내가 먼저 보입니다</p>
+      </div>
+    </div>
+    <figcaption style="justify-content:center"><b>실제 화면</b> 폰(390px 폭)에서 본 모습. 로그인 버튼 위치가 PC와 같습니다.</figcaption>
+  </div>
+</section>
+
+<!-- ============ 3장 ============ -->
+<section class="page" id="ch3">
+  <div class="wrap">
+    <div class="chapter-head">
+      <span class="num">3</span>
+      <div>
+        <span class="kicker">Chapter 3 · 대회 참가</span>
+        <h2 class="title">대회 참가 &amp; 팀 코드 합류</h2>
+        <p class="lead">3명이 1팀입니다. <strong>팀장 한 명만 신청서를 쓰면</strong> 6자리 <strong>팀 코드</strong>가 나오고, 팀원은 그 코드만 입력하면 합류 끝. 전원이 신청서를 쓸 필요가 없습니다.</p>
+      </div>
+    </div>
+
+    <dl class="facts">
+      <div class="fact"><dt>대회 일시</dt><dd>12. 19. (토) 20:00<small>KST · 시작 10분 전 접속</small></dd></div>
+      <div class="fact"><dt>정원</dt><dd>16팀 선착순<small>3명 1팀 = 48명</small></dd></div>
+      <div class="fact"><dt>신청 마감</dt><dd>12. 17. 23:59<small>정원이 차면 자동 마감</small></dd></div>
+      <div class="fact"><dt>진행 방식</dt><dd>3:3 · 5게임 × 5문제<small>예선 → 16강 → 8강 → 4강 → 결승 · 약 30~35분</small></dd></div>
+    </dl>
+    <p style="font-size:.88rem;color:var(--muted);margin-top:-6px">※ 2026-12-10 20:55 KST 기준 <strong>10/16팀</strong> 신청, 남은 자리 6팀. 상품은 1등 치킨 1마리(팀원 각 1마리), 2·3등 스타벅스 커피 쿠폰(각 1매)입니다.</p>
+
+    <figure>
+      <div class="shot poster"><img src="assets/poster1219.jpg" width="900" height="1350" alt="12월 19일 3:3 영어 배틀 대회 안내 포스터. 3명만 모이면 출전, 상품, 팀 신청 버튼" loading="lazy"></div>
+      <figcaption><b>실제 화면</b> battlelingo.com/1219 — 대회 안내 페이지. ‘지금 바로 팀 신청하기’ 버튼이 신청서로 이어집니다.</figcaption>
+    </figure>
+
+    <h3 style="font-size:1.2rem;margin:30px 0 10px">팀장이 하는 일 — 신청서 쓰고 코드 받기</h3>
+    <ol class="steps">
+      <li><h4>로그인하고 신청서를 엽니다</h4><p>/1219의 ‘지금 바로 팀 신청하기’ 또는 팀 참가 신청 페이지에서 시작합니다.</p></li>
+      <li><h4>팀명 · 팀원 이름 3명을 적습니다</h4><p>팀명은 필수, 한글 팀명과 이메일은 선택입니다. <strong>이름 3칸은 모두 필수</strong>예요.</p></li>
+      <li><h4><strong>팀 신청 완료</strong>를 누르면 6자리 팀 코드가 나옵니다</h4><p>이 코드를 카톡으로 팀원에게 보내면 팀 완성입니다.</p></li>
+    </ol>
+
+    <figure>
+      <div class="shot">
+        <img src="assets/team-form.jpg" width="1600" height="1301" alt="팀 참가 신청 페이지. 대회 일시·정원·마감 카드, 로그인 안내, 팀 신청서 입력칸과 팀 신청 완료 버튼" loading="lazy">
+        <span class="pin" style="left:21%;top:18%">1</span>
+        <span class="pin" style="left:47%;top:43%">2</span>
+        <span class="pin" style="left:53%;top:58%">3</span>
+        <span class="pin" style="left:53%;top:94%">4</span>
+      </div>
+      <ul class="legend">
+        <li><span class="dot">1</span><span>대회 일시·정원·신청 마감·진행 방식이 맨 위에 정리돼 있습니다. <strong>12. 17. 23:59</strong>가 지나면 폼이 닫힙니다.</span></li>
+        <li><span class="dot">2</span><span>“신청은 로그인 없이도 볼 수 있습니다. <strong>제출하려면 가입·로그인이 필요합니다.</strong>” — 여기서 <em>3초 가입하고 신청</em> 또는 <em>로그인</em>을 누르면 됩니다.</span></li>
+        <li><span class="dot">3</span><span>팀명 → (한글 팀명) → 팀원 1·2·3 이름(필수) → 이메일(선택) 순서로 적습니다.</span></li>
+        <li><span class="dot">4</span><span><strong>팀 신청 완료</strong> 버튼. 누르면 6자리 팀 코드가 나옵니다.</span></li>
+      </ul>
+      <figcaption><b>실제 화면</b> battlelingo.com/team-register (2026-12-10 20:54 KST, 로그인 전 상태). 폰에서는 그림을 두 손가락으로 확대해 보세요.</figcaption>
+    </figure>
+
+    <h3 style="font-size:1.2rem;margin:30px 0 10px">팀원이 하는 일 — 코드 입력해서 합류</h3>
+    <p style="color:var(--ink2);font-size:.95rem">같은 페이지 아래쪽 <strong>팀원 합류 · 팀 코드 입력</strong> 칸에 팀장에게 받은 6자리 코드를 넣고 <strong>합류</strong>를 누르면 끝. 내 이름은 비워도 됩니다.</p>
+
+    <figure>
+      <div class="shot"><img src="assets/team-join.jpg" width="1600" height="194" alt="팀원 합류 입력칸. 6자리 코드와 내 이름, 합류 버튼" loading="lazy"></div>
+      <figcaption><b>실제 화면</b> 팀 코드 입력 칸. “아직 가입 전이라면 로그인 후 이 페이지로 나중에 와도 이름이 팀에 자동 연결됩니다.”</figcaption>
+    </figure>
+
+    <div class="note"><b>대회 안내 페이지의 답변 그대로:</b> “팀장이 팀 이름과 팀원 3명 이름을 적으면 6자리 팀 코드가 떠요. 그 코드만 친구에게 보내면 팀 완성! 친구는 따로 신청하지 않아도 돼요.” 친구도 <strong>각자 구글 버튼으로 한 번 가입</strong>한 뒤 코드를 입력하면 됩니다(무료, 3초).</div>
+
+    <div class="grid g2" style="margin-top:8px">
+      <div class="card"><span class="em">📅</span><h3>당일에는 어디로?</h3><p>시작 <strong>10분 전까지 로그인</strong> → 마이페이지 → <strong>내 다음 경기</strong> 버튼. 경기 방은 시작 10분 전에 자동으로 열립니다.</p></div>
+      <div class="card"><span class="em">⏱️</span><h3>늦으면 어떻게?</h3><p>시작 <strong>5분</strong> 안에 팀원이 다 들어오지 않으면 그 팀은 몰수 처리됩니다. 19:50까지 셋이 함께 접속해 두세요.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4장 ============ -->
+<section class="page" id="ch4">
+  <div class="wrap">
+    <div class="chapter-head">
+      <span class="num">4</span>
+      <div>
+        <span class="kicker">Chapter 4 · 플레이 &amp; 기록</span>
+        <h2 class="title">실전 게임 즐기기 &amp; 명예 등록증</h2>
+        <p class="lead">연습은 <strong>솔로 연습</strong>에서, 친구와는 <strong>매치룸</strong>에서. 경기가 끝나면 마이페이지에서 <strong>참가 등록증</strong>을 PNG로 내려받을 수 있습니다.</p>
+      </div>
+    </div>
+
+    <h3 style="font-size:1.2rem;margin:0 0 10px">한 판 시작하는 순서</h3>
+    <ol class="steps">
+      <li><h4>한국어 배틀(또는 영어 배틀)로 들어갑니다</h4><p>왼쪽 메뉴에서 고르고, <strong>8종 게임</strong>에서 종목 카드를 누릅니다.</p></li>
+      <li><h4>난이도와 급수를 고릅니다</h4><p>예: 한글 타자 배틀 → 초급 · TOPIK I (13문항). 모르면 그냥 <em>초급</em>을 누르세요.</p></li>
+      <li><h4>타이머가 끝나기 전에 답을 냅니다</h4><p>문장을 그대로 입력하고 <strong>Enter</strong>(또는 제출 버튼). 라운드마다 점수와 콤보가 쌓입니다.</p></li>
+    </ol>
+
+    <figure>
+      <div class="shot" style="max-width:820px;margin:0 auto">
+        <img src="assets/typing.jpg" width="980" height="600" alt="한글 타자 배틀 플레이 화면. 문제 문장, 답 입력창, 남은 시간 58초, 점수와 문항 수" loading="lazy">
+        <span class="pin cyan" style="left:44%;top:66%">1</span>
+        <span class="pin cyan" style="left:45%;top:78%">2</span>
+        <span class="pin cyan" style="left:86%;top:41%">3</span>
+        <span class="pin cyan" style="left:87%;top:85%">4</span>
+      </div>
+      <ul class="legend">
+        <li><span class="dot" style="background:var(--cyan);color:#04121c">1</span><span><strong>문제 문장</strong> — 화면에 나온 문장을 그대로 입력합니다. 위쪽 작은 글씨가 영어 뜻이에요.</span></li>
+        <li><span class="dot" style="background:var(--cyan);color:#04121c">2</span><span><strong>답 입력창</strong> — 입력하고 Enter 또는 제출. 띄어쓰기는 채점에 영향 없음.</span></li>
+        <li><span class="dot" style="background:var(--cyan);color:#04121c">3</span><span><strong>남은 시간</strong> — 60초 라운드. 시간이 끝나면 자동 채점됩니다.</span></li>
+        <li><span class="dot" style="background:var(--cyan);color:#04121c">4</span><span><strong>점수 · 문항 수</strong> — 지금 몇 문제째인지(1/13)와 누적 점수를 보여 줍니다.</span></li>
+      </ul>
+      <figcaption><b>실제 화면</b> 솔로 연습 · 한글 타자 배틀 진행 중 (초급·TOPIK I, 2026-12-10 20:56 KST)</figcaption>
+    </figure>
+
+    <h3 style="font-size:1.2rem;margin:34px 0 10px">친구와 붙고 싶다면 — 매치룸</h3>
+    <div class="grid g3">
+      <div class="card"><span class="em">🎯</span><h3>인원 고르기</h3><p>1v1 · 2v2 · 3v3 중에 고릅니다.</p></div>
+      <div class="card"><span class="em">🔢</span><h3>6자리 코드 공유</h3><p>방을 만들면 나오는 <strong>6자리 코드</strong>를 친구에게 보내면 바로 입장.</p></div>
+      <div class="card"><span class="em">📈</span><h3>점수 자동 합산</h3><p>라운드마다 점수·정확도·콤보가 팀 총점으로 즉시 쌓입니다.</p></div>
+    </div>
+    <div class="note"><b>매치룸은 로그인이 필요합니다.</b> 로그인하지 않고 매치룸 주소를 열면 로그인 화면으로 넘어갑니다. 대회 때와 같은 구글 로그인 한 번이면 됩니다.</div>
+
+    <h3 style="font-size:1.2rem;margin:34px 0 10px">마이페이지 — 명예 등록증</h3>
+    <p style="color:var(--ink2);font-size:.95rem">대회에 참가하면 <strong>에픽 세종대왕 참가자 등록증</strong>을 PNG로 저장할 수 있습니다. 랭킹 <strong>1·2·3위를 30일 이상 유지</strong>하면 금·은·동 메달 등록증이 열립니다. 대회 안내의 “참가 등록증은 어디서 받나요?” 답변도 <em>마이페이지에서 저장</em>이라고 알려 줍니다.</p>
+
+    <figure>
+      <div class="shot"><img src="assets/mypage.jpg" width="1110" height="605" alt="마이페이지 명예 등록증 화면. 참가자 등록증 PNG 받기 버튼과 잠긴 1·2·3위 메달 등록증" loading="lazy"></div>
+      <figcaption><b>실제 화면</b> 마이페이지 · 명예 등록증 (2026-12-09 18:08 KST). ‘참가자 등록증 PNG’ 버튼을 누르면 바로 저장됩니다.</figcaption>
+    </figure>
+
+    <div class="grid g2" style="align-items:center">
+      <div class="shot tight" style="justify-self:center;max-width:340px"><img src="assets/badge.jpg" width="700" height="933" alt="참가자 등록증 카드 예시. 사진, 소속, 이름, PARTICIPANT 표시" loading="lazy"></div>
+      <div>
+        <h3 style="font-size:1.1rem;margin-bottom:8px">이런 카드가 나옵니다</h3>
+        <p style="color:var(--ink2);font-size:.93rem">참가 등록증에는 내 사진·소속·이름과 <strong>PARTICIPANT</strong> 표시가 들어갑니다. 사진은 선택이라 올리지 않아도 등록증이 나옵니다. 팀 신청서의 이메일은 선택 항목이지만, 적어 두면 이름이 팀에 자동으로 연결되기 쉽습니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5장 ============ -->
+<section class="page" id="ch5">
+  <div class="wrap">
+    <div class="chapter-head">
+      <span class="num">5</span>
+      <div>
+        <span class="kicker">Chapter 5 · 시작</span>
+        <h2 class="title">바로 시작하기</h2>
+        <p class="lead">여기까지 읽었으면 준비 끝입니다. 아래 주소로 들어가 로그인하고, 하고 싶은 것부터 한 판 해 보세요.</p>
+      </div>
+    </div>
+
+    <div class="cta">
+      <h2>지금 battlelingo.com에서 한 판</h2>
+      <p>설치 없이 브라우저에서 바로. 폰이면 홈 화면에 추가해 앱처럼 쓸 수도 있습니다(<em>앱 설치</em> 버튼).</p>
+      <div class="btn-row">
+        <a class="btn" href="https://battlelingo.com" target="_blank" rel="noopener">배틀링고 열기 →</a>
+        <a class="btn ghost" href="https://battlelingo.com/1219" target="_blank" rel="noopener">12/19 대회 안내</a>
+        <a class="btn ghost" href="https://battlelingo.com/team-register" target="_blank" rel="noopener">팀 신청서</a>
+      </div>
+      <div class="qr">
+        <img src="assets/qr.png" width="132" height="132" alt="battlelingo.com 접속 QR 코드" loading="lazy">
+        <div>폰 카메라로 QR을 찍으면 바로 열립니다. <strong>battlelingo.com</strong></div>
+      </div>
+    </div>
+
+    <div class="grid g3" style="margin-top:26px">
+      <div class="card"><span class="em">✅</span><h3>1. 로그인</h3><p>오른쪽 위 <strong>로그인</strong> → Continue with Google.</p></div>
+      <div class="card"><span class="em">✅</span><h3>2. 팀 코드</h3><p>팀장에게 받은 6자리를 팀원 합류 칸에 입력.</p></div>
+      <div class="card"><span class="em">✅</span><h3>3. 19:50 접속</h3><p>시작 10분 전까지 로그인 → 마이페이지 → 내 다음 경기.</p></div>
+    </div>
+
+    <div class="note" style="margin-top:26px"><b>이 가이드의 화면은</b> 2026년 12월 10일 20:52~20:56 KST에 battlelingo.com을 직접 열어 캡처한 실제 화면입니다. 대회 일정·정원·신청 팀 수는 그 시점 값이고, 이후 바뀔 수 있습니다. 최신 정보는 사이트에서 확인하세요.</div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>배틀링고(BattleLingo) 완벽 사용 가이드</strong> · 제작 2026-12-10</p>
+    <p>화면 출처: <a href="https://battlelingo.com" target="_blank" rel="noopener">battlelingo.com</a> · 그림: 배틀링고 가이드용 삽화 · 함께 보기: <a href="https://henry88587113-tech.github.io/battlelingo-learn/" target="_blank" rel="noopener">BattleLingo Learn</a></p>
+    <p>문의·오류 제보는 사이트의 ‘자주 묻는 질문’을 먼저 확인해 주세요.</p>
+  </div>
+</footer>
+
+<nav class="pager" aria-label="페이지 넘기기">
+  <button type="button" id="prev" aria-label="이전 장">◀</button>
+  <span class="count"><b id="cur">1</b> / <span id="total">6</span></span>
+  <button type="button" id="next" aria-label="다음 장">▶</button>
+</nav>
+
+<script>
+(function(){
+  var pages = Array.prototype.slice.call(document.querySelectorAll('section.page'));
+  var cur = document.getElementById('cur');
+  var total = document.getElementById('total');
+  var progress = document.getElementById('progress');
+  total.textContent = pages.length;
+
+  function indexOfNearest(){
+    var y = window.scrollY + window.innerHeight * 0.35;
+    var idx = 0;
+    for (var i = 0; i < pages.length; i++){
+      if (pages[i].offsetTop <= y) idx = i;
+    }
+    return idx;
+  }
+  function paint(){
+    var idx = indexOfNearest();
+    cur.textContent = idx + 1;
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    progress.style.width = (h > 0 ? Math.min(100, (window.scrollY / h) * 100) : 0) + '%';
+    document.querySelectorAll('.chips .chip').forEach(function(a){
+      a.classList.toggle('on', a.getAttribute('href') === '#' + pages[idx].id);
+    });
+  }
+  function go(i){
+    i = Math.max(0, Math.min(pages.length - 1, i));
+    pages[i].scrollIntoView({behavior:'smooth', block:'start'});
+  }
+  document.getElementById('prev').addEventListener('click', function(){ go(indexOfNearest() - 1); });
+  document.getElementById('next').addEventListener('click', function(){ go(indexOfNearest() + 1); });
+  document.addEventListener('keydown', function(e){
+    if (e.target.closest('input, textarea, select')) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown'){ go(indexOfNearest() + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp'){ go(indexOfNearest() - 1); }
+  });
+  window.addEventListener('scroll', paint, {passive:true});
+  window.addEventListener('resize', paint);
+  paint();
+})();
+</script>
+</body>
+</html>

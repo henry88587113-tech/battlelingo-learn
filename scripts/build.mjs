@@ -1030,6 +1030,7 @@ function renderSitemap() {
     `<url><loc>${abs("/")}</loc><lastmod>${site.updated}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>`,
     `<url><loc>${abs("/daily/")}</loc><lastmod>${site.updated}</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>`,
     `<url><loc>${abs("/level-test/")}</loc><lastmod>${site.updated}</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>`,
+    `<url><loc>${abs("/webzine/battlelingo/")}</loc><lastmod>${site.updated}</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>`,
     ...lessons.map(
       (lesson) =>
         `<url><loc>${abs(lessonPath(lesson))}</loc><lastmod>${site.updated}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`
@@ -1097,8 +1098,15 @@ if (existsSync(academyDir)) {
   }
 }
 
+// webzine — hand-built magazine page, copied as-is so its own inline CSS/JS stays self-contained.
+const webzineDir = path.join(publicDir, "webzine");
+if (existsSync(webzineDir)) {
+  await cp(webzineDir, path.join(DIST, "webzine"), { recursive: true });
+}
+
 const pages = lessons.length + 4;
 console.log(`Built ${pages} pages (1 index, 1 daily challenge, 1 level test, ${lessons.length} lessons, 1 404) into dist/`);
 console.log(`  academy: ${existsSync(academyDir) ? "dist/academy/ (school + admin)" : "skipped"}`);
+console.log(`  webzine: ${existsSync(webzineDir) ? "dist/webzine/battlelingo/" : "skipped"}`);
 console.log(`  base path: ${BASE || "(root)"}`);
 console.log(`  canonical: ${abs("/")}`);
