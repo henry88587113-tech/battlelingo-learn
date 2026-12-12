@@ -2,6 +2,10 @@
 (function () {
   "use strict";
 
+  function t(key, vars) {
+    return window.BLI18N ? window.BLI18N.t(key, vars) : "";
+  }
+
   /* ---- mini quiz ---- */
   function setupQuiz(quiz) {
     var buttons = Array.prototype.slice.call(quiz.querySelectorAll(".opt"));
@@ -14,6 +18,10 @@
       el.textContent = message;
       el.classList.remove("ok", "bad");
       if (tone) el.classList.add(tone);
+    }
+
+    function idle() {
+      show(feedback, t("lesson.quizPrompt"), null);
     }
 
     buttons.forEach(function (btn) {
@@ -44,7 +52,7 @@
         if (!isRight && explanation && explanation.dataset.text) {
           text += " " + explanation.dataset.text;
         }
-        show(feedback, (isRight ? "Correct. " : "Not quite. ") + text, isRight ? "ok" : "bad");
+        show(feedback, (isRight ? t("lesson.appCorrect") : t("lesson.appNotQuite")) + text, isRight ? "ok" : "bad");
         if (reset) {
           reset.hidden = false;
           reset.focus({ preventScroll: true });
@@ -61,11 +69,15 @@
           var mark = btn.querySelector(".mark");
           if (mark) mark.textContent = "";
         });
-        show(feedback, "Pick the answer you think fits.", null);
+        show(feedback, t("lesson.quizPrompt"), null);
         reset.hidden = true;
         buttons[0].focus({ preventScroll: true });
       });
     }
+
+    quiz.addEventListener("bl:lang-refresh", function () {
+      if (!answered) idle();
+    });
   }
 
   Array.prototype.forEach.call(document.querySelectorAll("[data-quiz]"), setupQuiz);
@@ -88,12 +100,26 @@
         if (hit) shown += 1;
       });
       if (count) {
-        count.textContent = q ? shown + " of " + total + " lessons" : total + " lessons";
+        count.textContent = q
+          ? t("index.lessonCountFiltered", { shown: shown, total: total })
+          : t("index.lessonCount", { n: total });
       }
       if (empty) empty.hidden = shown !== 0;
     }
 
     input.addEventListener("input", apply);
     apply();
+
+    document.addEventListener("bl:lang", function () {
+      input.placeholder = t("index.searchPlaceholder");
+      apply();
+    });
   }
+
+  /* a language switch re-reads every string that JavaScript wrote itself */
+  document.addEventListener("bl:lang", function () {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-quiz]"), function (quiz) {
+      quiz.dispatchEvent(new CustomEvent("bl:lang-refresh"));
+    });
+  });
 })();

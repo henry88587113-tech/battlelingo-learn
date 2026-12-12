@@ -24,9 +24,48 @@
   var STORE_KEY = "bl-daily-v1";
   var LIMIT = 15000;
   var LETTERS = ["A", "B", "C", "D"];
-  var MONTHS = ["January", "February", "March", "April", "May", "June", "July",
-    "August", "September", "October", "November", "December"];
-  var DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+  /* ------------------------------------------------------------- language */
+
+  function t(key, vars) {
+    return window.BLI18N ? window.BLI18N.t(key, vars) : "";
+  }
+
+  function tOr(key, fallback, vars) {
+    var value = t(key, vars);
+    return value || fallback;
+  }
+
+  function localized(question) {
+    var record = window.BLI18N ? window.BLI18N.record("daily", question.id) : null;
+    return record || {};
+  }
+
+  function field(question, name) {
+    var record = localized(question);
+    return record[name] || question[name];
+  }
+
+  function reasonFor(question, index) {
+    var record = localized(question);
+    if (record.whys && record.whys[index]) return record.whys[index];
+    return question.whys[index];
+  }
+
+  function localeTag() {
+    var active = window.BLI18N ? window.BLI18N.locale : null;
+    if (!active) return "en-US";
+    if (active.htmlLang === "en") return "en-US";
+    return active.htmlLang;
+  }
+
+  function dateText(date) {
+    try {
+      return new Intl.DateTimeFormat(localeTag(), { weekday: "long", year: "numeric", month: "long", day: "numeric" }).format(date);
+    } catch (error) {
+      return date.toDateString();
+    }
+  }
 
   var app = document.querySelector("[data-daily]");
   if (!app) return;
@@ -68,7 +107,7 @@
     today: document.querySelector("[data-daily-today]"),
   };
 
-  var state = { phase: "ready", chosen: -1, t0: 0, raf: 0, ms: 0 };
+  var state = { phase: "ready", chosen: -1, t0: 0, raf: 0, ms: 0, correct: false, already: false, record: null, streak: 0 };
 
   /* ------------------------------------------------------------------ dates */
 
@@ -107,8 +146,12 @@
     return (h ? h + ":" + pad(m) : pad(m)) + ":" + pad(s);
   }
 
+  function fresh(value) {
+    return (value / 1000).toFixed(1);
+  }
+
   function seconds(ms) {
-    return (ms / 1000).toFixed(1) + "s";
+    return (ms / 1000).toFixed(1) + tOr("unit.seconds", "s");
   }
 
   /* ------------------------------------------------------------------ store */
@@ -178,10 +221,10 @@
   function renderHead() {
     var now = new Date();
     el.num.textContent = String(challengeNo);
-    el.date.textContent = DAYS[now.getDay()] + ", " + now.getDate() + " " + MONTHS[now.getMonth()] + " " + now.getFullYear();
-    el.level.textContent = question.level;
-    el.topic.textContent = question.topic;
-    el.prompt.textContent = question.prompt;
+    el.date.textContent = dateText(now);
+    el.level.textContent = tOr("level." + question.level, question.level);
+    el.topic.textContent = field(question, "topic");
+    el.prompt.textContent = field(question, "prompt");
     renderSentence();
 
     el.opts.textContent = "";
@@ -200,6 +243,7 @@
       var label = document.createElement("span");
       label.className = "tx";
       label.lang = /[가-힣]/.test(text) ? "ko" : "en";
+      label.setAttribute("translate", "no");
       label.textContent = text;
 
       var mark = document.createElement("span");
@@ -214,6 +258,9 @@
       });
       el.opts.appendChild(btn);
     });
+
+    // a language switch while the answer is on screen repaints it in the new language
+    if (state.phase === "done") paintReveal();
   }
 
   function currentStreak(store) {
@@ -232,7 +279,7 @@
     var today = store.days[todayKey];
     if (el.today) {
       el.today.textContent = today ? seconds(today.ms) : "—";
-      el.today.title = today ? (today.correct ? "Solved today" : "Attempted today") : "Not played yet";
+      el.today.title = today ? (today.correct ? t("daily.stat.solved") : t("daily.stat.attempted")) : t("daily.stat.notPlayed");
     }
     return { store: store, streak: streak };
   }
@@ -242,7 +289,7 @@
   function paintClock(remaining) {
     var ratio = Math.max(0, Math.min(1, remaining / LIMIT));
     el.bar.style.width = (ratio * 100).toFixed(2) + "%";
-    el.clock.textContent = seconds(remaining);
+    el.clock.textContent = fresh(remaining);
     el.timer.setAttribute("aria-valuenow", String(Math.ceil(remaining / 1000)));
     var low = remaining <= 5000;
     el.timer.classList.toggle("low", low);
@@ -333,19 +380,32 @@
     prune(loaded);
     save(loaded);
 
-    reveal(index, correct, !!already);
-    showResult(correct, record, streak, !!already);
+    state.correct = correct;
+    state.record = record;
+    state.streak = streak;
+    state.already = !!already;
+    state.chosen = index;
+
+    paintReveal();
+    paintResult();
     paintStats();
   }
 
-  function reveal(index, correct, replay) {
+  /** The revealed answer, the three lines of explanation and the feedback line. */
+  function paintReveal() {
+    var index = state.chosen;
+    var correct = state.correct;
+    var answerText = question.choices[question.answer];
+
     el.sentence.classList.add("solved");
-    renderSentence(question.choices[question.answer]);
+    renderSentence(answerText);
 
     Array.prototype.forEach.call(el.opts.children, function (btn, position) {
       btn.setAttribute("aria-disabled", "true");
       var mark = btn.querySelector(".mark");
       if (btn instanceof HTMLButtonElement) btn.disabled = true;
+      btn.classList.remove("is-correct", "is-wrong", "is-dim");
+      if (mark) mark.textContent = "";
       if (position === question.answer) {
         btn.classList.add("is-correct");
         if (mark) mark.textContent = "✓";
@@ -357,72 +417,77 @@
       }
     });
 
-    var answerText = question.choices[question.answer];
+    var time = seconds(state.ms);
     var line;
-    if (replay) {
+    if (state.already) {
       line = correct
-        ? "You already answered this one — " + seconds(state.ms) + ". Come back at midnight for the next challenge."
-        : "You already played today. The answer is " + answerText + " — read the reason once, it sticks.";
+        ? t("daily.feedbackAlreadyRight", { time: time })
+        : t("daily.feedbackAlreadyWrong", { answer: answerText });
     } else if (correct) {
-      line = "맞았어요! " + seconds(state.ms) + " — " + question.topic + ".";
+      line = t("daily.feedbackRight", { time: time, topic: field(question, "topic") });
     } else if (index === -1) {
-      line = "시간 초과! The answer was " + answerText + ".";
+      line = t("daily.feedbackTimeout", { answer: answerText });
     } else {
-      line = "Not quite — “" + question.choices[index] + "” doesn't fit here. The answer is " + answerText + ".";
+      line = t("daily.feedbackWrong", { picked: question.choices[index], answer: answerText });
     }
 
     el.feedback.className = "daily-feedback " + (correct ? "ok" : "bad");
     el.feedback.textContent = line;
 
-    el.ko.textContent = String(question.ko).split("___").join(question.choices[question.answer]);
+    el.ko.textContent = String(question.ko).split("___").join(answerText);
     el.ro.textContent = question.romanization;
-    el.en.textContent = question.en;
-    el.why.textContent = question.explain;
+    el.en.textContent = field(question, "en");
+    el.why.textContent = field(question, "explain");
     if (question.lesson && question.lesson.path) {
       el.lesson.href = question.lesson.path;
       el.lesson.textContent = "";
-      el.lesson.appendChild(document.createTextNode("Read the lesson: " + question.lesson.h1));
-      var arrow = document.createElement("span");
-      arrow.setAttribute("aria-hidden", "true");
-      arrow.textContent = " →";
-      el.lesson.appendChild(arrow);
+      el.lesson.appendChild(document.createTextNode(t("daily.readLesson") + " → " + question.lesson.h1));
       el.lesson.hidden = false;
     }
     el.explain.hidden = false;
   }
 
   function shareLine(correct, record, streak) {
-    var head = "BattleLingo Daily #" + record.n;
+    var head = t("daily.shareTitle", { n: record.n });
     var time = seconds(record.ms);
     var speed;
     if (correct) {
       speed = "⚡ " + time;
     } else if (record.ms >= LIMIT) {
-      speed = "❌ out of time";
+      speed = t("daily.shareOutOfTime");
     } else {
       speed = "❌ " + time;
     }
-    return head + " · " + speed + " · 🔥 " + streak + "-day streak\n" + SHARE_URL;
+    return head + " · " + speed + " · 🔥 " + t("daily.shareStreak", { n: streak }) + "\n" + SHARE_URL;
   }
 
-  function showResult(correct, record, streak, already) {
+  /** The result block under the card; drawn from state so a language switch can repaint it. */
+  function paintResult() {
+    var correct = state.correct;
+    var record = state.record;
+    var streak = state.streak;
+    var already = state.already;
+    if (!record) return;
+
     el.result.hidden = false;
     el.result.classList.toggle("is-bad", !correct);
 
     if (already) {
-      el.verdict.textContent = correct ? "Already solved today" : "Already played today";
-      el.resultTitle.textContent = correct ? "Your result for challenge #" + record.n : "Come back for #" + (record.n + 1);
+      el.verdict.textContent = correct ? t("daily.verdictAlreadyRight") : t("daily.verdictAlreadyWrong");
+      el.resultTitle.textContent = correct
+        ? t("daily.titleAlreadyRight", { n: record.n })
+        : t("daily.titleAlreadyWrong", { n: record.n + 1 });
       el.resultSub.textContent = correct
-        ? "You played today's challenge in " + seconds(record.ms) + ". A new one lands at midnight."
-        : "Today's attempt is used up — read the explanation above, then try tomorrow's challenge.";
+        ? t("daily.subAlreadyRight", { time: seconds(record.ms) })
+        : t("daily.subAlreadyWrong");
     } else if (correct) {
-      el.verdict.textContent = "Correct";
-      el.resultTitle.textContent = streak > 1 ? streak + " days in a row 🔥" : "Streak started 🔥";
-      el.resultSub.textContent = "You answered in " + seconds(record.ms) + ". Post it, then come back tomorrow to keep the run alive.";
+      el.verdict.textContent = t("daily.verdictCorrect");
+      el.resultTitle.textContent = streak > 1 ? t("daily.titleStreak", { n: streak }) : t("daily.titleStreakStart");
+      el.resultSub.textContent = t("daily.subCorrect", { time: seconds(record.ms) });
     } else {
-      el.verdict.textContent = record.ms >= LIMIT ? "Out of time" : "Missed";
-      el.resultTitle.textContent = "Streak still alive at " + streak;
-      el.resultSub.textContent = "Showing up is the hard part. The answer and the reason are above — read them once and it sticks.";
+      el.verdict.textContent = record.ms >= LIMIT ? t("daily.verdictTimeout") : t("daily.verdictMissed");
+      el.resultTitle.textContent = t("daily.titleStreakAlive", { n: streak });
+      el.resultSub.textContent = t("daily.subWrong");
     }
 
     el.rTime.textContent = seconds(record.ms);
@@ -458,7 +523,7 @@
   }
 
   function flashCopy(message) {
-    var original = "Copy share result";
+    var original = t("daily.copy");
     el.copy.textContent = message;
     el.copy.classList.add("copied");
     window.setTimeout(function () {
@@ -470,10 +535,10 @@
   el.copy.addEventListener("click", function () {
     copyText(el.shareText.textContent).then(
       function () {
-        flashCopy("Copied!");
+        flashCopy(t("daily.copied"));
       },
       function () {
-        flashCopy("Select the text above");
+        flashCopy(t("daily.copyFailed"));
       }
     );
   });
@@ -481,7 +546,7 @@
   if (el.native) {
     el.native.addEventListener("click", function () {
       navigator.share({
-        title: "BattleLingo Daily #" + challengeNo,
+        title: t("daily.shareTitle", { n: challengeNo }),
         text: el.shareText.textContent,
         url: SHARE_URL,
       }).catch(function () {});
@@ -522,11 +587,25 @@
     state.phase = "done";
     state.chosen = -1;
     state.ms = playedToday.ms;
+    state.correct = !!playedToday.correct;
+    state.record = playedToday;
+    state.streak = boot.streak;
+    state.already = true;
     el.startBox.hidden = true;
-    reveal(-1, !!playedToday.correct, true);
+    paintReveal();
     paintClock(Math.max(0, LIMIT - playedToday.ms));
-    showResult(!!playedToday.correct, playedToday, boot.streak, true);
+    paintResult();
   }
+
+  /* a language switch repaints everything this file wrote */
+  document.addEventListener("bl:lang", function () {
+    renderHead();
+    if (state.phase === "done") {
+      paintReveal();
+      paintResult();
+    }
+    paintStats();
+  });
 
   window.setInterval(function () {
     if (el.result.hidden) return;

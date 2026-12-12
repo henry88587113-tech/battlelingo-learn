@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-09",
+  "updated": "2026-12-12",
   "questions": [
     {
       "id": "polite-ending",
       "level": "Beginner",
       "topic": "Polite endings",
       "lesson": "a-eo-yeoyo-polite-speech",
-      "prompt": "Your friend's mother offers you food. How do you say “I eat” politely?",
+      "prompt": "Your friend’s mother offers you food. Which form of 먹다 do you use to say “I eat” politely?",
       "ko": "저는 밥을 ___.",
       "choices": [
         {
@@ -159,6 +159,7 @@
   ],
   "tiers": [
     {
+      "id": "tourist",
       "min": 0,
       "max": 1,
       "title": "Hangul Tourist",
@@ -170,6 +171,7 @@
       "share": "I scored {score}/5 on the Korean level test — Hangul Tourist. Officially just landed."
     },
     {
+      "id": "explorer",
       "min": 2,
       "max": 3,
       "title": "Seoul Subway Explorer",
@@ -181,6 +183,7 @@
       "share": "I scored {score}/5 on the Korean level test — Seoul Subway Explorer. I can find my way, mostly."
     },
     {
+      "id": "breaker",
       "min": 4,
       "max": 4,
       "title": "K-Drama Subtitle Breaker",
@@ -192,6 +195,7 @@
       "share": "I scored {score}/5 on the Korean level test — K-Drama Subtitle Breaker. Subtitles are optional now."
     },
     {
+      "id": "master",
       "min": 5,
       "max": 5,
       "title": "Honorifics Master",

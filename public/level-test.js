@@ -52,9 +52,42 @@
     beat: app.querySelector("[data-lt-beat]"),
   };
 
-  var state = { i: 0, answers: [], locked: false, step: "intro", tier: null, score: 0 };
+  var state = { i: 0, answers: [], locked: false, picked: -1, step: "intro", tier: null, score: 0 };
   var LETTERS = ["A", "B", "C", "D", "E"];
   var FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans CJK KR", "Noto Sans KR", Arial, sans-serif';
+
+  /* ------------------------------------------------------------- language */
+
+  function t(key, vars) {
+    return window.BLI18N ? window.BLI18N.t(key, vars) : "";
+  }
+
+  function tOr(key, fallback, vars) {
+    var value = t(key, vars);
+    return value || fallback;
+  }
+
+  /** The translated copy of a level-test question, when the language has one. */
+  function localized(question) {
+    var record = window.BLI18N ? window.BLI18N.record("levelTest", question.id) : null;
+    return record || {};
+  }
+
+  function field(question, name) {
+    var record = localized(question);
+    return record[name] || question[name];
+  }
+
+  function reasonFor(question, index) {
+    var record = localized(question);
+    if (record.whys && record.whys[index]) return record.whys[index];
+    return question.choices[index].why;
+  }
+
+  function tierText(tier, name) {
+    var record = window.BLI18N ? window.BLI18N.record("levelTest", tier.id) : null;
+    return (record && record[name]) || tier[name];
+  }
 
   /* ------------------------------------------------------------------ helpers */
 
@@ -88,20 +121,10 @@
   }
 
   /* ------------------------------------------------------------------ quiz */
-  function renderQuestion() {
-    var q = QUESTIONS[state.i];
-    state.locked = false;
-
-    el.num.textContent = String(state.i + 1);
-    el.bar.style.width = (state.i / TOTAL) * 100 + "%";
-    el.level.textContent = q.level;
-    el.topic.textContent = q.topic;
-
-    el.prompt.textContent = q.prompt;
-
+  function paintSentence(question) {
     // keep the blank visible, highlight it in brand colour
     el.sentence.textContent = "";
-    var parts = q.ko.split("___");
+    var parts = question.ko.split("___");
     parts.forEach(function (part, idx) {
       if (part) el.sentence.appendChild(document.createTextNode(part));
       if (idx < parts.length - 1) {
@@ -111,14 +134,16 @@
         el.sentence.appendChild(blank);
       }
     });
+  }
 
+  function paintOptions(question) {
     el.opts.textContent = "";
-    el.bar.parentElement.setAttribute("aria-valuenow", String(state.i + 1));
-    q.choices.forEach(function (choice, idx) {
+    question.choices.forEach(function (choice, idx) {
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "lt-opt";
       btn.dataset.index = String(idx);
+      btn.setAttribute("translate", "no");
 
       var key = document.createElement("span");
       key.className = "k";
@@ -128,6 +153,7 @@
       var text = document.createElement("span");
       text.className = "tx";
       text.lang = "ko";
+      text.setAttribute("translate", "no");
       text.textContent = choice.text;
 
       var verdict = document.createElement("span");
@@ -142,13 +168,32 @@
       });
       el.opts.appendChild(btn);
     });
+  }
 
+  function paintQuestion() {
+    var q = QUESTIONS[state.i];
+    el.num.textContent = String(state.i + 1);
+    el.bar.style.width = (state.i / TOTAL) * 100 + "%";
+    el.bar.parentElement.setAttribute("aria-valuenow", String(state.i + 1));
+    el.level.textContent = tOr("level." + q.level, q.level);
+    el.topic.textContent = field(q, "topic");
+    el.prompt.textContent = field(q, "prompt");
+    paintSentence(q);
+    paintOptions(q);
+    el.next.textContent = state.i === TOTAL - 1 ? t("lt.seeResult") : t("lt.next");
     el.feedback.hidden = true;
     el.feedback.textContent = "";
     el.feedback.className = "lt-fb";
     el.next.hidden = true;
-    el.next.textContent = state.i === TOTAL - 1 ? "See my result →" : "Next question →";
     el.after.hidden = true;
+    if (state.locked) paintAnswer();
+  }
+
+  function renderQuestion() {
+    var q = QUESTIONS[state.i];
+    state.locked = false;
+    state.picked = -1;
+    paintQuestion();
 
     var panel = quiz.querySelector(".lt-panel");
     panel.classList.remove("lt-anim");
@@ -158,52 +203,57 @@
     // move focus to the question sentence so a screen reader reads it out
     el.prompt.setAttribute("tabindex", "-1");
     el.prompt.focus({ preventScroll: true });
+    void q;
   }
 
-  function answer(picked) {
-    if (state.locked) return;
-    state.locked = true;
-
+  function paintAnswer() {
     var q = QUESTIONS[state.i];
-    var choice = q.choices[picked];
-    var right = !!choice.correct;
+    var picked = state.picked;
+    var right = picked >= 0 && !!q.choices[picked].correct;
 
-    state.answers[state.i] = right;
-
-    var buttons = el.opts.querySelectorAll(".lt-opt");
-    Array.prototype.forEach.call(buttons, function (btn, idx) {
+    Array.prototype.forEach.call(el.opts.querySelectorAll(".lt-opt"), function (btn, idx) {
       btn.disabled = true;
       var isRight = !!q.choices[idx].correct;
       if (isRight) {
         btn.classList.add("is-right");
-        btn.querySelector(".verdict").textContent = "Correct";
+        btn.querySelector(".verdict").textContent = t("lt.correct");
       } else if (idx === picked) {
         btn.classList.add("is-wrong");
-        btn.querySelector(".verdict").textContent = "Your pick";
+        btn.querySelector(".verdict").textContent = t("lt.yourPick");
       } else {
         btn.classList.add("is-dim");
       }
     });
 
+    el.feedback.textContent = "";
+    el.feedback.className = "lt-fb " + (right ? "ok" : "bad");
     var head = document.createElement("span");
     head.className = "verdict-word";
-    head.textContent = right ? "Correct. " : "Not quite. ";
-    el.feedback.textContent = "";
+    head.textContent = right ? t("lt.correctFlag") : t("lt.notQuiteFlag");
     el.feedback.appendChild(head);
-    el.feedback.appendChild(document.createTextNode(choice.why));
+    el.feedback.appendChild(document.createTextNode(reasonFor(q, picked)));
 
     if (!right && q.explain) {
       var more = document.createElement("span");
       more.className = "more";
-      more.textContent = q.explain;
+      more.textContent = field(q, "explain");
       el.feedback.appendChild(more);
     }
 
-    el.feedback.classList.add(right ? "ok" : "bad");
     el.feedback.hidden = false;
     el.bar.style.width = ((state.i + 1) / TOTAL) * 100 + "%";
     el.next.hidden = false;
     el.after.hidden = false;
+  }
+
+  function answer(picked) {
+    if (state.locked) return;
+    state.locked = true;
+    state.picked = picked;
+
+    var q = QUESTIONS[state.i];
+    state.answers[state.i] = !!q.choices[picked].correct;
+    paintAnswer();
     el.next.focus({ preventScroll: true });
 
     // on a phone the feedback can push the next button below the fold
@@ -223,7 +273,7 @@
     }
     state.i += 1;
     renderQuestion();
-    quiz.querySelector(".lt-panel").scrollIntoView({ block: "start", behavior: "smooth" });
+    quiz.querySelector(".lt-top").scrollIntoView({ block: "start", behavior: "smooth" });
   }
 
   /* ------------------------------------------------------------------ result */
@@ -234,32 +284,7 @@
     state.score = score;
     state.tier = tier;
 
-    var strong = [];
-    var weak = [];
-    QUESTIONS.forEach(function (q, idx) {
-      (state.answers[idx] ? strong : weak).push(q);
-    });
-
-    el.rankIcon.innerHTML = ICONS[tier.icon] || "";
-    el.title.textContent = tier.title;
-    el.koName.textContent = tier.ko;
-    el.score.textContent = score + " / " + TOTAL;
-    el.levelPill.textContent = tier.level + " · " + tier.levelLabel;
-    el.tagline.textContent = tier.tagline;
-
-    buildBreakdown(strong, weak);
-    show("result");
-    drawCard(el.canvas, {
-      score: score,
-      total: TOTAL,
-      tier: tier,
-      strong: strong.map(function (q) {
-        return q.topic;
-      }),
-      weak: weak.map(function (q) {
-        return q.topic;
-      }),
-    });
+    paintResult();
 
     try {
       history.replaceState(null, "", "?score=" + score);
@@ -272,37 +297,79 @@
     el.title.focus({ preventScroll: true });
   }
 
+  /** Everything on the result screen, drawn from state — also used when the language changes. */
+  function paintResult() {
+    var score = state.score;
+    var tier = state.tier;
+    if (!tier) return;
+
+    var strong = [];
+    var weak = [];
+    QUESTIONS.forEach(function (q, idx) {
+      (state.answers[idx] ? strong : weak).push(q);
+    });
+
+    el.rankIcon.innerHTML = ICONS[tier.icon] || "";
+    el.title.textContent = tierText(tier, "title");
+    el.koName.textContent = tier.ko;
+    // in Korean the rank name is already Korean: one line is enough
+    el.koName.hidden = tier.ko === el.title.textContent;
+    el.score.textContent = score + " / " + TOTAL;
+    el.levelPill.textContent = tier.level + " · " + tierText(tier, "levelLabel");
+    el.tagline.textContent = tierText(tier, "tagline");
+
+    buildBreakdown(strong, weak);
+    show("result");
+    drawCard(el.canvas, {
+      score: score,
+      total: TOTAL,
+      tier: {
+        title: tierText(tier, "title"),
+        ko: tier.ko,
+        level: tier.level,
+        levelLabel: tierText(tier, "levelLabel"),
+        tagline: tierText(tier, "tagline"),
+      },
+      strong: strong.map(function (q) {
+        return field(q, "topic");
+      }),
+      weak: weak.map(function (q) {
+        return field(q, "topic");
+      }),
+    });
+  }
+
   function buildBreakdown(strong, weak) {
     el.strong.textContent = "";
     el.weak.textContent = "";
 
     if (!strong.length) {
       var none = document.createElement("li");
-      none.textContent = "Every answer is a lesson from here — you've got the alphabet, that's the hard part.";
+      none.textContent = t("lt.strongNone");
       el.strong.appendChild(none);
     }
     strong.forEach(function (q) {
       var li = document.createElement("li");
-      li.appendChild(document.createTextNode(q.topic + " — "));
+      li.appendChild(document.createTextNode(field(q, "topic") + " — "));
       var a = document.createElement("a");
       a.href = LESSON_BASE + "/" + q.lesson.slug + "/";
-      a.textContent = "review it";
+      a.textContent = t("lt.reviewIt");
       li.appendChild(a);
       el.strong.appendChild(li);
     });
 
     if (!weak.length) {
       var win = document.createElement("li");
-      win.textContent = "Nothing. Take it to a live round — the clock is the real test.";
+      win.textContent = t("lt.weakNone");
       el.weak.appendChild(win);
       return;
     }
     weak.forEach(function (q) {
       var li = document.createElement("li");
-      li.appendChild(document.createTextNode(q.topic + " — "));
+      li.appendChild(document.createTextNode(field(q, "topic") + " — "));
       var a = document.createElement("a");
       a.href = LESSON_BASE + "/" + q.lesson.slug + "/";
-      a.textContent = "read: " + q.lesson.h1;
+      a.textContent = t("lt.readLessonLink", { title: q.lesson.h1 });
       li.appendChild(a);
       el.weak.appendChild(li);
     });
@@ -412,7 +479,7 @@
     ctx.font = "700 17px " + FONT;
     spaced(ctx, "3.2px");
     ctx.fillStyle = "rgba(255,255,255,.55)";
-    ctx.fillText("KOREAN LEVEL TEST", W - M, 106);
+    ctx.fillText(t("lt.canvasKicker") || "KOREAN LEVEL TEST", W - M, 106);
     spaced(ctx, "0px");
     ctx.textAlign = "left";
 
@@ -428,7 +495,7 @@
     ctx.font = "800 18px " + FONT;
     spaced(ctx, "7px");
     ctx.fillStyle = "rgba(255,255,255,.52)";
-    ctx.fillText("YOUR KOREAN LEVEL", W / 2, 246);
+    ctx.fillText(t("lt.canvasEyebrow") || "YOUR KOREAN LEVEL", W / 2, 246);
     spaced(ctx, "0px");
 
     /* score ring */
@@ -493,11 +560,13 @@
     });
     var y = titleTop + titleLines.length * titleLh;
 
-    /* korean name */
-    ctx.font = "600 34px " + FONT;
-    ctx.fillStyle = "rgba(255,255,255,.66)";
-    ctx.fillText(m.tier.ko, W / 2, y + 4);
-    y += 4 + 42;
+    /* korean name — skipped when the rank title is already Korean */
+    if (m.tier.ko && m.tier.ko !== m.tier.title) {
+      ctx.font = "600 34px " + FONT;
+      ctx.fillStyle = "rgba(255,255,255,.66)";
+      ctx.fillText(m.tier.ko, W / 2, y + 4);
+      y += 4 + 42;
+    }
 
     /* level pill */
     var pillText = m.tier.level + "  ·  " + m.tier.levelLabel;
@@ -533,15 +602,15 @@
       if (!list.length) return fallback;
       var shown = list.slice(0, 3);
       var extra = list.length - shown.length;
-      return shown.join("  ·  ") + (extra > 0 ? "  ·  +" + extra + " more" : "");
+      return shown.join("  ·  ") + (extra > 0 ? "  ·  " + t("lt.canvasMore", { n: extra }) : "");
     }
 
     function lines(text) {
       return wrap(ctx, text, maxW).slice(0, 2);
     }
 
-    var strongText = topicLine(m.strong, "Showing up and taking the test");
-    var weakText = topicLine(m.weak, "Nothing — take it to a live battle");
+    var strongText = topicLine(m.strong, t("lt.canvasShowingUp"));
+    var weakText = topicLine(m.weak, t("lt.canvasNothing"));
 
     ctx.font = "600 27px " + FONT;
     var strongLines = lines(strongText);
@@ -569,14 +638,14 @@
     ctx.lineTo(W - M, blockY - 34);
     ctx.stroke();
 
-    label("STRONG AT", blockY);
+    label(t("lt.canvasStrong") || "STRONG AT", blockY);
     blockY += 34;
     strongLines.forEach(function (line, i) {
       ctx.fillText(line, M, blockY + i * 35);
     });
     blockY += strongLines.length * 35 + 34;
 
-    label("WORK ON", blockY);
+    label(t("lt.canvasWorkOn") || "WORK ON", blockY);
     blockY += 34;
     weakLines.forEach(function (line, i) {
       ctx.fillText(line, M, blockY + i * 35);
@@ -597,7 +666,7 @@
     ctx.textAlign = "right";
     ctx.font = "600 22px " + FONT;
     ctx.fillStyle = "rgba(255,255,255,.6)";
-    ctx.fillText("5 questions  ·  60 seconds", W - M, H - 100);
+    ctx.fillText(t("lt.canvasFooter") || "5 questions  ·  60 seconds", W - M, H - 100);
     ctx.textAlign = "left";
   }
 
@@ -626,7 +695,7 @@
   function download() {
     canvasBlob(function (blob) {
       if (!blob) {
-        note("Your browser blocked the image. Long-press the card to save it.", "bad");
+        note(t("lt.noteBlocked"), "bad");
         return;
       }
       var url = URL.createObjectURL(blob);
@@ -639,14 +708,14 @@
       setTimeout(function () {
         URL.revokeObjectURL(url);
       }, 4000);
-      note("Image saved — post it to your story or a group chat.", "ok");
+      note(t("lt.noteSaved"), "ok");
     });
   }
 
   function copyLink() {
     var link = shareUrl() + "?score=" + state.score;
     var done = function () {
-      note("Link copied — send it to a friend and see if they beat " + state.score + "/" + TOTAL + ".", "ok");
+      note(t("lt.noteCopied", { score: state.score, total: TOTAL }), "ok");
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(link).then(done, fallbackCopy);
@@ -672,13 +741,13 @@
       if (ok) {
         done();
       } else {
-        note("Copy this link: " + link, "");
+        note(t("lt.noteCopyThis", { url: link }), "");
       }
     }
   }
 
   function shareCard() {
-    var text = fill(state.tier.share, state.score + "/" + TOTAL);
+    var text = fill(tierText(state.tier, "share"), state.score + "/" + TOTAL);
     var url = shareUrl() + "?score=" + state.score;
     canvasBlob(function (blob) {
       var file = null;
@@ -689,10 +758,10 @@
       }
       if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
         navigator
-          .share({ files: [file], title: "My Korean level", text: text })
+          .share({ files: [file], title: t("lt.shareTitle"), text: text })
           .catch(function () {});
       } else if (navigator.share) {
-        navigator.share({ title: "My Korean level", text: text, url: url }).catch(function () {});
+        navigator.share({ title: t("lt.shareTitle"), text: text, url: url }).catch(function () {});
       } else {
         copyLink();
       }
@@ -765,16 +834,20 @@
   });
 
   /* a shared link carries the sender's score: taunt the visitor with it */
-  var param = /[?&]score=(\d)/.exec(location.search);
-  if (param && el.beat) {
+  function paintBeat() {
+    var param = /[?&]score=(\d)/.exec(location.search);
+    if (!param || !el.beat) return;
     var s = Math.max(0, Math.min(TOTAL, parseInt(param[1], 10)));
-    var t = tierFor(s);
-    el.beat.innerHTML = "";
-    el.beat.appendChild(document.createTextNode("A friend scored "));
-    var b = document.createElement("strong");
-    b.textContent = s + "/" + TOTAL + " — " + t.title + ".";
-    el.beat.appendChild(b);
-    el.beat.appendChild(document.createTextNode(" Can you beat it?"));
+    var t2 = tierFor(s);
+    el.beat.innerHTML = t("lt.beat", { score: s, total: TOTAL, rank: tierText(t2, "title") });
     el.beat.hidden = false;
   }
+  paintBeat();
+
+  /* a language switch redraws everything this file wrote */
+  document.addEventListener("bl:lang", function () {
+    if (state.step === "quiz") paintQuestion();
+    if (state.step === "result") paintResult();
+    paintBeat();
+  });
 })();

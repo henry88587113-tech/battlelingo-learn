@@ -117,7 +117,8 @@
 }
 .lt-quit:hover { color: var(--ink); text-decoration: underline; }
 
-.lt-panel { border: 1px solid var(--line); border-radius: 22px; background: var(--paper); box-shadow: 0 1px 2px rgba(10, 11, 15, .04); padding: 28px 26px 26px; }
+.lt-top { scroll-margin-top: 78px; }
+.lt-panel { scroll-margin-top: 82px; border: 1px solid var(--line); border-radius: 22px; background: var(--paper); box-shadow: 0 1px 2px rgba(10, 11, 15, .04); padding: 28px 26px 26px; }
 .lt-qlevel { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
 .lt-prompt { font-size: 1.16rem; font-weight: 680; line-height: 1.45; letter-spacing: -.015em; margin: 0 0 18px; }
 .lt-sentence {

@@ -26,6 +26,60 @@ const dailyData = JSON.parse(await readFile(path.join(ROOT, "data/daily-question
 
 const BASE = site.basePath || "";
 
+/* ------------------------------------------------------------------ i18n */
+// One JSON file per interface language in data/i18n/. English is the master: its
+// keys are the source text every page is written in, and every other language has
+// to carry the same keys (scripts/check.mjs fails the build if one is missing).
+const i18nDir = path.join(ROOT, "data/i18n");
+const localeIndex = JSON.parse(await readFile(path.join(i18nDir, "locales.json"), "utf8"));
+const localeFiles = [];
+for (const code of localeIndex.order) {
+  localeFiles.push(JSON.parse(await readFile(path.join(i18nDir, `${code}.json`), "utf8")));
+}
+const locales = localeFiles.map((file) => ({
+  code: file.code,
+  label: file.label,
+  short: file.short || file.code.toUpperCase(),
+  htmlLang: file.htmlLang || file.code,
+}));
+const EN = localeFiles.find((file) => file.code === "en");
+if (!EN) throw new Error("data/i18n/en.json is missing");
+const EN_UI = EN.ui;
+
+function uiString(key) {
+  if (EN_UI[key] === undefined) throw new Error(`data/i18n/en.json has no key "${key}"`);
+  return EN_UI[key];
+}
+/** Build-time English text, escaped, with {placeholders} filled. */
+const T = (key, vars) => esc(fill(uiString(key), vars));
+/** Same, but the value may contain markup (rendered with data-i18n-html). */
+const TH = (key, vars) => fill(uiString(key), vars);
+const tAttr = (key) => `data-i18n-attr="aria-label:${key}"`;
+
+const i18nPayload = {
+  default: localeIndex.default,
+  locales,
+  ui: Object.fromEntries(localeFiles.map((file) => [file.code, file.ui])),
+  levelTest: Object.fromEntries(localeFiles.map((file) => [file.code, file.levelTest || {}])),
+  daily: Object.fromEntries(localeFiles.map((file) => [file.code, file.daily || { questions: {} }])),
+};
+
+/** Numbers and URLs the translations can use, so a phrase never hard-codes them. */
+function i18nVarsJson() {
+  return JSON.stringify({
+    date: site.updated,
+    play: esc(site.playUrl),
+    lessons: lessons.length,
+    total: levelTestData.questions.length,
+    dailyTotal: dailyData.questions.length,
+  }).replace(/</g, "\\u003c");
+}
+
+// i18n.js = the dictionary for every page + the small runtime in public/i18n.js
+const i18nRuntime = await readFile(path.join(ROOT, "public/i18n.js"), "utf8");
+const i18nBundle = `window.BLI18N_DATA=${JSON.stringify(i18nPayload).replace(/</g, "\\u003c")};\n${i18nRuntime}`;
+const I18N_V = createHash("sha1").update(i18nBundle).digest("hex").slice(0, 8);
+
 /** Cache-busting query from the asset's own bytes, so a changed file is always re-fetched. */
 async function assetVersion(file) {
   try {
@@ -48,6 +102,8 @@ const abs = (p) => `${site.baseUrl}${p}`;              // canonical / OG
 
 const ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ESC[c]);
+const fill = (text, vars) =>
+  vars ? String(text).replace(/\{(\w+)\}/g, (match, name) => (vars[name] === undefined ? match : String(vars[name]))) : text;
 
 const jsonLd = (data) =>
   `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
@@ -89,10 +145,11 @@ const rankIcons = {
 function head({ title, description, canonical, og = {}, jsonld = [], css = [] }) {
   const ogImage = abs("/og.png");
   return `<!doctype html>
-<html lang="en">
+<html lang="en" translate="no" data-lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google" content="notranslate">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${esc(canonical)}">
@@ -110,25 +167,45 @@ function head({ title, description, canonical, og = {}, jsonld = [], css = [] })
 <meta name="twitter:description" content="${esc(og.description || description)}">
 <meta name="twitter:image" content="${esc(og.image || ogImage)}">
 <link rel="icon" href="${rel("/favicon.svg")}" type="image/svg+xml">
+<script>window.BLI18N_VARS=${i18nVarsJson()}</script>
+<script src="${rel("/i18n.js")}?v=${I18N_V}" defer></script>
 <link rel="stylesheet" href="${rel("/styles.css")}?v=${STYLE_V}">
 ${css.map(([href, version]) => `<link rel="stylesheet" href="${rel(href)}?v=${version}">`).join("\n")}
 ${jsonld.map(jsonLd).join("\n")}
 </head>`;
 }
 
+function languagePicker() {
+  const items = locales
+    .map(
+      (locale) =>
+        `        <li><button type="button" class="lang-opt" role="option" aria-selected="false" data-lang-option="${esc(locale.code)}"><span class="lang-code">${esc(locale.short)}</span><span class="lang-name">${esc(locale.label)}</span></button></li>`
+    )
+    .join("\n");
+  return `<div class="lang-pick">
+      <button type="button" class="lang-btn" data-lang-button aria-haspopup="listbox" aria-expanded="false" aria-label="${T("lang.label")}" ${tAttr("lang.label")}>
+        <span class="lang-globe" aria-hidden="true">🌐</span><span class="lang-current" data-lang-current>EN</span><span class="lang-caret" aria-hidden="true">▾</span>
+      </button>
+      <ul class="lang-menu" role="listbox" aria-label="${T("lang.menu")}" ${tAttr("lang.menu")} data-lang-menu hidden>
+${items}
+      </ul>
+    </div>`;
+}
+
 function header() {
-  return `<a class="skip" href="#main">Skip to content</a>
+  return `<a class="skip" href="#main" data-i18n="nav.skip">${T("nav.skip")}</a>
 <header class="site-head">
   <div class="wrap bar">
-    <a class="brand" href="${rel("/")}" aria-label="${esc(site.name)} home">
+    <a class="brand" href="${rel("/")}" aria-label="${esc(site.name)} home" ${tAttr("nav.home")}>
       ${markSvg}
       <span class="brand-name">BattleLingo <span>Learn</span></span>
     </a>
     <nav class="head-nav" aria-label="Main">
-      <a class="hide-sm" href="${rel("/#lessons")}">All lessons</a>
-      <a class="nav-daily" href="${rel("/daily/")}">Daily</a>
-      <a href="${rel("/level-test/")}">Level test</a>
-      <a class="btn btn-sm" href="${esc(site.playUrl)}" rel="noopener">Play<span class="hide-sm"> a Korean quiz</span></a>
+      <a class="hide-sm" href="${rel("/#lessons")}" data-i18n="nav.allLessons">${T("nav.allLessons")}</a>
+      <a class="nav-daily" href="${rel("/daily/")}" data-i18n="nav.daily">${T("nav.daily")}</a>
+      <a href="${rel("/level-test/")}" data-i18n="nav.levelTest">${T("nav.levelTest")}</a>
+      <a class="btn btn-sm" href="${esc(site.playUrl)}" rel="noopener"><span data-i18n="nav.playShort">${T("nav.playShort")}</span><span class="hide-sm" data-i18n="nav.playLong">${T("nav.playLong")}</span></a>
+      ${languagePicker()}
     </nav>
   </div>
 </header>`;
@@ -140,20 +217,18 @@ function footer() {
     <div class="cols">
       <div>
         <a class="brand" href="${rel("/")}">${markSvg}<span class="brand-name">BattleLingo <span>Learn</span></span></a>
-        <p style="margin:10px 0 0;max-width:34ch">${esc(site.tagline)}</p>
+        <p style="margin:10px 0 0;max-width:34ch" data-i18n="footer.tagline">${T("footer.tagline")}</p>
       </div>
-      <nav aria-label="Footer">
-        <a href="${rel("/")}">Lessons</a>
-        <a href="${rel("/daily/")}">Daily challenge</a>
-        <a href="${rel("/level-test/")}">Level test</a>
+      <nav aria-label="Footer" ${tAttr("nav.footerLabel")}>
+        <a href="${rel("/")}" data-i18n="footer.lessons">${T("footer.lessons")}</a>
+        <a href="${rel("/daily/")}" data-i18n="footer.daily">${T("footer.daily")}</a>
+        <a href="${rel("/level-test/")}" data-i18n="footer.levelTest">${T("footer.levelTest")}</a>
         <a href="${esc(site.mainSite)}" rel="noopener">battlelingo.com</a>
-        <a href="${esc(site.playUrl)}" rel="noopener">Play the quiz</a>
-        <a href="${esc(site.repoUrl)}" rel="noopener">Source</a>
+        <a href="${esc(site.playUrl)}" rel="noopener" data-i18n="footer.play">${T("footer.play")}</a>
+        <a href="${esc(site.repoUrl)}" rel="noopener" data-i18n="footer.source">${T("footer.source")}</a>
       </nav>
     </div>
-    <p class="legal">BattleLingo Learn is the study library of BattleLingo, a live Korean learning arena.
-      Lessons are written for English-speaking learners of Korean and reviewed against standard Korean grammar.
-      Romanization follows the Revised Romanization system. Last updated ${esc(site.updated)}.</p>
+    <p class="legal" data-i18n="footer.legal">${T("footer.legal")}</p>
   </div>
 </footer>
 <script src="${rel("/app.js")}?v=${SCRIPT_V}" defer></script>
@@ -166,20 +241,20 @@ function footer() {
 function lessonCard(lesson) {
   return `<a class="card" href="${rel(lessonPath(lesson))}" data-lesson-card data-keywords="${esc(lesson.keyword)} ${esc(lesson.slug)} ${esc((lesson.tags || []).join(" "))}">
   <div class="chip-row">
-    <span class="chip chip-level">${esc(lesson.level)}</span>
-    <span class="chip chip-quiz">1-question quiz</span>
+    <span class="chip chip-level" data-i18n="level.${esc(lesson.level)}">${esc(lesson.level)}</span>
+    <span class="chip chip-quiz" data-i18n="index.chipQuiz">${T("index.chipQuiz")}</span>
   </div>
   <h3>${esc(lesson.h1)}</h3>
   <p>${esc(lesson.summary)}</p>
-  <span class="go">Read the lesson</span>
+  <span class="go" data-i18n="index.readLesson">${T("index.readLesson")}</span>
 </a>`;
 }
 
 function relatedCard(lesson) {
   return `<a class="card" href="${rel(lessonPath(lesson))}">
-  <div class="chip-row"><span class="chip chip-level">${esc(lesson.level)}</span></div>
+  <div class="chip-row"><span class="chip chip-level" data-i18n="level.${esc(lesson.level)}">${esc(lesson.level)}</span></div>
   <h3>${esc(lesson.h1)}</h3>
-  <span class="go">Open</span>
+  <span class="go" data-i18n="lesson.open">${T("lesson.open")}</span>
 </a>`;
 }
 
@@ -203,7 +278,7 @@ function examplesList(examples) {
 ${examples
   .map(
     (ex, i) => `  <li>
-    <span class="ko" lang="ko">${esc(ex.ko)}</span>
+    <span class="ko" lang="ko" translate="no">${esc(ex.ko)}</span>
     <span class="ro">${esc(ex.ro)}</span>
     <span class="en">${esc(ex.en)}</span>
     ${ex.note ? `<span class="note">${esc(ex.note)}</span>` : ""}
@@ -223,33 +298,33 @@ function quizBlock(lesson) {
     )
     .join("\n      ");
   return `<section class="quiz" id="quiz" data-quiz aria-labelledby="quiz-title">
-    <span class="eyebrow">15-second quiz</span>
-    <h2 id="quiz-title">Try it yourself</h2>
-    <p class="quiz-sub">One question. Pick the answer, get the reason.</p>
-    <p class="quiz-q" lang="ko">${esc(lesson.quiz.question)}</p>
-    <div class="quiz-opts" role="group" aria-label="Answer choices" data-letters="${letters.slice(0, lesson.quiz.choices.length).join("")}">
+    <span class="eyebrow" data-i18n="lesson.quizEyebrow">${T("lesson.quizEyebrow")}</span>
+    <h2 id="quiz-title" data-i18n="lesson.quizTitle">${T("lesson.quizTitle")}</h2>
+    <p class="quiz-sub" data-i18n="lesson.quizSub">${T("lesson.quizSub")}</p>
+    <p class="quiz-q" lang="ko" translate="no">${esc(lesson.quiz.question)}</p>
+    <div class="quiz-opts" role="group" aria-label="${T("lesson.quizChoices")}" ${tAttr("lesson.quizChoices")} data-letters="${letters.slice(0, lesson.quiz.choices.length).join("")}">
       ${options}
     </div>
-    <p class="quiz-feedback" role="status" aria-live="polite">Pick the answer you think fits.</p>
+    <p class="quiz-feedback" role="status" aria-live="polite" data-quiz-feedback data-i18n="lesson.quizPrompt">${T("lesson.quizPrompt")}</p>
     <p class="quiz-explain" hidden data-text="${esc(lesson.quiz.explanation)}"></p>
     <div class="quiz-foot">
-      <button class="btn btn-ghost btn-sm" type="button" data-quiz-reset hidden>Try again</button>
-      <span class="quiz-note">Prefer real opponents? <a href="${esc(site.playUrl)}" rel="noopener">Battle this topic live</a>.</span>
+      <button class="btn btn-ghost btn-sm" type="button" data-quiz-reset hidden data-i18n="lesson.quizReset">${T("lesson.quizReset")}</button>
+      <span class="quiz-note" data-i18n-html="lesson.quizNote">${TH("lesson.quizNote", { play: esc(site.playUrl) })}</span>
     </div>
   </section>`;
 }
 
-function ctaBand({ heading, body, label }) {
+function ctaBand({ headingKey, bodyKey, labelKey }) {
   return `<aside class="cta-band">
-    <h2>${esc(heading)}</h2>
-    <p>${esc(body)}</p>
-    <a class="btn" href="${esc(site.playUrl)}" rel="noopener">${esc(label)}</a>
+    <h2 data-i18n="${headingKey}">${T(headingKey)}</h2>
+    <p data-i18n="${bodyKey}">${T(bodyKey)}</p>
+    <a class="btn" href="${esc(site.playUrl)}" rel="noopener" data-i18n="${labelKey}">${T(labelKey)}</a>
   </aside>`;
 }
 
-function faqSection(lesson) {
+function faqSection(lesson, titleKey) {
   return `<section class="prose" aria-labelledby="faq-title" style="margin-top:44px">
-  <h2 id="faq-title">Questions learners ask</h2>
+  <h2 id="faq-title" data-i18n="${titleKey}">${T(titleKey)}</h2>
   <div class="faq">
 ${lesson.faq
   .map((item) => `    <details>
@@ -321,21 +396,21 @@ function renderLesson(lesson, index) {
 ${header()}
 <main id="main">
   <div class="narrow">
-    <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <nav class="breadcrumbs" aria-label="Breadcrumb" ${tAttr("lesson.breadcrumb")}>
       <a href="${rel("/")}">${esc(site.name)}</a><span class="sep">/</span><span>${esc(lesson.h1)}</span>
     </nav>
     <header class="lesson-head">
       <div class="meta-row">
-        <span class="chip chip-level">${esc(lesson.level)}</span>
-        <span class="chip">Korean grammar</span>
-        <span class="chip">${esc(lesson.readTime)} min read</span>
+        <span class="chip chip-level" data-i18n="level.${esc(lesson.level)}">${esc(lesson.level)}</span>
+        <span class="chip" data-i18n="lesson.chipGrammar">${T("lesson.chipGrammar")}</span>
+        <span class="chip" data-i18n="lesson.readTime" data-i18n-vars='{"n":${lesson.readTime}}'>${T("lesson.readTime", { n: lesson.readTime })}</span>
       </div>
       <h1>${esc(lesson.h1)}</h1>
       <p class="lede">${esc(lesson.summary)}</p>
     </header>
 
     <div class="quick">
-      <span class="eyebrow">Quick answer</span>
+      <span class="eyebrow" data-i18n="lesson.quickAnswer">${T("lesson.quickAnswer")}</span>
       <p>${esc(lesson.quickAnswer)}</p>
       <ul>
 ${lesson.bullets.map((b) => `        <li>${esc(b)}</li>`).join("\n")}
@@ -343,7 +418,7 @@ ${lesson.bullets.map((b) => `        <li>${esc(b)}</li>`).join("\n")}
     </div>
 
     <div class="prose">
-      <h2>Side by side</h2>
+      <h2 data-i18n="lesson.sideBySide">${T("lesson.sideBySide")}</h2>
       ${comparisonTable(lesson.table)}
 ${lesson.sections
   .map(
@@ -352,13 +427,13 @@ ${section.paragraphs.map((p) => `      <p>${esc(p)}</p>`).join("\n")}`
   )
   .join("\n")}
 
-      <h2>Examples you can say today</h2>
+      <h2 data-i18n="lesson.examplesHeading">${T("lesson.examplesHeading")}</h2>
       ${examplesList(lesson.examples)}
 
-      <h2>The mistake to avoid</h2>
+      <h2 data-i18n="lesson.mistakeHeading">${T("lesson.mistakeHeading")}</h2>
       <div class="mistake-box">
-        <div class="row wrong"><span class="tag">✕ Not this</span><span class="line" lang="ko">${esc(lesson.mistake.wrong)}</span></div>
-        <div class="row right"><span class="tag">✓ This</span><span class="line" lang="ko">${esc(lesson.mistake.right)}</span></div>
+        <div class="row wrong"><span class="tag" data-i18n="lesson.notThis">${T("lesson.notThis")}</span><span class="line" lang="ko" translate="no">${esc(lesson.mistake.wrong)}</span></div>
+        <div class="row right"><span class="tag" data-i18n="lesson.thisIs">${T("lesson.thisIs")}</span><span class="line" lang="ko" translate="no">${esc(lesson.mistake.right)}</span></div>
         <p class="why">${esc(lesson.mistake.why)}</p>
       </div>
     </div>
@@ -366,23 +441,23 @@ ${section.paragraphs.map((p) => `      <p>${esc(p)}</p>`).join("\n")}`
     ${quizBlock(lesson)}
 
     ${ctaBand({
-      heading: "Ready to use it under pressure?",
-      body: "BattleLingo turns Korean grammar into 15-second rounds against another player — typing, sentence order, fill in the blank, listening and more. Free to play, no download.",
-      label: "Play a live Korean battle",
+      headingKey: "lesson.ctaTitle",
+      bodyKey: "lesson.ctaBody",
+      labelKey: "lesson.ctaLabel",
     })}
 
     <section class="prose" aria-labelledby="related-title" style="margin-top:44px">
-      <h2 id="related-title">Keep going</h2>
+      <h2 id="related-title" data-i18n="lesson.keepGoing">${T("lesson.keepGoing")}</h2>
       <div class="related-cards">
 ${related.map((item) => relatedCard(item)).join("\n")}
       </div>
     </section>
 
-    ${faqSection(lesson)}
+    ${faqSection(lesson, "lesson.faqTitle")}
 
     <nav class="pager" aria-label="Lesson navigation">
-      ${prev ? `<a href="${rel(lessonPath(prev))}"><span class="lbl">← Previous</span><span class="t" style="display:block">${esc(prev.h1)}</span></a>` : `<span></span>`}
-      ${next ? `<a href="${rel(lessonPath(next))}" style="text-align:right"><span class="lbl">Next →</span><span class="t" style="display:block">${esc(next.h1)}</span></a>` : `<span></span>`}
+      ${prev ? `<a href="${rel(lessonPath(prev))}"><span class="lbl" data-i18n="lesson.prev">${T("lesson.prev")}</span><span class="t" style="display:block">${esc(prev.h1)}</span></a>` : `<span></span>`}
+      ${next ? `<a href="${rel(lessonPath(next))}" style="text-align:right"><span class="lbl" data-i18n="lesson.next">${T("lesson.next")}</span><span class="t" style="display:block">${esc(next.h1)}</span></a>` : `<span></span>`}
     </nav>
   </div>
 </main>
@@ -432,19 +507,19 @@ ${header()}
 <main id="main">
   <section class="hero">
     <div class="wrap inner">
-      <span class="kicker"><span class="dot"></span>BattleLingo Learn · Korean</span>
-      <h1>Korean grammar, <em>one confusing pair</em> at a time.</h1>
-      <p class="lede">Short, clear lessons on the parts of Korean that trip up every learner — 은/는 or 이/가, 에 or 에서, 안 or 못. Five minutes to read, one question to prove it stuck.</p>
+      <span class="kicker"><span class="dot"></span><span data-i18n="index.kicker">${T("index.kicker")}</span></span>
+      <h1 data-i18n-html="index.heroTitle">${TH("index.heroTitle")}</h1>
+      <p class="lede" data-i18n="index.heroLede">${T("index.heroLede")}</p>
       <div class="hero-actions">
-        <a class="btn" href="${rel("/level-test/")}">Take the 5-question level test</a>
-        <a class="btn btn-line" href="${rel(lessonPath(lessons[0]))}">Start with 은/는 vs 이/가</a>
-        <a class="btn btn-line" href="${esc(site.playUrl)}" rel="noopener">Take a live quiz</a>
+        <a class="btn" href="${rel("/level-test/")}" data-i18n="index.ctaLevelTest">${T("index.ctaLevelTest")}</a>
+        <a class="btn btn-line" href="${rel(lessonPath(lessons[0]))}" data-i18n="index.ctaStart">${T("index.ctaStart")}</a>
+        <a class="btn btn-line" href="${esc(site.playUrl)}" rel="noopener" data-i18n="index.ctaLive">${T("index.ctaLive")}</a>
       </div>
       <div class="hero-stats">
-        <div><strong>${lessons.length}</strong><span>Lessons</span></div>
-        <div><strong>60</strong><span>Example sentences</span></div>
-        <div><strong>15s</strong><span>Quiz per lesson</span></div>
-        <div><strong>Free</strong><span>No sign-up</span></div>
+        <div><strong>${lessons.length}</strong><span data-i18n="index.stat.lessons">${T("index.stat.lessons")}</span></div>
+        <div><strong>60</strong><span data-i18n="index.stat.examples">${T("index.stat.examples")}</span></div>
+        <div><strong>15s</strong><span data-i18n="index.stat.quiz">${T("index.stat.quiz")}</span></div>
+        <div><strong data-i18n="index.stat.freeValue">${T("index.stat.freeValue")}</strong><span data-i18n="index.stat.free">${T("index.stat.free")}</span></div>
       </div>
     </div>
   </section>
@@ -453,11 +528,11 @@ ${header()}
     <div class="wrap">
       <a class="daily-band" href="${rel("/daily/")}">
         <div>
-          <span class="eyebrow">New · every day · 15 seconds</span>
-          <h2>Today's Korean challenge</h2>
-          <p>One sentence, four choices, fifteen seconds — the same challenge for every learner today. Keep your streak, then post your time.</p>
+          <span class="eyebrow" data-i18n="index.daily.eyebrow">${T("index.daily.eyebrow")}</span>
+          <h2 data-i18n="index.daily.title">${T("index.daily.title")}</h2>
+          <p data-i18n="index.daily.body">${T("index.daily.body")}</p>
         </div>
-        <span class="daily-band-go">Play today's challenge →</span>
+        <span class="daily-band-go" data-i18n="index.daily.go">${T("index.daily.go")}</span>
       </a>
     </div>
   </section>
@@ -466,15 +541,15 @@ ${header()}
     <div class="wrap">
       <div class="level-band">
         <div>
-          <span class="eyebrow">New · 60 seconds · no sign-up</span>
-          <h2>Not sure where to start? Find your Korean level.</h2>
-          <p>Five questions take you from polite endings to 은/는 vs 이/가. You leave with a rank, a share card for your story, and the exact lessons for whatever you missed.</p>
-          <a class="btn" href="${rel("/level-test/")}">Take the level test →</a>
+          <span class="eyebrow" data-i18n="index.level.eyebrow">${T("index.level.eyebrow")}</span>
+          <h2 data-i18n="index.level.title">${T("index.level.title")}</h2>
+          <p data-i18n="index.level.body">${T("index.level.body")}</p>
+          <a class="btn" href="${rel("/level-test/")}" data-i18n="index.level.cta">${T("index.level.cta")}</a>
         </div>
         <ul class="level-ranks">
 ${levelTestData.tiers
   .map(
-    (tier) => `          <li><span class="ico">${rankIcons[tier.icon] || ""}</span><span>${esc(tier.title)}</span><span class="lv">${esc(tier.level)}</span></li>`
+    (tier) => `          <li><span class="ico">${rankIcons[tier.icon] || ""}</span><span data-i18n-data="levelTest:${tier.id}:title">${esc(tier.title)}</span><span class="lv">${esc(tier.level)}</span></li>`
   )
   .join("\n")}
         </ul>
@@ -485,34 +560,34 @@ ${levelTestData.tiers
   <section class="section" id="lessons">
     <div class="wrap">
       <div class="section-head">
-        <h2>All lessons</h2>
-        <p>Every lesson follows the same shape: a quick answer, a comparison table, real examples with romanization, the mistake to avoid, and a quiz.</p>
+        <h2 data-i18n="index.allLessons">${T("index.allLessons")}</h2>
+        <p data-i18n="index.allLessonsBody">${T("index.allLessonsBody")}</p>
       </div>
       <div class="search-row">
         <label class="search">
           ${searchIcon}
-          <input id="lesson-search" type="search" placeholder="Search: particle, negation, past tense…" autocomplete="off" aria-label="Search lessons">
+          <input id="lesson-search" type="search" placeholder="${T("index.searchPlaceholder")}" autocomplete="off" aria-label="${T("index.searchLabel")}" data-i18n-attr="placeholder:index.searchPlaceholder,aria-label:index.searchLabel">
         </label>
-        <span class="search-count" id="lesson-count">${lessons.length} lessons</span>
+        <span class="search-count" id="lesson-count" data-count-total="${lessons.length}" data-i18n-vars='{"n":${lessons.length}}'>${T("index.lessonCount", { n: lessons.length })}</span>
       </div>
       <div class="cards">
 ${lessons.map((lesson) => lessonCard(lesson)).join("\n")}
       </div>
-      <p class="empty" id="lesson-empty" hidden>No lesson matches that word yet. Try “particle”, “negation”, “past” or “polite”.</p>
+      <p class="empty" id="lesson-empty" hidden data-i18n="index.empty">${T("index.empty")}</p>
     </div>
   </section>
 
   <section class="section surface" id="how">
     <div class="wrap">
       <div class="section-head">
-        <h2>How a lesson works</h2>
-        <p>Built to be finished in one sitting and remembered the next day.</p>
+        <h2 data-i18n="index.how.title">${T("index.how.title")}</h2>
+        <p data-i18n="index.how.body">${T("index.how.body")}</p>
       </div>
       <div class="cards">
-        <div class="card"><div class="chip-row"><span class="chip chip-level">01</span></div><h3>Get the rule in one box</h3><p>The quick answer tells you which form to use before any explanation, so you can start speaking immediately.</p></div>
-        <div class="card"><div class="chip-row"><span class="chip chip-level">02</span></div><h3>See it in real sentences</h3><p>Six examples per lesson, each with the Korean, romanization, English and a note on why that form is there.</p></div>
-        <div class="card"><div class="chip-row"><span class="chip chip-level">03</span></div><h3>Answer one question</h3><p>A single quiz question with instant feedback explains the reasoning — right or wrong — so the rule sticks.</p></div>
-        <div class="card"><div class="chip-row"><span class="chip chip-level">04</span></div><h3>Then go play it</h3><p>BattleLingo turns the same grammar into timed rounds against a real opponent: typing, sentence order, fill in the blank and listening.</p></div>
+        <div class="card"><div class="chip-row"><span class="chip chip-level">01</span></div><h3 data-i18n="index.how.1.title">${T("index.how.1.title")}</h3><p data-i18n="index.how.1.body">${T("index.how.1.body")}</p></div>
+        <div class="card"><div class="chip-row"><span class="chip chip-level">02</span></div><h3 data-i18n="index.how.2.title">${T("index.how.2.title")}</h3><p data-i18n="index.how.2.body">${T("index.how.2.body")}</p></div>
+        <div class="card"><div class="chip-row"><span class="chip chip-level">03</span></div><h3 data-i18n="index.how.3.title">${T("index.how.3.title")}</h3><p data-i18n="index.how.3.body">${T("index.how.3.body")}</p></div>
+        <div class="card"><div class="chip-row"><span class="chip chip-level">04</span></div><h3 data-i18n="index.how.4.title">${T("index.how.4.title")}</h3><p data-i18n="index.how.4.body">${T("index.how.4.body")}</p></div>
       </div>
     </div>
   </section>
@@ -520,13 +595,13 @@ ${lessons.map((lesson) => lessonCard(lesson)).join("\n")}
   <section class="section" id="about">
     <div class="wrap">
       <div class="section-head">
-        <h2>What is BattleLingo?</h2>
-        <p>BattleLingo is a live Korean learning arena: 1v1, 2v2 and 3v3 battles across eight game types, with brackets from qualifiers to the final. These lessons are the study notes behind it.</p>
+        <h2 data-i18n="index.about.title">${T("index.about.title")}</h2>
+        <p data-i18n="index.about.body">${T("index.about.body")}</p>
       </div>
       ${ctaBand({
-        heading: "Learn it here, then win with it there.",
-        body: "The quiz page gives you three questions at eight seconds each — the same pace as a battle round. No account needed to try.",
-        label: "Open the Korean quiz",
+        headingKey: "index.ctaTitle",
+        bodyKey: "index.ctaBody",
+        labelKey: "index.ctaLabel",
       })}
     </div>
   </section>
@@ -599,9 +674,9 @@ function renderLevelTest() {
 
   const rankList = levelTestData.tiers
     .map(
-      (tier) => `          <li><span class="ico">${rankIcons[tier.icon] || ""}</span><span class="t">${esc(
+      (tier) => `          <li><span class="ico">${rankIcons[tier.icon] || ""}</span><span class="t"><span data-i18n-data="levelTest:${tier.id}:title">${esc(
         tier.title
-      )}<span class="lv">${esc(tier.level)} · ${esc(tier.levelLabel)}</span></span></li>`
+      )}</span><span class="lv">${esc(tier.level)} · <span data-i18n-data="levelTest:${tier.id}:levelLabel">${esc(tier.levelLabel)}</span></span></span></li>`
     )
     .join("\n");
 
@@ -624,25 +699,25 @@ ${header()}
     <section class="hero lt-hero" data-lt-step="intro">
       <div class="lt-inner">
         <div class="lt-copy">
-        <span class="kicker"><span class="dot"></span>Korean level test · 5 questions</span>
-        <h1>How good is your Korean, <em>really?</em></h1>
-        <p class="lt-lede">Five questions, about a minute — from “I eat” to a sentence a drama character would actually say. Finish and you get a level, a rank card you can post, and the lessons that close the gap.</p>
+        <span class="kicker"><span class="dot"></span><span data-i18n="lt.kicker">${T("lt.kicker")}</span></span>
+        <h1 data-i18n-html="lt.heroTitle">${TH("lt.heroTitle")}</h1>
+        <p class="lt-lede" data-i18n="lt.lede">${T("lt.lede")}</p>
         <p class="lt-beat" data-lt-beat hidden></p>
         <div class="lt-start">
-          <button class="btn btn-lg" type="button" data-lt-start>Start the test</button>
-          <span class="lt-meta">5 questions · 60 seconds · no sign-up</span>
+          <button class="btn btn-lg" type="button" data-lt-start data-i18n="lt.start">${T("lt.start")}</button>
+          <span class="lt-meta" data-i18n="lt.meta">${T("lt.meta")}</span>
         </div>
-        <ul class="lt-ranks" aria-label="The four ranks you can earn">
+        <ul class="lt-ranks" aria-label="${T("lt.ranksLabel")}" ${tAttr("lt.ranksLabel")}>
 ${rankList}
         </ul>
         </div>
         <div class="lt-preview" aria-hidden="true">
-          <span class="lt-preview-tag">The card you walk away with</span>
+          <span class="lt-preview-tag" data-i18n="lt.previewTag">${T("lt.previewTag")}</span>
           <div class="lt-mock">
             <div class="lt-mock-head">
               <span class="lt-mock-b">B</span>
               <span class="lt-mock-brand">BattleLingo <i>Learn</i></span>
-              <span class="lt-mock-kicker">LEVEL TEST</span>
+              <span class="lt-mock-kicker" data-i18n="lt.mockKicker">${T("lt.mockKicker")}</span>
             </div>
             <div class="lt-mock-ring">
               <svg viewBox="0 0 120 120" aria-hidden="true">
@@ -654,12 +729,12 @@ ${rankList}
               </svg>
               <span><b>4</b><em>/5</em></span>
             </div>
-            <p class="lt-mock-rank">K-Drama Subtitle Breaker</p>
-            <p class="lt-mock-ko" lang="ko">드라마 자막 돌파자</p>
-            <span class="lt-mock-pill">B1 · Following the plot</span>
-            <p class="lt-mock-tag">You caught almost everything. Time to drop the subtitles.</p>
+            <p class="lt-mock-rank" data-i18n-data="levelTest:breaker:title">${esc(levelTestData.tiers[2].title)}</p>
+            <p class="lt-mock-ko" lang="ko" translate="no">${esc(levelTestData.tiers[2].ko)}</p>
+            <span class="lt-mock-pill">${esc(levelTestData.tiers[2].level)} · <span data-i18n-data="levelTest:breaker:levelLabel">${esc(levelTestData.tiers[2].levelLabel)}</span></span>
+            <p class="lt-mock-tag" data-i18n-data="levelTest:breaker:tagline">${esc(levelTestData.tiers[2].tagline)}</p>
             <div class="lt-mock-foot">
-              <span>STRONG AT</span><b>Polite endings · Past tense</b>
+              <span data-i18n="lt.canvasStrong">${T("lt.canvasStrong")}</span><b data-i18n="lt.mockStrong">${T("lt.mockStrong")}</b>
             </div>
           </div>
         </div>
@@ -670,21 +745,21 @@ ${rankList}
       <div class="lt-narrow">
         <div class="lt-top">
           <span class="lt-count"><b data-lt-num>1</b> / ${ltQuestions.length}</span>
-          <div class="lt-bar" role="progressbar" aria-label="Test progress" aria-valuemin="0" aria-valuemax="${ltQuestions.length}" aria-valuenow="1"><i data-lt-bar></i></div>
-          <button class="lt-quit" type="button" data-lt-quit>Restart</button>
+          <div class="lt-bar" role="progressbar" aria-label="${T("lt.progress")}" ${tAttr("lt.progress")} aria-valuemin="0" aria-valuemax="${ltQuestions.length}" aria-valuenow="1"><i data-lt-bar></i></div>
+          <button class="lt-quit" type="button" data-lt-quit data-i18n="lt.restart">${T("lt.restart")}</button>
         </div>
         <div class="lt-panel">
           <div class="lt-qlevel">
-            <span class="chip chip-level" data-lt-level>Beginner</span>
-            <span class="chip" data-lt-topic>Polite endings</span>
+            <span class="chip chip-level" data-lt-level>${esc(ltQuestions[0].level)}</span>
+            <span class="chip" data-lt-topic>${esc(ltQuestions[0].topic)}</span>
           </div>
           <p class="lt-prompt" data-lt-prompt></p>
-          <p class="lt-sentence" lang="ko" data-lt-sentence></p>
-          <div class="lt-opts" role="group" aria-label="Answer choices" data-lt-opts></div>
+          <p class="lt-sentence" lang="ko" translate="no" data-lt-sentence></p>
+          <div class="lt-opts" role="group" aria-label="${T("lt.choicesLabel")}" ${tAttr("lt.choicesLabel")} data-lt-opts></div>
           <p class="lt-fb" role="status" aria-live="polite" data-lt-feedback hidden></p>
           <div class="lt-after" data-lt-after hidden>
-            <button class="btn" type="button" data-lt-next>Next question →</button>
-            <span class="lt-keyhint">Press <kbd>Enter</kbd> to continue</span>
+            <button class="btn" type="button" data-lt-next>${T("lt.next")}</button>
+            <span class="lt-keyhint" data-i18n-html="lt.keyHint">${TH("lt.keyHint")}</span>
           </div>
         </div>
       </div>
@@ -693,12 +768,12 @@ ${rankList}
     <section data-lt-step="result" hidden>
       <div class="hero lt-hero lt-rank">
         <div class="lt-narrow">
-          <span class="lt-eyebrow">Your result</span>
+          <span class="lt-eyebrow" data-i18n="lt.resultEyebrow">${T("lt.resultEyebrow")}</span>
           <span class="lt-badge" data-lt-rank-icon aria-hidden="true">${rankIcons[levelTestData.tiers[0].icon] || ""}</span>
           <h2 data-lt-title></h2>
-          <p class="ko-name" lang="ko" data-lt-koname></p>
+          <p class="ko-name" lang="ko" translate="no" data-lt-koname></p>
           <div class="lt-facts">
-            <span class="lt-scoreline"><b data-lt-score>0 / ${ltQuestions.length}</b><span>answers correct</span></span>
+            <span class="lt-scoreline"><b data-lt-score>0 / ${ltQuestions.length}</b><span data-i18n="lt.answersCorrect">${T("lt.answersCorrect")}</span></span>
             <span class="lt-lvl" data-lt-level-pill></span>
           </div>
           <p class="tagline" data-lt-tagline></p>
@@ -708,36 +783,36 @@ ${rankList}
       <div class="section lt-body">
         <div class="lt-narrow">
           <div class="lt-cardbox">
-            <h3>Your share card</h3>
-            <p class="sub">1080 × 1350 — ready for an Instagram Story, a KakaoTalk room or X.</p>
+            <h3 data-i18n="lt.cardTitle">${T("lt.cardTitle")}</h3>
+            <p class="sub" data-i18n="lt.cardSub">${T("lt.cardSub")}</p>
             <div class="lt-canvas-wrap">
               <canvas id="lt-canvas" width="1080" height="1350" role="img" aria-label="Your BattleLingo Korean level result card"></canvas>
             </div>
             <div class="lt-share">
-              <button class="btn" type="button" data-lt-download>Download image</button>
-              <button class="btn btn-ghost" type="button" data-lt-copy>Copy share link</button>
-              <button class="btn btn-ghost" type="button" data-lt-share hidden>Share</button>
+              <button class="btn" type="button" data-lt-download data-i18n="lt.download">${T("lt.download")}</button>
+              <button class="btn btn-ghost" type="button" data-lt-copy data-i18n="lt.copyLink">${T("lt.copyLink")}</button>
+              <button class="btn btn-ghost" type="button" data-lt-share hidden data-i18n="lt.share">${T("lt.share")}</button>
             </div>
-            <p class="lt-note" data-lt-note>The card you post is yours — no watermark, no sign-up.</p>
-            <noscript><p class="lt-note">The test and the card need JavaScript. The ten lessons below work without it.</p></noscript>
+            <p class="lt-note" data-lt-note data-i18n="lt.cardNote">${T("lt.cardNote")}</p>
+            <noscript><p class="lt-note" data-i18n="lt.noscript">${T("lt.noscript")}</p></noscript>
           </div>
 
           <div class="lt-bd">
             <section>
-              <h3>Strong at</h3>
+              <h3 data-i18n="lt.strongAt">${T("lt.strongAt")}</h3>
               <ul class="strong" data-lt-strong></ul>
             </section>
             <section>
-              <h3>Work on</h3>
+              <h3 data-i18n="lt.workOn">${T("lt.workOn")}</h3>
               <ul class="weak" data-lt-weak></ul>
             </section>
           </div>
 
           <a class="lt-cta" href="${esc(site.levelTestUrl)}" rel="noopener">
-            <span>Challenge a real opponent on BattleLingo</span><span class="arrow" aria-hidden="true">→</span>
+            <span data-i18n="lt.cta">${T("lt.cta")}</span><span class="arrow" aria-hidden="true">→</span>
           </a>
 
-          <p class="lt-again"><button type="button" data-lt-retry>Take the test again</button><span aria-hidden="true">·</span><a href="${rel("/#lessons")}">Browse all ${lessons.length} lessons</a></p>
+          <p class="lt-again"><button type="button" data-lt-retry data-i18n="lt.retry">${T("lt.retry")}</button><span aria-hidden="true">·</span><a href="${rel("/#lessons")}" data-i18n="lt.browseLessons" data-i18n-vars='{"n":${lessons.length}}'>${T("lt.browseLessons", { n: lessons.length })}</a></p>
         </div>
       </div>
     </section>
@@ -765,24 +840,7 @@ for (const question of dailyQuestions) {
 }
 if (dailyQuestions.length < 30) throw new Error(`daily: only ${dailyQuestions.length} questions, 30 or more needed`);
 
-const dailyFaq = [
-  {
-    q: "Is today's challenge the same for everyone?",
-    a: "Yes. The question comes from today's date, not from chance, so every learner who opens this page today gets the same sentence and the same four choices. A new one appears at midnight, your time.",
-  },
-  {
-    q: "What happens when the fifteen seconds run out?",
-    a: "The clock stops, the answer is revealed, and you can still read the explanation and share your result. Your streak counts the days you showed up, so today still counts.",
-  },
-  {
-    q: "Where is my streak saved?",
-    a: "In this browser only — no account, no cookie, no server. Clear your site data or switch devices and the streak starts again from one.",
-  },
-  {
-    q: "Can I replay today's question?",
-    a: "One attempt a day is what makes the number mean something. For unlimited practice, take the 5-question level test or play a live battle on BattleLingo.",
-  },
-];
+const dailyFaq = [1, 2, 3, 4].map((n) => ({ qKey: `daily.faq.${n}.q`, aKey: `daily.faq.${n}.a`, q: uiString(`daily.faq.${n}.q`), a: uiString(`daily.faq.${n}.a`) }));
 
 function renderDaily() {
   const canonical = abs("/daily/");
@@ -880,14 +938,14 @@ ${header()}
 <main id="main">
   <section class="hero daily-hero">
     <div class="wrap inner">
-      <span class="kicker"><span class="dot"></span>Daily challenge · one question</span>
-      <h1>Today's Korean challenge</h1>
-      <p class="lede">One sentence, four choices, fifteen seconds — the same challenge for every learner today. Answer it, keep your streak, post your time.</p>
+      <span class="kicker"><span class="dot"></span><span data-i18n="daily.kicker">${T("daily.kicker")}</span></span>
+      <h1 data-i18n="daily.title">${T("daily.title")}</h1>
+      <p class="lede" data-i18n="daily.lede">${T("daily.lede")}</p>
       <div class="hero-stats daily-stats">
-        <div><strong data-daily-played>0</strong><span><i class="lg">Days played</i><i class="sm">Played</i></span></div>
-        <div><strong data-daily-streak>0</strong><span><i class="lg">Current streak</i><i class="sm">Streak</i></span></div>
-        <div><strong data-daily-best>0</strong><span><i class="lg">Best streak</i><i class="sm">Best</i></span></div>
-        <div><strong data-daily-today>—</strong><span><i class="lg">Today</i><i class="sm">Today</i></span></div>
+        <div><strong data-daily-played>0</strong><span><i class="lg" data-i18n="daily.stat.playedLg">${T("daily.stat.playedLg")}</i><i class="sm" data-i18n="daily.stat.playedSm">${T("daily.stat.playedSm")}</i></span></div>
+        <div><strong data-daily-streak>0</strong><span><i class="lg" data-i18n="daily.stat.streakLg">${T("daily.stat.streakLg")}</i><i class="sm" data-i18n="daily.stat.streakSm">${T("daily.stat.streakSm")}</i></span></div>
+        <div><strong data-daily-best>0</strong><span><i class="lg" data-i18n="daily.stat.bestLg">${T("daily.stat.bestLg")}</i><i class="sm" data-i18n="daily.stat.bestSm">${T("daily.stat.bestSm")}</i></span></div>
+        <div><strong data-daily-today>—</strong><span><i class="lg" data-i18n="daily.stat.today">${T("daily.stat.today")}</i><i class="sm" data-i18n="daily.stat.today">${T("daily.stat.today")}</i></span></div>
       </div>
     </div>
   </section>
@@ -897,7 +955,7 @@ ${header()}
       <div class="daily-shell">
         <div class="daily-card" data-daily>
           <div class="daily-card-head">
-            <span class="daily-num">Challenge <b data-daily-num>1</b></span>
+            <span class="daily-num"><span data-i18n="daily.challengeLabel">${T("daily.challengeLabel")}</span> <b data-daily-num>1</b></span>
             <span class="daily-date" data-daily-date></span>
           </div>
 
@@ -906,29 +964,29 @@ ${header()}
             <span class="chip" data-daily-topic>Korean</span>
           </div>
 
-          <div class="daily-timer" role="progressbar" aria-label="Seconds left" aria-valuemin="0" aria-valuemax="15" aria-valuenow="15" data-daily-timer>
+          <div class="daily-timer" role="progressbar" aria-label="${T("daily.timerLabel")}" ${tAttr("daily.timerLabel")} aria-valuemin="0" aria-valuemax="15" aria-valuenow="15" data-daily-timer>
             <i data-daily-bar></i>
           </div>
-          <p class="daily-clock"><span data-daily-clock>15.0</span>s left</p>
+          <p class="daily-clock"><span data-daily-clock>15.0</span><span data-i18n="daily.secondsLeft">${T("daily.secondsLeft")}</span></p>
 
           <p class="daily-prompt" data-daily-prompt></p>
-          <p class="daily-sentence" lang="ko" data-daily-sentence></p>
+          <p class="daily-sentence" lang="ko" translate="no" data-daily-sentence></p>
 
-          <div class="daily-opts" role="group" aria-label="Answer choices" data-daily-opts></div>
+          <div class="daily-opts" role="group" aria-label="${T("daily.choicesLabel")}" ${tAttr("daily.choicesLabel")} data-daily-opts></div>
 
           <div class="daily-startbox" data-daily-startbox>
-            <button class="btn daily-start" type="button" data-daily-start>Start the 15-second clock</button>
-            <p class="daily-hint">Press <kbd>Enter</kbd> to start, then <kbd>A</kbd>–<kbd>D</kbd> to answer.</p>
+            <button class="btn daily-start" type="button" data-daily-start data-i18n="daily.start">${T("daily.start")}</button>
+            <p class="daily-hint" data-i18n-html="daily.hint">${TH("daily.hint")}</p>
           </div>
 
           <p class="daily-feedback" role="status" aria-live="polite" data-daily-feedback></p>
 
           <div class="daily-explain" hidden data-daily-explain>
-            <p class="daily-ko" lang="ko" data-daily-ko></p>
+            <p class="daily-ko" lang="ko" translate="no" data-daily-ko></p>
             <p class="daily-ro" data-daily-ro></p>
             <p class="daily-en" data-daily-en></p>
             <p class="daily-why" data-daily-why></p>
-            <a class="daily-lesson" href="#" hidden data-daily-lesson>Read the full lesson <span aria-hidden="true">→</span></a>
+            <a class="daily-lesson" href="#" hidden data-daily-lesson><span data-i18n="daily.readLesson">${T("daily.readLesson")}</span> <span aria-hidden="true">→</span></a>
           </div>
         </div>
 
@@ -937,23 +995,23 @@ ${header()}
           <h2 class="daily-result-title" data-daily-result-title></h2>
           <p class="daily-result-sub" data-daily-result-sub></p>
           <div class="daily-result-stats">
-            <div><strong data-daily-rtime>0.0s</strong><span>Your time</span></div>
-            <div><strong data-daily-rstreak>0</strong><span>Day streak</span></div>
-            <div><strong data-daily-rnext>00:00:00</strong><span>Next challenge</span></div>
+            <div><strong data-daily-rtime>0.0s</strong><span data-i18n="daily.yourTime">${T("daily.yourTime")}</span></div>
+            <div><strong data-daily-rstreak>0</strong><span data-i18n="daily.dayStreak">${T("daily.dayStreak")}</span></div>
+            <div><strong data-daily-rnext>00:00:00</strong><span data-i18n="daily.nextChallenge">${T("daily.nextChallenge")}</span></div>
           </div>
           <pre class="daily-share-text" data-daily-sharetext></pre>
           <div class="daily-share-row">
-            <button class="btn daily-copy" type="button" data-daily-copy>Copy share result</button>
-            <button class="btn btn-ghost daily-native" type="button" data-daily-share hidden>Share…</button>
+            <button class="btn daily-copy" type="button" data-daily-copy data-i18n="daily.copy">${T("daily.copy")}</button>
+            <button class="btn btn-ghost daily-native" type="button" data-daily-share hidden data-i18n="daily.shareNative">${T("daily.shareNative")}</button>
           </div>
-          <p class="daily-share-note">Paste it into X, Discord or a KakaoTalk room — the link opens the same challenge for them.</p>
-          <a class="daily-cta" href="${esc(site.dailyUrl)}" rel="noopener">Play full 15s battles on BattleLingo <span aria-hidden="true">→</span></a>
+          <p class="daily-share-note" data-i18n="daily.shareNote">${T("daily.shareNote")}</p>
+          <a class="daily-cta" href="${esc(site.dailyUrl)}" rel="noopener"><span data-i18n="daily.cta">${T("daily.cta")}</span> <span aria-hidden="true">→</span></a>
         </div>
 
         <aside class="cta-band">
-          <h2>Fifteen seconds here. Eight seconds there.</h2>
-          <p>On BattleLingo the same grammar comes at you against a real opponent: 1v1, 2v2 and 3v3 rounds of typing, sentence order, fill in the blank and listening.</p>
-          <a class="btn" href="${esc(site.dailyUrl)}" rel="noopener">Play full 15s battles on BattleLingo →</a>
+          <h2 data-i18n="daily.aside.title">${T("daily.aside.title")}</h2>
+          <p data-i18n="daily.aside.body">${T("daily.aside.body")}</p>
+          <a class="btn" href="${esc(site.dailyUrl)}" rel="noopener" data-i18n="daily.aside.cta">${T("daily.aside.cta")}</a>
         </aside>
       </div>
     </div>
@@ -962,14 +1020,14 @@ ${header()}
   <section class="section surface" id="how">
     <div class="wrap">
       <div class="section-head">
-        <h2>How the daily challenge works</h2>
-        <p>No sign-up, no download, no reminder email — just one question waiting when you open the page.</p>
+        <h2 data-i18n="daily.how.title">${T("daily.how.title")}</h2>
+        <p data-i18n="daily.how.body">${T("daily.how.body")}</p>
       </div>
       <div class="cards">
-        <div class="card"><div class="chip-row"><span class="chip chip-level">01</span></div><h3>Same question for everyone</h3><p>The sentence is chosen from today's date, not at random, so two learners comparing results answered the identical question.</p></div>
-        <div class="card"><div class="chip-row"><span class="chip chip-level">02</span></div><h3>Fifteen seconds, one shot</h3><p>A battle-length clock, then the answer and the reason why. Running out of time still counts as showing up.</p></div>
-        <div class="card"><div class="chip-row"><span class="chip chip-level">03</span></div><h3>Your streak stays on your device</h3><p>Days played, current streak, best streak and today's time live in your browser. No account, nothing to sign up for.</p></div>
-        <div class="card"><div class="chip-row"><span class="chip chip-level">04</span></div><h3>One tap to share</h3><p>Copy a Wordle-style line — challenge number, your time, your streak — and drop it anywhere your Korean friends are.</p></div>
+        <div class="card"><div class="chip-row"><span class="chip chip-level">01</span></div><h3 data-i18n="daily.how.1.title">${T("daily.how.1.title")}</h3><p data-i18n="daily.how.1.body">${T("daily.how.1.body")}</p></div>
+        <div class="card"><div class="chip-row"><span class="chip chip-level">02</span></div><h3 data-i18n="daily.how.2.title">${T("daily.how.2.title")}</h3><p data-i18n="daily.how.2.body">${T("daily.how.2.body")}</p></div>
+        <div class="card"><div class="chip-row"><span class="chip chip-level">03</span></div><h3 data-i18n="daily.how.3.title">${T("daily.how.3.title")}</h3><p data-i18n="daily.how.3.body">${T("daily.how.3.body")}</p></div>
+        <div class="card"><div class="chip-row"><span class="chip chip-level">04</span></div><h3 data-i18n="daily.how.4.title">${T("daily.how.4.title")}</h3><p data-i18n="daily.how.4.body">${T("daily.how.4.body")}</p></div>
       </div>
     </div>
   </section>
@@ -977,18 +1035,18 @@ ${header()}
   <section class="section" id="faq">
     <div class="narrow">
       <div class="prose">
-        <h2>Questions learners ask</h2>
+        <h2 data-i18n="daily.faq.title">${T("daily.faq.title")}</h2>
         <div class="faq">
 ${dailyFaq
   .map(
     (item) => `          <details>
-            <summary>${esc(item.q)}</summary>
-            <div class="answer">${esc(item.a)}</div>
+            <summary data-i18n="${item.qKey}">${T(item.qKey)}</summary>
+            <div class="answer" data-i18n="${item.aKey}">${T(item.aKey)}</div>
           </details>`
   )
   .join("\n")}
         </div>
-        <p style="margin-top:30px"><a class="btn btn-ghost" href="${rel("/level-test/")}">Take the 5-question level test</a> <a class="btn btn-ghost" href="${rel("/#lessons")}">Browse the lessons</a></p>
+        <p style="margin-top:30px"><a class="btn btn-ghost" href="${rel("/level-test/")}" data-i18n="daily.btnLevelTest">${T("daily.btnLevelTest")}</a> <a class="btn btn-ghost" href="${rel("/#lessons")}" data-i18n="daily.btnLessons">${T("daily.btnLessons")}</a></p>
       </div>
     </div>
   </section>
@@ -1003,12 +1061,15 @@ ${footer()}
 
 function render404() {
   return `<!doctype html>
-<html lang="en">
+<html lang="en" translate="no" data-lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google" content="notranslate">
 <title>Page not found | ${esc(site.name)}</title>
 <meta name="robots" content="noindex">
+<script>window.BLI18N_VARS=${i18nVarsJson()}</script>
+<script src="${rel("/i18n.js")}?v=${I18N_V}" defer></script>
 <link rel="stylesheet" href="${rel("/styles.css")}?v=${STYLE_V}">
 </head>
 <body>
@@ -1016,9 +1077,9 @@ ${header()}
 <main id="main">
   <div class="narrow" style="padding:80px 0 60px">
     <span class="eyebrow">404</span>
-    <h1 style="font-size:clamp(1.8rem,4vw,2.6rem);letter-spacing:-.03em;margin:8px 0 14px">That lesson moved or never existed.</h1>
-    <p style="color:var(--muted);max-width:52ch">All ten lessons are listed on the home page — start there, or jump straight into a Korean quiz.</p>
-    <p style="margin-top:26px"><a class="btn" href="${rel("/")}">See all lessons</a></p>
+    <h1 data-i18n="index.notFound.title" style="font-size:clamp(1.8rem,4vw,2.6rem);letter-spacing:-.03em;margin:8px 0 14px">${T("index.notFound.title")}</h1>
+    <p style="color:var(--muted);max-width:52ch" data-i18n="index.notFound.body">${T("index.notFound.body")}</p>
+    <p style="margin-top:26px"><a class="btn" href="${rel("/")}" data-i18n="index.notFound.cta">${T("index.notFound.cta")}</a></p>
   </div>
 </main>
 ${footer()}
@@ -1069,6 +1130,7 @@ await writeFile(path.join(DIST, "sitemap.xml"), renderSitemap());
 await writeFile(path.join(DIST, "robots.txt"), robots);
 await writeFile(path.join(DIST, "404.html"), render404());
 await writeFile(path.join(DIST, ".nojekyll"), "");
+await writeFile(path.join(DIST, "i18n.js"), i18nBundle);
 
 // assets
 const publicDir = path.join(ROOT, "public");

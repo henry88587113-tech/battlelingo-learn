@@ -227,8 +227,129 @@ for (const lesson of lessons) {
 }
 
 // supporting files
-for (const file of ["sitemap.xml", "robots.txt", "404.html", ".nojekyll", "styles.css", "app.js", "favicon.svg", "og.png", "level-test.css", "level-test.js", "daily.css", "daily.js", "google13864eac9ac9738f.html"]) {
+for (const file of ["sitemap.xml", "robots.txt", "404.html", ".nojekyll", "styles.css", "app.js", "favicon.svg", "og.png", "level-test.css", "level-test.js", "daily.css", "daily.js", "i18n.js", "google13864eac9ac9738f.html"]) {
   if (!(await exists(path.join(DIST, file)))) fail(`missing dist/${file}`);
+}
+
+/* ---------------------------------------------------------------- i18n */
+// Every language has to carry the full interface: a missing key would silently
+// fall back to English, which is exactly the half-translated page we must not ship.
+const localeOrder = JSON.parse(await readFile(path.join(ROOT, "data/i18n/locales.json"), "utf8"));
+const localeData = new Map();
+for (const code of localeOrder.order) {
+  const file = path.join(ROOT, "data/i18n", `${code}.json`);
+  if (!(await exists(file))) {
+    fail(`i18n: data/i18n/${code}.json is missing`);
+    continue;
+  }
+  localeData.set(code, JSON.parse(await readFile(file, "utf8")));
+}
+const en = localeData.get("en");
+if (!en) fail("i18n: English dictionary missing");
+else {
+  const enKeys = Object.keys(en.ui || {});
+  for (const [code, data] of localeData) {
+    const keys = new Set(Object.keys(data.ui || {}));
+    const missing = enKeys.filter((key) => !keys.has(key));
+    const extra = [...keys].filter((key) => !enKeys.includes(key));
+    if (missing.length) fail(`i18n/${code}: ${missing.length} missing key(s): ${missing.slice(0, 6).join(", ")}`);
+    if (extra.length) fail(`i18n/${code}: ${extra.length} unknown key(s): ${extra.slice(0, 6).join(", ")}`);
+    for (const key of enKeys) {
+      if (typeof data.ui[key] !== "string" || !data.ui[key].trim()) fail(`i18n/${code}: "${key}" is empty`);
+    }
+    if (code !== "en") {
+      // the same markup hooks as the English text, or the page breaks when swapped
+      for (const key of enKeys) {
+        const want = (en.ui[key].match(/<(\w+)/g) || []).join(",");
+        const got = (data.ui[key].match(/<(\w+)/g) || []).join(",");
+        if (want !== got) fail(`i18n/${code}: "${key}" markup differs from English (${want || "none"} vs ${got || "none"})`);
+      }
+    }
+  }
+
+  // level-test translations must cover every rank and every question
+  const ltData = JSON.parse(await readFile(path.join(ROOT, "data/level-test.json"), "utf8"));
+  for (const [code, data] of localeData) {
+    if (code === "en") continue;
+    const tiers = (data.levelTest || {}).tiers || {};
+    const questions = (data.levelTest || {}).questions || {};
+    for (const tier of ltData.tiers) {
+      const copy = tiers[tier.id];
+      if (!copy) fail(`i18n/${code}: rank "${tier.id}" is not translated`);
+      else for (const field of ["title", "levelLabel", "tagline", "share"]) {
+        if (!copy[field]) fail(`i18n/${code}: rank "${tier.id}" has no ${field}`);
+      }
+    }
+    for (const question of ltData.questions) {
+      const copy = questions[question.id];
+      if (!copy) fail(`i18n/${code}: level-test question "${question.id}" is not translated`);
+      else {
+        for (const field of ["topic", "prompt", "explain"]) {
+          if (!copy[field]) fail(`i18n/${code}: question "${question.id}" has no ${field}`);
+        }
+        if (!Array.isArray(copy.whys) || copy.whys.length !== question.choices.length)
+          fail(`i18n/${code}: question "${question.id}" needs one reason per choice`);
+      }
+    }
+  }
+
+  // the runtime bundle the pages load
+  const bundle = await readFile(path.join(DIST, "i18n.js"), "utf8");
+  const payload = bundle.match(/^window\.BLI18N_DATA=(\{[\s\S]*?\});\n/);
+  if (!payload) fail("i18n.js: data payload missing");
+  else {
+    try {
+      const parsed = JSON.parse(payload[1]);
+      for (const code of localeOrder.order) {
+        if (!parsed.ui[code]) fail(`i18n.js: "${code}" is missing from the bundle`);
+      }
+      if (parsed.default !== localeOrder.default) fail("i18n.js: default language mismatch");
+    } catch (error) {
+      fail(`i18n.js: payload is not valid JSON (${error.message})`);
+    }
+  }
+
+  // every page must be hard-wired against browser auto-translation, carry the picker,
+  // and only use keys that exist
+  const pages = [
+    path.join(DIST, "index.html"),
+    path.join(DIST, "level-test", "index.html"),
+    path.join(DIST, "daily", "index.html"),
+    path.join(DIST, "404.html"),
+    ...lessons.map((lesson) => path.join(DIST, lesson.slug, "index.html")),
+  ];
+  for (const file of pages) {
+    const html = await readFile(file, "utf8");
+    const label = path.relative(DIST, file);
+    if (!/<html[^>]*translate="no"/.test(html)) fail(`${label}: <html> does not disable auto-translation`);
+    if (!html.includes('name="google" content="notranslate"')) fail(`${label}: missing the notranslate meta that stops Chrome's banner`);
+    if (!html.includes("data-lang-button")) fail(`${label}: language picker missing from the header`);
+    for (const code of localeOrder.order) {
+      if (!html.includes(`data-lang-option="${code}"`)) fail(`${label}: language option "${code}" missing`);
+    }
+    const used = [...html.matchAll(/data-i18n(?:-html|-attr)?="([^"]+)"/g)].flatMap((match) => match[1].split(",").map((part) => part.split(":").pop()));
+    for (const key of used) {
+      if (!enKeys.includes(key)) fail(`${label}: unknown i18n key "${key}"`);
+    }
+    for (const match of html.matchAll(/data-i18n-data="([^"]+)"/g)) {
+      const [section, id, field] = match[1].split(":");
+      const bucket = section === "levelTest" ? en.levelTest || {} : en.daily || {};
+      const table = section === "levelTest" ? (bucket.tiers || {})[id] || (bucket.questions || {})[id] : (bucket.questions || {})[id];
+      if (!table) fail(`${label}: data-i18n-data points at a missing record "${match[1]}"`);
+      else if (!table[field]) fail(`${label}: data-i18n-data field "${match[1]}" has no English value`);
+    }
+    if (!html.includes("i18n.js?v=")) fail(`${label}: i18n.js is not wired`);
+  }
+
+  // the Korean a learner studies is never machine-translated
+  for (const lesson of lessons) {
+    const html = await readFile(path.join(DIST, lesson.slug, "index.html"), "utf8");
+    const koSpans = [...html.matchAll(/<span class="ko"([^>]*)>/g)];
+    if (!koSpans.length) fail(`${lesson.slug}: no Korean example spans`);
+    for (const [, attrs] of koSpans) {
+      if (!attrs.includes('translate="no"')) fail(`${lesson.slug}: a Korean example is not protected from translation`);
+    }
+  }
 }
 
 // academy prototype (school template + owner console)
