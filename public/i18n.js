@@ -184,6 +184,19 @@
       document.addEventListener("keydown", function (event) {
         if (event.key === "Escape") closeMenu();
       });
+      menu.addEventListener("keydown", function (event) {
+        if (event.key !== "ArrowDown" && event.key !== "ArrowUp" && event.key !== "Home" && event.key !== "End") return;
+        var options = Array.prototype.slice.call(menu.querySelectorAll("[data-lang-option]"));
+        if (!options.length) return;
+        var at = options.indexOf(document.activeElement);
+        var next = at;
+        if (event.key === "ArrowDown") next = at < 0 ? 0 : (at + 1) % options.length;
+        if (event.key === "ArrowUp") next = at < 0 ? options.length - 1 : (at - 1 + options.length) % options.length;
+        if (event.key === "Home") next = 0;
+        if (event.key === "End") next = options.length - 1;
+        event.preventDefault();
+        options[next].focus({ preventScroll: true });
+      });
     }
     var select = document.querySelector("[data-lang-select]");
     if (select) {
