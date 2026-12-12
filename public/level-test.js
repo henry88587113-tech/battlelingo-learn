@@ -844,10 +844,19 @@
   }
   paintBeat();
 
+  /* the sample card in the intro repeats the rank's Korean name only when it differs */
+  function paintMock() {
+    var title = document.querySelector(".lt-mock-rank");
+    var ko = document.querySelector(".lt-mock-ko");
+    if (title && ko) ko.hidden = title.textContent.trim() === ko.textContent.trim();
+  }
+  paintMock();
+
   /* a language switch redraws everything this file wrote */
   document.addEventListener("bl:lang", function () {
     if (state.step === "quiz") paintQuestion();
     if (state.step === "result") paintResult();
     paintBeat();
+    paintMock();
   });
 })();

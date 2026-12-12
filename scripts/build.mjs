@@ -228,7 +228,7 @@ function footer() {
         <a href="${esc(site.repoUrl)}" rel="noopener" data-i18n="footer.source">${T("footer.source")}</a>
       </nav>
     </div>
-    <p class="legal" data-i18n="footer.legal">${T("footer.legal")}</p>
+    <p class="legal" data-i18n="footer.legal">${T("footer.legal", { date: site.updated })}</p>
   </div>
 </footer>
 <script src="${rel("/app.js")}?v=${SCRIPT_V}" defer></script>

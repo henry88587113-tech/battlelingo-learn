@@ -24,6 +24,10 @@
 
 * { box-sizing: border-box; }
 
+/* Korean breaks between words, not inside one; Japanese and Chinese keep their own rules */
+:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
+:lang(ja), :lang(zh), :lang(zh-Hans) { line-break: strict; }
+
 [hidden] { display: none !important; }
 
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }

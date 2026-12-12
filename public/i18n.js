@@ -49,9 +49,11 @@
   }
 
   function fill(text, vars) {
-    if (!vars) return text;
+    // page-wide numbers and URLs come from BLI18N_VARS, element values from data-i18n-vars
+    var scope = vars ? Object.assign({}, window.BLI18N_VARS || {}, vars) : window.BLI18N_VARS;
+    if (!scope) return text;
     return String(text).replace(/\{(\w+)\}/g, function (match, name) {
-      return vars[name] === undefined || vars[name] === null ? match : String(vars[name]);
+      return scope[name] === undefined || scope[name] === null ? match : String(scope[name]);
     });
   }
 

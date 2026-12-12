@@ -339,6 +339,9 @@ else {
       else if (!table[field]) fail(`${label}: data-i18n-data field "${match[1]}" has no English value`);
     }
     if (!html.includes("i18n.js?v=")) fail(`${label}: i18n.js is not wired`);
+    for (const leftover of ["{date}", "{n}"]) {
+      if (html.includes(leftover)) fail(`${label}: placeholder ${leftover} was rendered as text`);
+    }
   }
 
   // the Korean a learner studies is never machine-translated
