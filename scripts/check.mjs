@@ -388,6 +388,112 @@ for (const lesson of lessons) {
   if (!sitemap.includes(`${site.baseUrl}/${lesson.slug}/`)) fail(`sitemap missing ${lesson.slug}`);
 }
 
+/* ------------------------------------------------------- generated daily SEO pages */
+// One quiz page per date under /daily/, one Korean column per date under /academy/,
+// written by scripts/generate-daily-quiz.mjs and scripts/generate-academy-columns.mjs.
+// They are validated here so a broken page can never reach GitHub Pages.
+
+async function checkSeoPage(file, { track, date, hub = false }) {
+  const html = await readFile(file, "utf8");
+  const label = path.relative(DIST, file).replace(/\\/g, "/");
+
+  if (count(html, "<title>") !== 1) fail(`${label}: expected exactly one <title>`);
+  if (count(html, "<h1") !== 1) fail(`${label}: expected exactly one <h1>, found ${count(html, "<h1")}`);
+  if (!html.includes('rel="canonical"')) fail(`${label}: missing canonical`);
+  if (!html.includes(`rel="canonical" href="${site.baseUrl}/`)) fail(`${label}: canonical is not on ${site.baseUrl}`);
+  if (date && !html.includes(`rel="canonical" href="${site.baseUrl}/${track === "quiz" ? "daily" : "academy"}/${date}.html"`))
+    fail(`${label}: canonical does not point at this page`);
+  if (!html.includes('property="og:title"')) fail(`${label}: missing og:title`);
+  if (!html.includes('property="og:description"')) fail(`${label}: missing og:description`);
+  if (!html.includes('name="viewport"')) fail(`${label}: missing viewport meta`);
+
+  const description = (html.match(/<meta name="description" content="([^"]*)"/) || [])[1] || "";
+  if (!description) fail(`${label}: missing meta description`);
+  if (description.length > 160) fail(`${label}: meta description is ${description.length} chars (max 160)`);
+  const title = textOf(html, "title");
+  if (title.length > 70) fail(`${label}: <title> is ${title.length} chars (aim for <= 70)`);
+
+  const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+  if (!blocks.length) fail(`${label}: no JSON-LD`);
+  const types = new Set();
+  for (const [, body] of blocks) {
+    let data;
+    try {
+      data = JSON.parse(body);
+    } catch (error) {
+      fail(`${label}: invalid JSON-LD (${error.message})`);
+      continue;
+    }
+    const graph = data["@graph"] || [data];
+    for (const node of graph) {
+      if (!node["@type"]) fail(`${label}: JSON-LD node without @type`);
+      else types.add(node["@type"]);
+    }
+  }
+  if (track === "quiz" && !hub) {
+    if (!types.has("Quiz")) fail(`${label}: JSON-LD has no Quiz`);
+    if (!types.has("LearningResource")) fail(`${label}: JSON-LD has no LearningResource`);
+    const cards = count(html, "data-q data-answer=");
+    if (cards !== 3) fail(`${label}: expected 3 questions, found ${cards}`);
+    if (count(html, 'data-correct="true"') !== 3) fail(`${label}: expected exactly 3 correct answers`);
+    if (count(html, 'class="opt" data-opt') !== 12) fail(`${label}: expected 12 answer buttons, found ${count(html, 'class="opt" data-opt')}`);
+    if (!html.includes('aria-live="polite"')) fail(`${label}: quiz feedback lacks aria-live`);
+    if (!html.includes(site.ctaUrl.split("?")[0])) fail(`${label}: CTA to battlelingo.com missing`);
+  } else if (track === "quiz" && hub) {
+    if (!types.has("CollectionPage")) fail(`${label}: JSON-LD has no CollectionPage`);
+  } else if (!hub) {
+    if (!types.has("BlogPosting")) fail(`${label}: JSON-LD has no BlogPosting`);
+    if (!types.has("FAQPage")) fail(`${label}: JSON-LD has no FAQPage`);
+    if (!html.includes("data-blog-copy")) fail(`${label}: 네이버 블로그 복사 버튼 missing`);
+    if (!html.includes('lang="ko"')) fail(`${label}: page is not marked as Korean`);
+    if (!html.includes("younggo-academy/sales")) fail(`${label}: PlayOn/Younggo CTA missing`);
+  }
+
+  // internal links and assets resolve
+  for (const [, href] of html.matchAll(/href="([^"]+)"/g)) {
+    if (!href.startsWith("/")) continue;
+    const hashless = href.split("#")[0].split("?")[0] || "/";
+    if (!hashless.startsWith(base)) {
+      fail(`${label}: internal link outside base path: ${href}`);
+      continue;
+    }
+    const relPath = hashless.slice(base.length) || "/";
+    const target = relPath.endsWith("/") ? path.join(DIST, relPath, "index.html") : path.join(DIST, relPath);
+    if (!(await exists(target))) fail(`${label}: broken internal link ${href}`);
+  }
+  for (const [, src] of html.matchAll(/(?:src|href)="(\/[^"?]*\.(?:css|js|svg|png))[^"]*"/g)) {
+    const target = path.join(DIST, src.slice(base.length));
+    if (!(await exists(target))) fail(`${label}: missing asset ${src}`);
+  }
+
+  if (html.includes("undefined") || html.includes("[object Object]")) fail(`${label}: template leaked "undefined"`);
+}
+
+const quizDir = path.join(DIST, "daily");
+const quizDates = (await readdir(quizDir)).filter((name) => /^\d{4}-\d{2}-\d{2}\.html$/.test(name)).map((n) => n.slice(0, -5)).sort();
+for (const date of quizDates) await checkSeoPage(path.join(quizDir, `${date}.html`), { track: "quiz", date });
+if (!quizDates.length) fail("no generated daily quiz pages in dist/daily/");
+if (!(await exists(path.join(DIST, "daily", "archive", "index.html")))) fail("missing dist/daily/archive/index.html");
+else await checkSeoPage(path.join(DIST, "daily", "archive", "index.html"), { track: "quiz", hub: true });
+if (!sitemap.includes(`${site.baseUrl}/daily/${quizDates[0]}.html`)) fail("sitemap missing the daily quiz pages");
+if (!sitemap.includes(`${site.baseUrl}/daily/archive/`)) fail("sitemap missing the daily quiz archive");
+
+const columnDir = path.join(DIST, "academy");
+const columnDates = (await readdir(columnDir)).filter((name) => /^\d{4}-\d{2}-\d{2}\.html$/.test(name)).map((n) => n.slice(0, -5)).sort();
+for (const date of columnDates) await checkSeoPage(path.join(columnDir, `${date}.html`), { track: "column", date });
+if (!columnDates.length) fail("no generated academy columns in dist/academy/");
+if (!(await exists(path.join(DIST, "academy", "columns", "index.html")))) fail("missing dist/academy/columns/index.html");
+else await checkSeoPage(path.join(DIST, "academy", "columns", "index.html"), { track: "column", hub: true });
+if (!sitemap.includes(`${site.baseUrl}/academy/${columnDates[0]}.html`)) fail("sitemap missing the academy columns");
+if (!sitemap.includes(`${site.baseUrl}/academy/columns/`)) fail("sitemap missing the academy column hub");
+
+// the two hubs must be reachable from the site itself, not only from the sitemap
+{
+  const home = await readFile(path.join(DIST, "index.html"), "utf8");
+  if (!home.includes(`${base}/daily/archive/`)) fail("index: no link to the daily quiz archive");
+  if (!home.includes(`${base}/academy/columns/`)) fail("index: no link to the academy column hub");
+}
+
 const slugs = new Set(lessons.map((l) => l.slug));
 if (slugs.size !== lessons.length) fail("duplicate lesson slugs");
 for (const lesson of lessons) {
@@ -397,7 +503,7 @@ for (const lesson of lessons) {
 }
 
 const distEntries = await readdir(DIST);
-console.log(`Checked ${lessons.length} lesson pages + index + daily + level test (dist entries: ${distEntries.length})`);
+console.log(`Checked ${lessons.length} lesson pages + index + daily + level test + ${quizDates.length} quiz pages + ${columnDates.length} academy columns (dist entries: ${distEntries.length})`);
 
 if (problems.length) {
   console.error(`\n${problems.length} problem(s):`);

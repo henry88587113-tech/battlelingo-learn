@@ -20,7 +20,9 @@ cd "$tmp"
 git init -q -b gh-pages
 git add -A
 git -c user.name="BattleLingo Learn" -c user.email="noreply@battlelingo.com" commit -q -m "Publish site $(date -u +%Y-%m-%dT%H:%MZ)"
-git remote add origin "$(git -C "$root" remote get-url origin)"
+# PUBLISH_REMOTE lets CI push with its own token URL; a local run keeps origin.
+remote="${PUBLISH_REMOTE:-$(git -C "$root" remote get-url origin)}"
+git remote add origin "$remote"
 git push -f origin gh-pages
 
 echo "→ pushed gh-pages. GitHub Pages rebuilds in about a minute."
