@@ -328,7 +328,8 @@ ${footer("ko")}
 
 export function renderColumnArchive(dates, { today = seoulToday() } = {}) {
   const canonical = abs("/academy/columns/");
-  const latest = dates.filter((d) => d <= today).slice(-1)[0] || dates[dates.length - 1];
+  const listed = dates.filter((d) => d <= today);
+  const latest = listed.slice(-1)[0] || dates[dates.length - 1];
   const title = "영어학원 운영 칼럼 — 원장님이 매일 읽는 실무 글";
   const description = "초등·중등 영어학원 운영에 바로 쓰는 실무 칼럼. 원생 이탈 방지, 학부모 상담, 숙제·결석 관리, AI 수업 도입까지 매일 한 편씩 올라옵니다.";
   const graph = [
@@ -340,7 +341,7 @@ export function renderColumnArchive(dates, { today = seoulToday() } = {}) {
       description,
       inLanguage: "ko",
       isPartOf: { "@id": `${abs("/")}#website` },
-      hasPart: dates.slice(-30).map((d) => ({ "@type": "BlogPosting", headline: columnFor(d).title, url: abs(`/academy/${d}.html`), datePublished: d })),
+      hasPart: listed.slice(-30).map((d) => ({ "@type": "BlogPosting", headline: columnFor(d).title, url: abs(`/academy/${d}.html`), datePublished: d })),
     },
     siteNode(),
     breadcrumbNode([
@@ -352,7 +353,7 @@ export function renderColumnArchive(dates, { today = seoulToday() } = {}) {
 <main id="main">
   <div class="narrow">
     <section class="hero">
-      <span class="kicker"><span class="dot"></span>학원 운영 칼럼 · ${dates.length}편</span>
+      <span class="kicker"><span class="dot"></span>학원 운영 칼럼 · ${listed.length}편</span>
       <h1>영어학원 운영 칼럼</h1>
       <p class="lede">초등·중등 영어학원 원장님이 매일 아침 읽는 실무 글입니다. 원생 이탈, 학부모 상담, 숙제·결석 관리, AI 수업 도입처럼 오늘 바로 쓸 수 있는 것만 다룹니다.</p>
       <p style="margin:18px 0 0"><a class="btn" href="${rel(`/academy/${latest}.html`)}">오늘의 칼럼 읽기 (${esc(formatKo(latest))}) →</a></p>
@@ -361,7 +362,7 @@ export function renderColumnArchive(dates, { today = seoulToday() } = {}) {
     <section class="section">
       <h2 style="font-size:1.15rem">전체 칼럼</h2>
       <ul class="datelist">
-${[...dates].reverse().map((d) => `        <li><a href="${rel(`/academy/${d}.html`)}"><span class="d">${esc(d.slice(5))}</span><span class="t">${esc(columnFor(d).title)}${d === today ? " · 오늘" : ""}</span></a></li>`).join("\n")}
+${[...listed].reverse().map((d) => `        <li><a href="${rel(`/academy/${d}.html`)}"><span class="d">${esc(d.slice(5))}</span><span class="t">${esc(columnFor(d).title)}${d === today ? " · 오늘" : ""}</span></a></li>`).join("\n")}
       </ul>
       <div class="cta-grid" style="margin-top:26px">
 ${ctaCards().map((c) => `        <a class="cta" href="${esc(c.href)}" rel="noopener"><p class="t">${esc(c.t)}</p><p class="d">${esc(c.d)}</p><span class="go">${esc(c.go)}</span></a>`).join("\n")}

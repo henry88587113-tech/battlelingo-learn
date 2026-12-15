@@ -449,7 +449,13 @@ const QUIZ_JS = `
 `;
 
 function recentList(dates, current, limit = 8) {
-  const others = dates.filter((d) => d !== current).slice(-limit).reverse();
+  // Only days that have already happened: a page for tomorrow exists (it is
+  // pre-generated), but it is not "recent" and would confuse the reader.
+  const today = seoulToday();
+  const others = dates
+    .filter((d) => d !== current && d <= today)
+    .slice(-limit)
+    .reverse();
   if (!others.length) return "";
   return `<h2 style="font-size:1.1rem;margin:26px 0 0">Recent daily quizzes</h2>
 <ul class="datelist">
@@ -581,7 +587,11 @@ ${footer("en")}
 
 export function renderQuizArchive(dates, { today = seoulToday() } = {}) {
   const canonical = abs("/daily/archive/");
-  const latest = dates[dates.length - 1];
+  // Pages for the coming days are generated ahead so a missed run never leaves a gap,
+  // but the archive only lists days that have arrived.
+  const past = dates.filter((d) => d <= today);
+  const listed = past.length ? past : dates;
+  const latest = listed[listed.length - 1];
   const title = "Daily Korean quiz archive — every day's three questions";
   const description = `${dates.length} daily Korean quizzes, one page per day: particles, numbers, phrases and a note on every answer. Pick any date and practise in the page.`;
   const graph = [
@@ -593,7 +603,7 @@ export function renderQuizArchive(dates, { today = seoulToday() } = {}) {
       description: truncate(description, 155),
       inLanguage: "en",
       isPartOf: { "@id": `${abs("/")}#website` },
-      hasPart: dates.slice(-30).map((d) => ({ "@type": "Quiz", name: `Korean quiz for ${formatEn(d)}`, url: abs(`/daily/${d}.html`) })),
+      hasPart: listed.slice(-30).map((d) => ({ "@type": "Quiz", name: `Korean quiz for ${formatEn(d)}`, url: abs(`/daily/${d}.html`) })),
     },
     siteNode(),
     breadcrumbNode([
@@ -605,7 +615,7 @@ export function renderQuizArchive(dates, { today = seoulToday() } = {}) {
 <main id="main">
   <div class="narrow">
     <section class="hero">
-      <span class="kicker"><span class="dot"></span>Archive · ${dates.length} days</span>
+      <span class="kicker"><span class="dot"></span>Archive · ${listed.length} days</span>
       <h1>Daily Korean quiz archive</h1>
       <p class="lede">One page per day, three questions each. Every page stays up, so you can practise today's set or catch up on the ones you missed.</p>
       <p style="margin:18px 0 0"><a class="btn" href="${rel(`/daily/${latest}.html`)}">Take today's quiz (${esc(formatEn(latest))}) →</a></p>
@@ -614,7 +624,7 @@ export function renderQuizArchive(dates, { today = seoulToday() } = {}) {
     <section class="section">
       <h2 style="font-size:1.15rem">All dates</h2>
       <ul class="datelist">
-${[...dates].reverse().map((d) => `        <li><a href="${rel(`/daily/${d}.html`)}"><span class="d">${esc(d)}</span><span class="t">${esc(formatEnLong(d))}${d === today ? " · today" : ""}</span></a></li>`).join("\n")}
+${[...listed].reverse().map((d) => `        <li><a href="${rel(`/daily/${d}.html`)}"><span class="d">${esc(d)}</span><span class="t">${esc(formatEnLong(d))}${d === today ? " · today" : ""}</span></a></li>`).join("\n")}
       </ul>
       <div class="pager"><a href="${rel("/daily/")}">The 15-second daily challenge →</a><a href="${rel("/academy/columns/")}">원장님 칼럼 →</a></div>
     </section>
