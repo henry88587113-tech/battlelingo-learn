@@ -109,10 +109,10 @@ async function checkPage(file, { expectH1, expectQuiz }) {
 await checkPage(path.join(DIST, "index.html"), { expectQuiz: false });
 
 /* ---------------------------------------------------------------- landing pages */
-// Three localized entrances (/ja/, /vi/, /zh/) that send search visitors into the game app.
+// Four localized entrances (/ja/, /vi/, /id/, /zh/) that send search visitors into the game app.
 const landingData = JSON.parse(await readFile(path.join(ROOT, "data/landing.json"), "utf8"));
 const landingCodes = landingData.order || [];
-if (landingCodes.join(",") !== "ja,vi,zh") fail(`landing: unexpected language order "${landingCodes.join(",")}"`);
+if (landingCodes.join(",") !== "ja,vi,id,zh") fail(`landing: unexpected language order "${landingCodes.join(",")}"`);
 const expectedAlternates = [
   ...landingCodes.map((code) => ({ hreflang: landingData.pages[code].hreflang, href: `${site.baseUrl}/${code}/` })),
   { hreflang: "en", href: `${site.baseUrl}/` },

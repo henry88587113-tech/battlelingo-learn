@@ -26,7 +26,7 @@ const site = JSON.parse(await readFile(path.join(ROOT, "data/site.json"), "utf8"
 const { lessons } = JSON.parse(await readFile(path.join(ROOT, "data/lessons.json"), "utf8"));
 const levelTestData = JSON.parse(await readFile(path.join(ROOT, "data/level-test.json"), "utf8"));
 const dailyData = JSON.parse(await readFile(path.join(ROOT, "data/daily-questions.json"), "utf8"));
-// Localized landing pages (/ja/, /vi/, /zh/) that send international visitors into the game app.
+// Localized landing pages (/ja/, /vi/, /id/, /zh/) that send international visitors into the game app.
 const landingData = JSON.parse(await readFile(path.join(ROOT, "data/landing.json"), "utf8"));
 
 const BASE = site.basePath || "";
@@ -234,6 +234,7 @@ function footer() {
         <a href="${rel("/level-test/")}" data-i18n="footer.levelTest">${T("footer.levelTest")}</a>
         <a href="${rel("/ja/")}" hreflang="ja" lang="ja">日本語</a>
         <a href="${rel("/vi/")}" hreflang="vi" lang="vi">Tiếng Việt</a>
+        <a href="${rel("/id/")}" hreflang="id" lang="id">Bahasa Indonesia</a>
         <a href="${rel("/zh/")}" hreflang="zh-Hans" lang="zh-Hans">简体中文</a>
         <a href="${esc(site.mainSite)}" rel="noopener">battlelingo.com</a>
         <a href="${esc(site.playUrl)}" rel="noopener" data-i18n="footer.play">${T("footer.play")}</a>
@@ -1099,12 +1100,12 @@ ${footer()}
 }
 
 /* ------------------------------------------------------------ landing pages */
-// Three localized entrances (/ja/, /vi/, /zh/) for search visitors from Japan, Vietnam and
-// China. Each one is a single static page in its own language, light and mobile-first, with
-// hreflang alternates and buttons straight into the game app (battlelingo-app).
+// Four localized entrances (/ja/, /vi/, /id/, /zh/) for search visitors from Japan, Vietnam,
+// Indonesia and China. Each one is a single static page in its own language, light and
+// mobile-first, with hreflang alternates and buttons straight into the game app (battlelingo-app).
 
 const LANDING_ORDER = landingData.order;
-const LANDING_SKIP = { ja: "本文へスキップ", vi: "Chuyển đến nội dung", zh: "跳到正文内容" };
+const LANDING_SKIP = { ja: "本文へスキップ", vi: "Chuyển đến nội dung", id: "Lewati ke konten", zh: "跳到正文内容" };
 
 function landingAlternates() {
   return [
@@ -1470,7 +1471,7 @@ for (const [i, lesson] of lessons.entries()) {
   await mkdir(dir, { recursive: true });
   await writeFile(path.join(dir, "index.html"), renderLesson(lesson, i));
 }
-// Localized landing pages: /ja/, /vi/, /zh/
+// Localized landing pages: /ja/, /vi/, /id/, /zh/
 for (const code of LANDING_ORDER) {
   const dir = path.join(DIST, code);
   await mkdir(dir, { recursive: true });

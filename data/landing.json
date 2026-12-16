@@ -2,7 +2,7 @@
   "updated": "2026-12-16",
   "appUrl": "https://henry88587113-tech.github.io/battlelingo-app/",
   "escapeUrl": "https://henry88587113-tech.github.io/battlelingo-app/escape",
-  "order": ["ja", "vi", "zh"],
+  "order": ["ja", "vi", "id", "zh"],
   "pages": {
     "ja": {
       "code": "ja",
@@ -311,6 +311,109 @@
         "escape": "密室逃脱",
         "mainSite": "battlelingo.com",
         "legal": "BattleLingo — 韩语学习游戏。最后更新 {date}。"
+      }
+    },
+    "id": {
+      "code": "id",
+      "htmlLang": "id",
+      "hreflang": "id",
+      "ogLocale": "id_ID",
+      "label": "Bahasa Indonesia",
+      "shortLabel": "ID",
+      "title": "Game belajar bahasa Korea gratis — BattleLingo",
+      "description": "Game belajar bahasa Korea gratis BattleLingo: duel 1v1–3v3, estafet 5 game, 8 mini-game, escape room 25 soal, dan latihan TOPIK I·II. Main langsung di browser.",
+      "keywords": "game bahasa korea, belajar bahasa korea, game belajar bahasa korea gratis, game ketik hangul, kuis bahasa korea, battle online, escape room online, latihan topik",
+      "nav": { "langAria": "Pilih bahasa", "play": "Main" },
+      "hero": {
+        "kicker": "Arena belajar bahasa Korea · Gratis · Tanpa daftar",
+        "h1Html": "Belajar bahasa Korea, <em>lewat game</em>.",
+        "lede": "8 jenis battle bahasa Korea — mengetik, urutan kata, menyimak, isi rumpang — plus duel 1v1, 2v2, 3v3 dan estafet 5 game. Ada juga labirin escape room 25 soal untuk tim 3v3 dan latihan TOPIK I·II. Main gratis langsung di HP atau PC.",
+        "primary": "Main gratis sekarang",
+        "secondary": "Coba escape room",
+        "note": "Gratis · bisa dicoba tanpa daftar · tanpa unduh",
+        "badges": ["100% gratis", "8 jenis battle", "Estafet 5 game", "Escape room 3v3", "Latihan TOPIK"],
+        "quiz": {
+          "kicker": "Kuis kilat bahasa Korea",
+          "time": "15 detik",
+          "question": "Apa arti 「감사합니다」?",
+          "options": ["Terima kasih", "Selamat pagi", "Sampai jumpa", "Maaf"],
+          "answer": 0,
+          "foot": "Di battle, kamu punya 15 detik untuk menjawab"
+        }
+      },
+      "features": {
+        "eyebrow": "Fitur",
+        "title": "Empat pilar belajar sambil bermain",
+        "sub": "Bukan sekadar membaca materi — game berbatas waktu membuatmu mengulang kosakata, tata bahasa, dan menyimak berkali-kali.",
+        "items": [
+          {
+            "icon": "🎮",
+            "title": "8 jenis battle bahasa Korea",
+            "body": "Mengetik, urutan kata, konjugasi kata kerja, isi rumpang, menyimak, dikte, kartu gambar, dan tiki-taka. Bisa bertanding 1v1, 2v2, atau 3v3."
+          },
+          {
+            "icon": "🔁",
+            "title": "Estafet 5 game bareng tim",
+            "body": "Pilih 5 dari 8 jenis game lalu bertanding berurutan. Skor tiap game dijumlahkan menjadi skor tim — format liga untuk pertandingan beregu."
+          },
+          {
+            "icon": "🗝️",
+            "title": "Escape room 3v3",
+            "body": "Labirin dan 25 soal yang sama, mulai bersamaan dalam tim 3v3 (6 orang). Buka kunci lewat pilihan ganda, mengetik, dan menyusun kalimat, lalu kabur dengan waktu tercepat."
+          },
+          {
+            "icon": "🤖",
+            "title": "Bot AI & pemandu AI",
+            "body": "Tanpa lawan pun kamu bisa berlatih 1v1 atau estafet 5 game melawan bot AI (3 tingkat). Bingung cara main? Tanya pemandu AI gratis kapan saja."
+          }
+        ]
+      },
+      "topik": {
+        "eyebrow": "Latihan TOPIK",
+        "title": "Latihan nyata TOPIK I·II",
+        "body": "Soal mengikuti format ujian asli, pilih levelmu lalu mulai. Asah kosakata, tata bahasa, membaca, dan menyimak dengan sensasi bermain game.",
+        "badges": ["TOPIK I", "TOPIK II", "Pilih level lalu mulai"]
+      },
+      "escape": {
+        "eyebrow": "Escape 25",
+        "title": "Escape room tim 3v3",
+        "body": "Ada 25 pintu berkunci tersembunyi di labirin. Buka dengan pilihan ganda, mengetik, dan menyusun kalimat; pintu bos butuh 3–5 jawaban benar berturut-turut. Peringkat ditentukan waktu kabur (hingga 1/1000 detik) dan jumlah pintu yang dilewati.",
+        "bullets": ["25 pintu berkunci", "Labirin dan soal yang sama untuk semua", "Tim 3v3 (6 orang)", "Waktu dihitung per 1/1000 detik"],
+        "cta": "Masuk ke escape room"
+      },
+      "steps": {
+        "eyebrow": "Cara main",
+        "title": "Mulai dalam 3 langkah",
+        "items": [
+          { "title": "Buka halamannya", "body": "Tanpa daftar, tanpa unduh. Tekan tombolnya dan layar game langsung terbuka." },
+          { "title": "Pilih game", "body": "Duel 1v1, estafet 5 game, escape room 3v3, atau latihan solo — pilih sesukamu." },
+          { "title": "Ajak teman", "body": "Cukup bagikan kode ruang 6 karakter. Bentuk tim, dan ikut turnamen juga bisa." }
+        ]
+      },
+      "faq": {
+        "eyebrow": "FAQ",
+        "title": "Pertanyaan yang sering diajukan",
+        "items": [
+          { "q": "Apakah benar-benar gratis?", "a": "Ya. Game, papan peringkat, dan pendaftaran turnamen semuanya gratis — tidak ada biaya pendaftaran atau langganan bulanan. Kalau ingin menyimpan skor, cukup login dengan akun gratis." },
+          { "q": "Apa bisa untuk pemula bahasa Korea?", "a": "Bisa. Ada latihan solo tingkat pemula, menengah, dan mahir, plus game dari huruf, kosakata, sampai tata bahasa dasar. Latihan TOPIK juga membantumu terbiasa dengan format ujian." },
+          { "q": "Bisa main di HP?", "a": "Bisa. Cukup lewat browser di HP, tablet, atau PC. Tambahkan ke layar utama agar bisa dipakai layar penuh seperti aplikasi." },
+          { "q": "Bisa main sendiri?", "a": "Bisa. Ada latihan solo 8 jenis game, duel 1v1 atau estafet 5 game melawan bot AI, dan mode latihan escape room untuk satu orang." },
+          { "q": "Bagaimana cara mulai escape room 3v3?", "a": "Di halaman escape room, pilih 「Buat ruang」, tentukan 3v3 (6 orang), lalu bagikan kode ruang 6 karakter ke temanmu. Semua pemain mulai bersamaan di labirin dan soal yang sama." }
+        ]
+      },
+      "ctaBand": {
+        "title": "Mulai battle bahasa Korea sekarang",
+        "body": "Gratis dan tanpa daftar. Kalau suka, login untuk menyimpan skormu.",
+        "primary": "Main gratis",
+        "secondary": "Coba escape room"
+      },
+      "footer": {
+        "tagline": "BattleLingo — arena belajar bahasa Korea sambil bermain.",
+        "learn": "Catatan tata bahasa Korea",
+        "app": "Main game",
+        "escape": "Escape room",
+        "mainSite": "battlelingo.com",
+        "legal": "BattleLingo — game belajar bahasa Korea. Terakhir diperbarui {date}."
       }
     }
   }
