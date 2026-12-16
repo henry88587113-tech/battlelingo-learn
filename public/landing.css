@@ -317,12 +317,13 @@ a:hover { color: var(--lp-brand-dark); }
 @media (max-width: 640px) {
   body { font-size: 16px; }
   .lp-wrap, .lp-wrap-sm { width: min(100% - 32px, 1080px); }
-  .lp-bar { min-height: 58px; gap: 8px; }
+  .lp-bar { min-height: 58px; gap: 6px; flex-wrap: wrap; row-gap: 2px; padding-top: 6px; padding-bottom: 6px; }
   .lp-brand small { display: none; }
   .lp-brand span { display: none; }
   .lp-brand { font-size: .98rem; }
-  .lp-lang { flex-wrap: nowrap; gap: 2px; }
-  .lp-lang a { font-size: .78rem; padding: 5px 7px; }
+  /* five language links (ja · vi · id · zh · en): wrap instead of pushing the page wider than the phone */
+  .lp-lang { flex: 1 1 auto; flex-wrap: wrap; justify-content: flex-end; gap: 2px; min-width: 0; }
+  .lp-lang a { font-size: .72rem; padding: 5px 5px; }
   .lp-head .lp-btn-sm { display: none; }
   .lp-actions .lp-btn { flex: 1 1 100%; }
   .lp-grid { grid-template-columns: minmax(0, 1fr); }
