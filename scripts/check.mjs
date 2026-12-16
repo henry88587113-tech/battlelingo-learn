@@ -213,6 +213,9 @@ for (const code of landingCodes) {
   for (const leftover of ["{date}", "{n}"]) {
     if (html.includes(leftover)) fail(`${label}: placeholder ${leftover} was rendered as text`);
   }
+  // The only Hangul allowed on a localized landing page is the Korean quiz word.
+  const strayHangul = html.replace(/감사합니다/g, "").match(/[\uac00-\ud7af]/g);
+  if (strayHangul) fail(`${label}: stray Korean text in ${code} copy (${strayHangul.length} chars)`);
 }
 // the English home page should advertise the localized pages too (footer links + hreflang)
 {
