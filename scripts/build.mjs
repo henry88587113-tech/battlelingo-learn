@@ -26,6 +26,8 @@ const site = JSON.parse(await readFile(path.join(ROOT, "data/site.json"), "utf8"
 const { lessons } = JSON.parse(await readFile(path.join(ROOT, "data/lessons.json"), "utf8"));
 const levelTestData = JSON.parse(await readFile(path.join(ROOT, "data/level-test.json"), "utf8"));
 const dailyData = JSON.parse(await readFile(path.join(ROOT, "data/daily-questions.json"), "utf8"));
+// Localized landing pages (/ja/, /vi/, /zh/) that send international visitors into the game app.
+const landingData = JSON.parse(await readFile(path.join(ROOT, "data/landing.json"), "utf8"));
 
 const BASE = site.basePath || "";
 
@@ -97,7 +99,8 @@ const SCRIPT_V = await assetVersion("app.js");
 const LT_STYLE_V = await assetVersion("level-test.css");
 const LT_SCRIPT_V = await assetVersion("level-test.js");
 const DAILY_STYLE_V = await assetVersion("daily.css");
-const DAILY_SCRIPT_V = await assetVersion("daily.js");                      // "/battlelingo-learn" on project pages, "" on a custom domain
+const DAILY_SCRIPT_V = await assetVersion("daily.js");
+const LANDING_STYLE_V = await assetVersion("landing.css");                      // "/battlelingo-learn" on project pages, "" on a custom domain
 const rel = (p) => `${BASE}${p}`;                      // in-site link
 const abs = (p) => `${site.baseUrl}${p}`;              // canonical / OG
 
@@ -145,7 +148,7 @@ const rankIcons = {
 
 /* ------------------------------------------------------------------ layout */
 
-function head({ title, description, canonical, og = {}, jsonld = [], css = [] }) {
+function head({ title, description, canonical, og = {}, jsonld = [], css = [], alternates = [] }) {
   const ogImage = abs("/og.png");
   return `<!doctype html>
 <html lang="en" translate="no" data-lang="en">
@@ -156,6 +159,7 @@ function head({ title, description, canonical, og = {}, jsonld = [], css = [] })
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${esc(canonical)}">
+${alternates.map((alt) => `<link rel="alternate" hreflang="${esc(alt.hreflang)}" href="${esc(alt.href)}">`).join("\n")}
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#0a0b0f">
 <meta property="og:type" content="${esc(og.type || "website")}">
@@ -228,6 +232,9 @@ function footer() {
         <a href="${rel("/daily/archive/")}">Daily quiz archive</a>
         <a href="${rel("/academy/columns/")}">원장님 칼럼</a>
         <a href="${rel("/level-test/")}" data-i18n="footer.levelTest">${T("footer.levelTest")}</a>
+        <a href="${rel("/ja/")}" hreflang="ja" lang="ja">日本語</a>
+        <a href="${rel("/vi/")}" hreflang="vi" lang="vi">Tiếng Việt</a>
+        <a href="${rel("/zh/")}" hreflang="zh-Hans" lang="zh-Hans">简体中文</a>
         <a href="${esc(site.mainSite)}" rel="noopener">battlelingo.com</a>
         <a href="${esc(site.playUrl)}" rel="noopener" data-i18n="footer.play">${T("footer.play")}</a>
         <a href="${esc(site.repoUrl)}" rel="noopener" data-i18n="footer.source">${T("footer.source")}</a>
@@ -506,7 +513,7 @@ function renderIndex() {
   const description =
     "Ten short Korean grammar lessons — particles, negation, polite endings and the pairs learners mix up most. Each one ends with a fifteen-second quiz.";
 
-  return `${head({ title: `${site.name} — ${site.tagline}`, description, canonical, jsonld: [structured] })}
+  return `${head({ title: `${site.name} — ${site.tagline}`, description, canonical, jsonld: [structured], alternates: landingAlternates() })}
 <body>
 ${header()}
 <main id="main">
@@ -1091,11 +1098,327 @@ ${footer()}
 `;
 }
 
+/* ------------------------------------------------------------ landing pages */
+// Three localized entrances (/ja/, /vi/, /zh/) for search visitors from Japan, Vietnam and
+// China. Each one is a single static page in its own language, light and mobile-first, with
+// hreflang alternates and buttons straight into the game app (battlelingo-app).
+
+const LANDING_ORDER = landingData.order;
+const LANDING_SKIP = { ja: "本文へスキップ", vi: "Chuyển đến nội dung", zh: "跳到正文内容" };
+
+function landingAlternates() {
+  return [
+    ...LANDING_ORDER.map((code) => ({ hreflang: landingData.pages[code].hreflang, href: abs(`/${code}/`) })),
+    { hreflang: "en", href: abs("/") },
+    { hreflang: "x-default", href: abs("/") },
+  ];
+}
+
+/** Link into the game app with the same UTM naming the rest of the site uses. */
+function appLink(page, content, escape = false) {
+  const url = new URL(escape ? landingData.escapeUrl : landingData.appUrl);
+  url.searchParams.set("utm_source", "seo_learn");
+  url.searchParams.set("utm_medium", "organic");
+  url.searchParams.set("utm_campaign", `multilang_${page.code}`);
+  url.searchParams.set("utm_content", content);
+  return url.toString();
+}
+
+function landingMark(suffix) {
+  return markSvg.replace('class="brand-mark"', 'class="lp-mark"').replace(/bg/g, `bg${suffix}`);
+}
+
+function renderLanding(page) {
+  const canonical = abs(`/${page.code}/`);
+  const alternates = landingAlternates();
+  const ogImage = abs("/og.png");
+  const appRoot = appLink(page, "play", false);
+  const appEscape = appLink(page, "escape", true);
+
+  const langLinks = [
+    ...LANDING_ORDER.map((code) => {
+      const p = landingData.pages[code];
+      const current = code === page.code ? ' aria-current="page"' : "";
+      return `<a href="${rel(`/${code}/`)}" lang="${esc(p.htmlLang)}" hreflang="${esc(p.hreflang)}"${current}>${esc(p.label)}</a>`;
+    }),
+    `<a href="${rel("/")}" lang="en" hreflang="en">English</a>`,
+  ].join("\n        ");
+
+  const structured = {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "Organization", "@id": `${site.mainSite}/#organization`, name: "BattleLingo", url: site.mainSite },
+      {
+        "@type": "WebSite",
+        "@id": `${abs("/")}#website`,
+        name: "BattleLingo",
+        url: abs("/"),
+        inLanguage: ["en", ...LANDING_ORDER.map((code) => landingData.pages[code].htmlLang)],
+      },
+      {
+        "@type": "WebPage",
+        "@id": `${canonical}#webpage`,
+        url: canonical,
+        name: page.title,
+        description: page.description,
+        inLanguage: page.htmlLang,
+        isPartOf: { "@id": `${abs("/")}#website` },
+        about: { "@id": `${landingData.appUrl}#app` },
+        primaryImageOfPage: ogImage,
+        breadcrumb: { "@id": `${canonical}#breadcrumb` },
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": `${landingData.appUrl}#app`,
+        name: "BattleLingo",
+        url: landingData.appUrl,
+        applicationCategory: "GameApplication",
+        operatingSystem: "Web browser",
+        inLanguage: page.htmlLang,
+        isAccessibleForFree: true,
+        description: page.description,
+        offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+        publisher: { "@id": `${site.mainSite}/#organization` },
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${canonical}#faq`,
+        inLanguage: page.htmlLang,
+        mainEntity: page.faq.items.map((item) => ({
+          "@type": "Question",
+          name: item.q,
+          acceptedAnswer: { "@type": "Answer", text: item.a },
+        })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${canonical}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "BattleLingo Learn", item: abs("/") },
+          { "@type": "ListItem", position: 2, name: page.title, item: canonical },
+        ],
+      },
+    ],
+  };
+
+  const quizOptions = page.hero.quiz.options
+    .map(
+      (opt, i) =>
+        `<li${i === page.hero.quiz.answer ? ' class="is-right"' : ""}><span class="key" aria-hidden="true">${"ABCD"[i]}</span>${esc(opt)}</li>`
+    )
+    .join("\n          ");
+
+  const featureCards = page.features.items
+    .map(
+      (item) => `<article class="lp-card">
+        <span class="lp-icon" aria-hidden="true">${esc(item.icon)}</span>
+        <h3>${esc(item.title)}</h3>
+        <p>${esc(item.body)}</p>
+      </article>`
+    )
+    .join("\n      ");
+
+  const steps = page.steps.items
+    .map(
+      (item, i) => `<li class="lp-step">
+        <span class="num" aria-hidden="true">${i + 1}</span>
+        <h3>${esc(item.title)}</h3>
+        <p>${esc(item.body)}</p>
+      </li>`
+    )
+    .join("\n      ");
+
+  const faqItems = page.faq.items
+    .map(
+      (item) => `<details>
+        <summary>${esc(item.q)}</summary>
+        <div class="answer">${esc(item.a)}</div>
+      </details>`
+    )
+    .join("\n      ");
+
+  const alternativeLocales = [
+    ...LANDING_ORDER.filter((code) => code !== page.code).map((code) => landingData.pages[code].ogLocale),
+    "en_US",
+  ];
+
+  return `<!doctype html>
+<html lang="${esc(page.htmlLang)}" translate="no" data-lang="${esc(page.code)}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google" content="notranslate">
+<title>${esc(page.title)}</title>
+<meta name="description" content="${esc(page.description)}">
+<meta name="keywords" content="${esc(page.keywords)}">
+<link rel="canonical" href="${esc(canonical)}">
+${alternates.map((alt) => `<link rel="alternate" hreflang="${esc(alt.hreflang)}" href="${esc(alt.href)}">`).join("\n")}
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#2b4bff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BattleLingo">
+<meta property="og:title" content="${esc(page.title)}">
+<meta property="og:description" content="${esc(page.description)}">
+<meta property="og:url" content="${esc(canonical)}">
+<meta property="og:image" content="${esc(ogImage)}">
+<meta property="og:image:alt" content="${esc(page.title)}">
+<meta property="og:locale" content="${esc(page.ogLocale)}">
+${alternativeLocales.map((locale) => `<meta property="og:locale:alternate" content="${esc(locale)}">`).join("\n")}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(page.title)}">
+<meta name="twitter:description" content="${esc(page.description)}">
+<meta name="twitter:image" content="${esc(ogImage)}">
+<link rel="icon" href="${rel("/favicon.svg")}" type="image/svg+xml">
+<link rel="stylesheet" href="${rel("/landing.css")}?v=${LANDING_STYLE_V}">
+${jsonLd(structured)}
+</head>
+<body>
+<a class="lp-skip" href="#main">${esc(LANDING_SKIP[page.code] || "Skip to content")}</a>
+<header class="lp-head">
+  <div class="lp-wrap lp-bar">
+    <a class="lp-brand" href="${rel(`/${page.code}/`)}" aria-label="BattleLingo">
+      ${landingMark("H")}
+      <span>BattleLingo</span>
+    </a>
+    <nav class="lp-lang" aria-label="${esc(page.nav.langAria)}">
+        ${langLinks}
+    </nav>
+    <a class="lp-btn lp-btn-primary lp-btn-sm" href="${esc(appRoot)}" rel="noopener" data-cta="header_play">${esc(page.nav.play)}</a>
+  </div>
+</header>
+<main id="main">
+  <section class="lp-hero">
+    <div class="lp-wrap lp-hero-grid">
+      <div>
+        <span class="lp-kicker">${esc(page.hero.kicker)}</span>
+        <h1>${page.hero.h1Html}</h1>
+        <p class="lp-lede">${esc(page.hero.lede)}</p>
+        <div class="lp-actions">
+          <a class="lp-btn lp-btn-primary lp-btn-lg" href="${esc(appRoot)}" rel="noopener" data-cta="hero_play">${esc(page.hero.primary)}</a>
+          <a class="lp-btn lp-btn-ghost lp-btn-lg" href="${esc(appEscape)}" rel="noopener" data-cta="hero_escape">${esc(page.hero.secondary)}</a>
+        </div>
+        <p class="lp-note">${esc(page.hero.note)}</p>
+        <ul class="lp-badges">
+          ${page.hero.badges.map((badge) => `<li>${esc(badge)}</li>`).join("\n          ")}
+        </ul>
+      </div>
+      <aside class="lp-quiz" aria-hidden="true">
+        <div class="lp-quiz-top"><span class="lp-quiz-tag">${esc(page.hero.quiz.kicker)}</span><span class="lp-quiz-time">${esc(page.hero.quiz.time)}</span></div>
+        <p class="lp-quiz-q">${esc(page.hero.quiz.question)}</p>
+        <ol class="lp-quiz-opts">
+          ${quizOptions}
+        </ol>
+        <p class="lp-quiz-foot">${esc(page.hero.quiz.foot)}</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="lp-section" id="features">
+    <div class="lp-wrap">
+      <span class="lp-eyebrow">${esc(page.features.eyebrow)}</span>
+      <h2>${esc(page.features.title)}</h2>
+      <p class="lp-sub">${esc(page.features.sub)}</p>
+      <div class="lp-grid">
+      ${featureCards}
+      </div>
+      <div class="lp-strip">
+        <div class="lp-strip-copy">
+          <span class="lp-eyebrow">${esc(page.topik.eyebrow)}</span>
+          <h3>${esc(page.topik.title)}</h3>
+          <p>${esc(page.topik.body)}</p>
+        </div>
+        <ul class="lp-strip-badges">
+          ${page.topik.badges.map((badge) => `<li>${esc(badge)}</li>`).join("\n          ")}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="lp-section lp-escape" id="escape">
+    <div class="lp-wrap lp-escape-grid">
+      <div>
+        <span class="lp-eyebrow">${esc(page.escape.eyebrow)}</span>
+        <h2>${esc(page.escape.title)}</h2>
+        <p class="lp-body">${esc(page.escape.body)}</p>
+        <a class="lp-btn lp-btn-primary lp-btn-lg" href="${esc(appEscape)}" rel="noopener" data-cta="escape_section">${esc(page.escape.cta)}</a>
+      </div>
+      <ul class="lp-bullets">
+        ${page.escape.bullets.map((bullet) => `<li>${esc(bullet)}</li>`).join("\n        ")}
+      </ul>
+    </div>
+  </section>
+
+  <section class="lp-section soft" id="how">
+    <div class="lp-wrap">
+      <span class="lp-eyebrow">${esc(page.steps.eyebrow)}</span>
+      <h2>${esc(page.steps.title)}</h2>
+      <ol class="lp-steps">
+      ${steps}
+      </ol>
+    </div>
+  </section>
+
+  <section class="lp-section" id="faq">
+    <div class="lp-wrap-sm">
+      <span class="lp-eyebrow">${esc(page.faq.eyebrow)}</span>
+      <h2>${esc(page.faq.title)}</h2>
+      <div class="lp-faq">
+      ${faqItems}
+      </div>
+    </div>
+  </section>
+
+  <section class="lp-cta">
+    <div class="lp-wrap">
+      <div class="lp-cta-inner">
+        <div>
+          <h2>${esc(page.ctaBand.title)}</h2>
+          <p>${esc(page.ctaBand.body)}</p>
+        </div>
+        <div class="lp-cta-actions">
+          <a class="lp-btn lp-btn-white lp-btn-lg" href="${esc(appLink(page, "cta_play", false))}" rel="noopener" data-cta="cta_play">${esc(page.ctaBand.primary)}</a>
+          <a class="lp-btn lp-btn-outline-white lp-btn-lg" href="${esc(appLink(page, "cta_escape", true))}" rel="noopener" data-cta="cta_escape">${esc(page.ctaBand.secondary)}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="lp-foot">
+  <div class="lp-wrap">
+    <div class="lp-foot-grid">
+      <div>
+        <a class="lp-foot-brand" href="${rel(`/${page.code}/`)}">${landingMark("F")}<span>BattleLingo</span></a>
+        <p>${esc(page.footer.tagline)}</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="${rel("/")}">${esc(page.footer.learn)}</a>
+        <a href="${esc(appLink(page, "footer_app", false))}" rel="noopener">${esc(page.footer.app)}</a>
+        <a href="${esc(appLink(page, "footer_escape", true))}" rel="noopener">${esc(page.footer.escape)}</a>
+        <a href="${esc(site.mainSite)}" rel="noopener">${esc(page.footer.mainSite)}</a>
+      </nav>
+    </div>
+    <p class="lp-legal">${esc(page.footer.legal.replace("{date}", landingData.updated || site.updated))}</p>
+  </div>
+</footer>
+</body>
+</html>
+`;
+}
+
 function renderSitemap({ quizDates = [], columnDates = [] } = {}) {
   const today = seoulToday();
   const lastmod = (date) => (date > today ? today : date);
+  const landingLastmod = landingData.updated || site.updated;
+  const landingUrls = LANDING_ORDER.map((code) => {
+    const loc = abs(`/${code}/`);
+    const links = landingAlternates()
+      .map((alt) => `<xhtml:link rel="alternate" hreflang="${esc(alt.hreflang)}" href="${esc(alt.href)}"/>`)
+      .join("");
+    return `<url><loc>${loc}</loc><lastmod>${landingLastmod}</lastmod><changefreq>monthly</changefreq><priority>0.9</priority>${links}</url>`;
+  });
   const urls = [
     `<url><loc>${abs("/")}</loc><lastmod>${site.updated}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>`,
+    ...landingUrls,
     `<url><loc>${abs("/daily/")}</loc><lastmod>${site.updated}</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>`,
     `<url><loc>${abs("/level-test/")}</loc><lastmod>${site.updated}</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>`,
     `<url><loc>${abs("/webzine/battlelingo/")}</loc><lastmod>${site.updated}</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>`,
@@ -1117,7 +1440,7 @@ function renderSitemap({ quizDates = [], columnDates = [] } = {}) {
     ),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${urls.join("\n")}
 </urlset>
 `;
@@ -1146,6 +1469,12 @@ for (const [i, lesson] of lessons.entries()) {
   const dir = path.join(DIST, lesson.slug);
   await mkdir(dir, { recursive: true });
   await writeFile(path.join(dir, "index.html"), renderLesson(lesson, i));
+}
+// Localized landing pages: /ja/, /vi/, /zh/
+for (const code of LANDING_ORDER) {
+  const dir = path.join(DIST, code);
+  await mkdir(dir, { recursive: true });
+  await writeFile(path.join(dir, "index.html"), renderLanding(landingData.pages[code]));
 }
 
 /* ---------------------------------------------------------------- generated SEO pages */
@@ -1176,7 +1505,7 @@ await writeFile(path.join(DIST, "i18n.js"), i18nBundle);
 
 // assets
 const publicDir = path.join(ROOT, "public");
-for (const file of ["styles.css", "app.js", "favicon.svg", "og.png", "level-test.css", "level-test.js", "daily.css", "daily.js", "google13864eac9ac9738f.html"]) {
+for (const file of ["styles.css", "app.js", "favicon.svg", "og.png", "level-test.css", "level-test.js", "daily.css", "daily.js", "landing.css", "google13864eac9ac9738f.html"]) {
   const from = path.join(publicDir, file);
   if (existsSync(from)) await cp(from, path.join(DIST, file));
 }
@@ -1209,7 +1538,7 @@ if (existsSync(webzineDir)) {
 }
 
 const pages = lessons.length + 4;
-console.log(`Built ${pages} pages (1 index, 1 daily challenge, 1 level test, ${lessons.length} lessons, 1 404) into dist/`);
+console.log(`Built ${pages} pages (1 index, 1 daily challenge, 1 level test, ${lessons.length} lessons, 1 404) + ${LANDING_ORDER.length} landing pages (${LANDING_ORDER.map((c) => `/${c}/`).join(", ")}) into dist/`);
 console.log(`  academy: ${existsSync(academyDir) ? "dist/academy/ (school + admin)" : "skipped"}`);
 console.log(`  webzine: ${existsSync(webzineDir) ? "dist/webzine/battlelingo/" : "skipped"}`);
 console.log(`  daily SEO: ${quizDates.length} quiz pages (dist/daily/) + ${columnDates.length} academy columns (dist/academy/)`);

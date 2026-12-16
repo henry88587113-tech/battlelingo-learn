@@ -108,6 +108,122 @@ async function checkPage(file, { expectH1, expectQuiz }) {
 // index
 await checkPage(path.join(DIST, "index.html"), { expectQuiz: false });
 
+/* ---------------------------------------------------------------- landing pages */
+// Three localized entrances (/ja/, /vi/, /zh/) that send search visitors into the game app.
+const landingData = JSON.parse(await readFile(path.join(ROOT, "data/landing.json"), "utf8"));
+const landingCodes = landingData.order || [];
+if (landingCodes.join(",") !== "ja,vi,zh") fail(`landing: unexpected language order "${landingCodes.join(",")}"`);
+const expectedAlternates = [
+  ...landingCodes.map((code) => ({ hreflang: landingData.pages[code].hreflang, href: `${site.baseUrl}/${code}/` })),
+  { hreflang: "en", href: `${site.baseUrl}/` },
+  { hreflang: "x-default", href: `${site.baseUrl}/` },
+];
+for (const code of landingCodes) {
+  const page = landingData.pages[code];
+  const file = path.join(DIST, code, "index.html");
+  const label = `${code}/index.html`;
+  if (!(await exists(file))) {
+    fail(`missing landing page ${label}`);
+    continue;
+  }
+  const html = await readFile(file, "utf8");
+
+  if (!html.includes(`<html lang="${page.htmlLang}"`)) fail(`${label}: <html lang> is not ${page.htmlLang}`);
+  if (!/<html[^>]*translate="no"/.test(html)) fail(`${label}: <html> does not disable auto-translation`);
+  if (!html.includes('name="google" content="notranslate"')) fail(`${label}: missing the notranslate meta`);
+  if (count(html, "<title>") !== 1) fail(`${label}: expected exactly one <title>`);
+  if (textOf(html, "title") !== page.title) fail(`${label}: <title> does not match data/landing.json`);
+  if (textOf(html, "title").length > 70) fail(`${label}: <title> is longer than 70 chars`);
+  if (count(html, "<h1") !== 1) fail(`${label}: expected exactly one <h1>, found ${count(html, "<h1")}`);
+  if (!html.includes('name="viewport"')) fail(`${label}: missing viewport meta`);
+  if (!html.includes(`rel="canonical" href="${site.baseUrl}/${code}/"`)) fail(`${label}: canonical does not point at this page`);
+  if (!html.includes('property="og:title"')) fail(`${label}: missing og:title`);
+  if (!html.includes('property="og:description"')) fail(`${label}: missing og:description`);
+  if (!html.includes('property="og:image"')) fail(`${label}: missing og:image`);
+  if (!html.includes(`property="og:url" content="${site.baseUrl}/${code}/"`)) fail(`${label}: og:url does not point at this page`);
+  if (!html.includes(`property="og:locale" content="${page.ogLocale}"`)) fail(`${label}: og:locale is not ${page.ogLocale}`);
+  if (!html.includes('name="twitter:card"')) fail(`${label}: missing twitter card`);
+
+  const description = (html.match(/<meta name="description" content="([^"]*)"/) || [])[1] || "";
+  if (!description) fail(`${label}: missing meta description`);
+  if (description.length > 160) fail(`${label}: meta description is ${description.length} chars (max 160)`);
+
+  for (const alt of expectedAlternates) {
+    if (!html.includes(`<link rel="alternate" hreflang="${alt.hreflang}" href="${alt.href}">`))
+      fail(`${label}: missing hreflang ${alt.hreflang} -> ${alt.href}`);
+  }
+
+  // JSON-LD parses and carries the expected types
+  const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+  if (!blocks.length) fail(`${label}: no JSON-LD`);
+  let types = new Set();
+  for (const [, body] of blocks) {
+    let data;
+    try {
+      data = JSON.parse(body);
+    } catch (error) {
+      fail(`${label}: invalid JSON-LD (${error.message})`);
+      continue;
+    }
+    const graph = data["@graph"] || [data];
+    for (const node of graph) {
+      if (!node["@type"]) fail(`${label}: JSON-LD node without @type`);
+      else types.add(node["@type"]);
+    }
+    const webPage = graph.find((node) => node["@type"] === "WebPage");
+    if (webPage && webPage.inLanguage !== page.htmlLang) fail(`${label}: JSON-LD inLanguage is not ${page.htmlLang}`);
+    const faq = graph.find((node) => node["@type"] === "FAQPage");
+    if (faq && (faq.mainEntity || []).length !== page.faq.items.length)
+      fail(`${label}: FAQ JSON-LD has ${(faq.mainEntity || []).length} questions, expected ${page.faq.items.length}`);
+  }
+  for (const want of ["WebPage", "SoftwareApplication", "FAQPage", "BreadcrumbList"]) {
+    if (!types.has(want)) fail(`${label}: JSON-LD has no ${want}`);
+  }
+
+  // call-to-action buttons reach the game app (root and escape) with campaign tracking
+  for (const [cta, target] of [
+    ["hero_play", landingData.appUrl],
+    ["hero_escape", landingData.escapeUrl],
+    ["escape_section", landingData.escapeUrl],
+  ]) {
+    const re = new RegExp(`<a[^>]*href="${target.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\?[^"]*"[^>]*data-cta="${cta}"`);
+    if (!re.test(html)) fail(`${label}: missing ${cta} button to ${target}`);
+  }
+  if (!html.includes("utm_source=seo_learn")) fail(`${label}: app links carry no utm_source=seo_learn`);
+  if (!html.includes(`utm_campaign=multilang_${code}`)) fail(`${label}: app links carry no multilang_${code} campaign`);
+
+  // internal links and assets resolve
+  for (const [, href] of html.matchAll(/href="([^"]+)"/g)) {
+    if (!href.startsWith("/")) continue;
+    const hashless = href.split("#")[0].split("?")[0] || "/";
+    if (!hashless.startsWith(base)) {
+      fail(`${label}: internal link outside base path: ${href}`);
+      continue;
+    }
+    const relPath = hashless.slice(base.length) || "/";
+    const target = relPath.endsWith("/") ? path.join(DIST, relPath, "index.html") : path.join(DIST, relPath);
+    if (!(await exists(target))) fail(`${label}: broken internal link ${href}`);
+  }
+  for (const [, src] of html.matchAll(/(?:src|href)="(\/[^"?]*\.(?:css|js|svg|png))[^"]*"/g)) {
+    const target = path.join(DIST, src.slice(base.length));
+    if (!(await exists(target))) fail(`${label}: missing asset ${src}`);
+  }
+
+  if (html.includes("undefined") || html.includes("[object Object]")) fail(`${label}: template leaked "undefined"`);
+  for (const leftover of ["{date}", "{n}"]) {
+    if (html.includes(leftover)) fail(`${label}: placeholder ${leftover} was rendered as text`);
+  }
+}
+// the English home page should advertise the localized pages too (footer links + hreflang)
+{
+  const home = await readFile(path.join(DIST, "index.html"), "utf8");
+  for (const code of landingCodes) {
+    if (!home.includes(`href="${base}/${code}/"`)) fail(`index: no link to /${code}/`);
+    if (!home.includes(`hreflang="${landingData.pages[code].hreflang}" href="${site.baseUrl}/${code}/"`))
+      fail(`index: missing hreflang ${code}`);
+  }
+}
+
 // level test
 const ltFile = path.join(DIST, "level-test", "index.html");
 if (!(await exists(ltFile))) {
@@ -384,6 +500,11 @@ else {
 const sitemap = await readFile(path.join(DIST, "sitemap.xml"), "utf8");
 if (!sitemap.includes(`${site.baseUrl}/daily/`)) fail("sitemap missing daily challenge");
 if (!sitemap.includes(`${site.baseUrl}/level-test/`)) fail("sitemap missing level-test");
+for (const code of landingCodes) {
+  if (!sitemap.includes(`<loc>${site.baseUrl}/${code}/</loc>`)) fail(`sitemap missing the /${code}/ landing page`);
+  if (!sitemap.includes(`hreflang="${landingData.pages[code].hreflang}" href="${site.baseUrl}/${code}/"`))
+    fail(`sitemap missing the /${code}/ hreflang alternate`);
+}
 for (const lesson of lessons) {
   if (!sitemap.includes(`${site.baseUrl}/${lesson.slug}/`)) fail(`sitemap missing ${lesson.slug}`);
 }

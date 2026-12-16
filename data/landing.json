@@ -1,0 +1,317 @@
+{
+  "updated": "2026-12-16",
+  "appUrl": "https://henry88587113-tech.github.io/battlelingo-app/",
+  "escapeUrl": "https://henry88587113-tech.github.io/battlelingo-app/escape",
+  "order": ["ja", "vi", "zh"],
+  "pages": {
+    "ja": {
+      "code": "ja",
+      "htmlLang": "ja",
+      "hreflang": "ja",
+      "ogLocale": "ja_JP",
+      "label": "日本語",
+      "shortLabel": "JA",
+      "title": "韓国語バトルゲーム・脱出ゲーム — BattleLingo",
+      "description": "無料で遊べる韓国語学習ゲーム「BattleLingo」。1対1〜3対3のバトル、5판リレー、25問の密室脱出ゲーム、8種目のミニゲームとTOPIK実戦。登録なしで今すぐプレイ。",
+      "keywords": "韓国語 ゲーム, 韓国語 学習 ゲーム 無料, ハングル タイピング ゲーム, 韓国語 クイズ, オンライン 密室脱出 ゲーム, TOPIK 対策, 韓国語 バトル",
+      "nav": { "langAria": "言語を選ぶ", "play": "プレイ" },
+      "hero": {
+        "kicker": "韓国語学習アリーナ · 無料 · 登録なしでプレイ",
+        "h1Html": "韓国語を、<em>ゲームで</em>覚えよう。",
+        "lede": "タイピング・語順・聞き取りなど8種目の韓国語バトル、5판リレー、チームで挑む3対3の密室脱出ゲーム。スマホでもPCでも、ブラウザですぐ遊べます。",
+        "primary": "今すぐ無料でプレイ",
+        "secondary": "密室脱出ゲームをプレイ",
+        "note": "無料・登録なしで体験できます · ダウンロード不要",
+        "badges": ["完全無料", "8種目のバトル", "5판リレー", "3対3 密室脱出", "TOPIK実戦"],
+        "quiz": {
+          "kicker": "韓国語ミニクイズ",
+          "time": "15秒",
+          "question": "「감사합니다」の意味は？",
+          "options": ["ありがとうございます", "おはようございます", "さようなら", "すみません"],
+          "answer": 0,
+          "foot": "バトルでは15秒以内に答えます"
+        }
+      },
+      "features": {
+        "eyebrow": "Features",
+        "title": "遊びながら身につく、4つの柱",
+        "sub": "読むだけの勉強ではなく、制限時間のあるゲームで単語・文法・聞き取りを何度も反復できます。",
+        "items": [
+          {
+            "icon": "🎮",
+            "title": "8種目の韓国語バトル",
+            "body": "タイピング、語順、動詞活用、穴埋め、聞き取り、書き取り、絵カード、ティキタカの8種目。1対1・2対2・3対3で対戦できます。"
+          },
+          {
+            "icon": "🔁",
+            "title": "5판リレーでチーム対戦",
+            "body": "8種目から5つを選び、順番に続けて対戦。各ゲームの得点がチームの合計点に積み上がる、リーグ方式の団体戦です。"
+          },
+          {
+            "icon": "🗝️",
+            "title": "3対3 密室脱出ゲーム",
+            "body": "同じ迷路・同じ25問に、3対3（6人）で同時スタート。4択・タイピング・文の並べ替えで鍵を開け、最短タイムで脱出しましょう。"
+          },
+          {
+            "icon": "🤖",
+            "title": "AIボット＆AIガイド",
+            "body": "相手がいなくても、AIボットと1対1や5판リレーで練習可能。操作に迷ったら、無料のAI案内ガイドにいつでも質問できます。"
+          }
+        ]
+      },
+      "topik": {
+        "eyebrow": "TOPIK 実戦",
+        "title": "TOPIK I・II の実戦練習も",
+        "body": "実際の試験形式に沿った問題で、級を選んで練習できます。単語・文法・読解・聞き取りをゲーム感覚で確認しましょう。",
+        "badges": ["TOPIK I", "TOPIK II", "級を選んでスタート"]
+      },
+      "escape": {
+        "eyebrow": "Escape 25",
+        "title": "チームで挑む、3対3の密室脱出",
+        "body": "迷路に隠された25のドアを解いて脱出を目指します。4択・タイピング・文の並べ替えに加え、ボス戦は連続3〜5問正解で開錠。1/1000秒まで計測するタイムと通過したドアの数で順位が決まります。",
+        "bullets": ["25の鍵付きドア", "全員が同じ迷路・同じ問題", "3対3（6人）のチーム戦", "タイムは1/1000秒単位"],
+        "cta": "密室脱出ゲームを始める"
+      },
+      "steps": {
+        "eyebrow": "How to play",
+        "title": "はじめ方は3ステップ",
+        "items": [
+          { "title": "ページを開く", "body": "登録もダウンロードも不要。ボタンを押せば、すぐにゲーム画面が開きます。" },
+          { "title": "ゲームを選ぶ", "body": "1対1バトル、5판リレー、3対3の密室脱出、ソロ練習から好きなものを。" },
+          { "title": "友だちと一緒に", "body": "6文字の部屋コードをシェアするだけ。チームを組んで大会にも挑戦できます。" }
+        ]
+      },
+      "faq": {
+        "eyebrow": "FAQ",
+        "title": "よくある質問",
+        "items": [
+          { "q": "本当に無料で遊べますか？", "a": "はい、基本プレイは無料です。入会金や月額料金はかかりません。記録を保存したりランキングに載せたい場合は、無料アカウントでログインしてください。" },
+          { "q": "韓国語が初心者でも大丈夫？", "a": "はい。初級・中級・高級のソロ練習に加え、文字・単語・基本文法から学べるゲームが揃っています。TOPIK実戦で試験形式にも慣れられます。" },
+          { "q": "スマホでも遊べますか？", "a": "はい。スマホ・タブレット・PCのブラウザでそのまま遊べます。ホーム画面に追加すると、アプリのように全画面で使えます。" },
+          { "q": "一人でも遊べますか？", "a": "はい。8種目のソロ練習、AIボットとの1対1・5판リレー、一人用の密室脱出「練習モード」でいつでも練習できます。" },
+          { "q": "3対3の脱出ゲームはどう始めますか？", "a": "脱出ゲームページで「部屋を作る」を選び、3対3（6人）を指定して、6文字の部屋コードを仲間にシェアしてください。全員が同じ迷路・同じ問題で同時にスタートします。" }
+        ]
+      },
+      "ctaBand": {
+        "title": "今すぐ、韓国語バトルを始めよう",
+        "body": "無料・登録なしで体験できます。気に入ったらログインして成績を残しましょう。",
+        "primary": "無料でプレイする",
+        "secondary": "脱出ゲームに挑戦"
+      },
+      "footer": {
+        "tagline": "遊びながら学ぶ韓国語学習アリーナ、BattleLingo。",
+        "learn": "韓国語文法ノート",
+        "app": "ゲームをプレイ",
+        "escape": "密室脱出ゲーム",
+        "mainSite": "battlelingo.com",
+        "legal": "BattleLingo — 韓国語学習ゲーム。最終更新 {date}。"
+      }
+    },
+    "vi": {
+      "code": "vi",
+      "htmlLang": "vi",
+      "hreflang": "vi",
+      "ogLocale": "vi_VN",
+      "label": "Tiếng Việt",
+      "shortLabel": "VI",
+      "title": "Game học tiếng Hàn miễn phí — BattleLingo",
+      "description": "Game học tiếng Hàn miễn phí BattleLingo: đấu 1v1–3v3, tiếp sức 5 ván, 8 trò chơi, giải đố thoát hiểm 25 câu, luyện thi TOPIK I·II. Chơi ngay trên trình duyệt.",
+      "keywords": "học tiếng hàn game, game học tiếng hàn miễn phí, luyện thi topik, trò chơi tiếng hàn, đấu tiếng hàn trực tuyến, giải đố thoát hiểm, học từ vựng tiếng hàn",
+      "nav": { "langAria": "Chọn ngôn ngữ", "play": "Chơi ngay" },
+      "hero": {
+        "kicker": "Đấu trường học tiếng Hàn · Miễn phí · Chơi ngay",
+        "h1Html": "Học tiếng Hàn qua <em>trò chơi đối kháng</em>",
+        "lede": "8 trò chơi tiếng Hàn — gõ chữ, sắp xếp câu, nghe hiểu, điền từ — cùng đấu 1v1, 2v2, 3v3 và tiếp sức 5 ván. Thêm mê cung giải đố 25 câu cho đội 3v3 và luyện thi TOPIK I·II. Chơi miễn phí ngay trên điện thoại hoặc máy tính.",
+        "primary": "Chơi miễn phí ngay",
+        "secondary": "Chơi giải đố thoát hiểm",
+        "note": "Miễn phí · Không cần đăng ký để trải nghiệm · Không cần tải ứng dụng",
+        "badges": ["Hoàn toàn miễn phí", "8 trò chơi", "Tiếp sức 5 ván", "Giải đố 3v3", "Luyện thi TOPIK"],
+        "quiz": {
+          "kicker": "Câu hỏi tiếng Hàn nhanh",
+          "time": "15 giây",
+          "question": "「감사합니다」 có nghĩa là gì?",
+          "options": ["Cảm ơn", "Xin chào", "Tạm biệt", "Xin lỗi"],
+          "answer": 0,
+          "foot": "Trong trận đấu, bạn có 15 giây để trả lời"
+        }
+      },
+      "features": {
+        "eyebrow": "Tính năng",
+        "title": "4 điểm nổi bật để vừa chơi vừa học",
+        "sub": "Không chỉ đọc lý thuyết — mỗi vòng đấu có giới hạn thời gian giúp bạn lặp lại từ vựng, ngữ pháp và kỹ năng nghe một cách tự nhiên.",
+        "items": [
+          {
+            "icon": "🎮",
+            "title": "8 trò chơi tiếng Hàn",
+            "body": "Gõ phím, sắp xếp câu, chia động từ, điền vào chỗ trống, nghe chọn đáp án, nghe chép chính tả, chọn hình ảnh và Tiki-taka. Đấu 1v1, 2v2 hoặc 3v3."
+          },
+          {
+            "icon": "🔁",
+            "title": "Tiếp sức 5 ván",
+            "body": "Chọn 5 trong 8 trò chơi rồi thi đấu liên tiếp; điểm từng ván cộng dồn thành điểm đội. Đây là thể thức đồng đội chính thức."
+          },
+          {
+            "icon": "🗝️",
+            "title": "Giải đố thoát hiểm 3v3",
+            "body": "Cùng một mê cung, cùng 25 câu hỏi, xuất phát đồng thời theo đội 3v3 (6 người). Giải câu trắc nghiệm, gõ chữ và sắp xếp câu để mở cửa, thoát khỏi mê cung nhanh nhất."
+          },
+          {
+            "icon": "🤖",
+            "title": "Bot AI & trợ lý AI",
+            "body": "Không cần đối thủ, bạn vẫn luyện tập được với bot AI (1v1 hoặc tiếp sức 5 ván, 3 mức độ). Cần hướng dẫn, trợ lý AI miễn phí luôn sẵn sàng trả lời."
+          }
+        ]
+      },
+      "topik": {
+        "eyebrow": "TOPIK thực chiến",
+        "title": "Luyện thi TOPIK I·II theo đúng dạng đề",
+        "body": "Làm bài theo cấu trúc đề thi thật và chọn cấp độ của bạn. Ôn từ vựng, ngữ pháp, đọc hiểu và nghe hiểu như đang chơi game.",
+        "badges": ["TOPIK I", "TOPIK II", "Chọn cấp độ để bắt đầu"]
+      },
+      "escape": {
+        "eyebrow": "Escape 25",
+        "title": "Giải đố thoát hiểm đồng đội 3v3",
+        "body": "Mê cung có 25 cánh cửa khóa đang chờ bạn. Mở khóa bằng câu hỏi trắc nghiệm, gõ chữ và sắp xếp câu; cửa trùm cần trả lời đúng liên tiếp 3–5 câu. Xếp hạng theo thời gian thoát (chính xác đến 1/1000 giây) và số cửa đã mở.",
+        "bullets": ["25 cánh cửa khóa", "Cùng mê cung, cùng câu hỏi", "Đội 3v3 (6 người)", "Tính giờ đến 1/1000 giây"],
+        "cta": "Vào mê cung thoát hiểm"
+      },
+      "steps": {
+        "eyebrow": "Cách chơi",
+        "title": "Bắt đầu chỉ với 3 bước",
+        "items": [
+          { "title": "Mở trang", "body": "Không cần đăng ký, không cần tải ứng dụng. Nhấn nút là vào game ngay." },
+          { "title": "Chọn trò chơi", "body": "Đấu 1v1, tiếp sức 5 ván, giải đố thoát hiểm 3v3 hay luyện solo — tùy bạn." },
+          { "title": "Chơi cùng bạn bè", "body": "Chỉ cần chia sẻ mã phòng gồm 6 ký tự. Lập đội và tham gia giải đấu cũng được." }
+        ]
+      },
+      "faq": {
+        "eyebrow": "Hỏi đáp",
+        "title": "Câu hỏi thường gặp",
+        "items": [
+          { "q": "Chơi BattleLingo có mất phí không?", "a": "Không. Trò chơi, bảng xếp hạng và đăng ký thi đấu đều miễn phí. Nếu muốn lưu thành tích, bạn chỉ cần tạo tài khoản miễn phí và đăng nhập." },
+          { "q": "Người mới học tiếng Hàn có chơi được không?", "a": "Có. Bạn có thể luyện solo theo trình độ sơ cấp, trung cấp, cao cấp, cùng các trò chơi từ bảng chữ cái, từ vựng đến ngữ pháp cơ bản." },
+          { "q": "Tôi có thể luyện thi TOPIK ở đâu?", "a": "Chế độ TOPIK thực chiến gồm câu hỏi theo dạng đề TOPIK I và TOPIK II; bạn chọn cấp độ rồi bắt đầu." },
+          { "q": "Chơi trên điện thoại có được không?", "a": "Có. Game chạy trực tiếp trên trình duyệt của điện thoại, máy tính bảng và máy tính. Thêm vào màn hình chính để dùng như ứng dụng." },
+          { "q": "Chơi một mình có được không?", "a": "Có. Có phần luyện solo 8 trò chơi, đấu với bot AI (1v1 hoặc tiếp sức 5 ván) và chế độ luyện thoát hiểm một mình." }
+        ]
+      },
+      "ctaBand": {
+        "title": "Bắt đầu đấu tiếng Hàn ngay hôm nay",
+        "body": "Miễn phí và không cần đăng ký. Đăng nhập khi muốn lưu lại thành tích của mình.",
+        "primary": "Chơi miễn phí",
+        "secondary": "Thử giải đố thoát hiểm"
+      },
+      "footer": {
+        "tagline": "BattleLingo — đấu trường học tiếng Hàn vừa chơi vừa học.",
+        "learn": "Sổ tay ngữ pháp tiếng Hàn",
+        "app": "Chơi game",
+        "escape": "Giải đố thoát hiểm",
+        "mainSite": "battlelingo.com",
+        "legal": "BattleLingo — game học tiếng Hàn. Cập nhật lần cuối {date}."
+      }
+    },
+    "zh": {
+      "code": "zh",
+      "htmlLang": "zh-Hans",
+      "hreflang": "zh-Hans",
+      "ogLocale": "zh_CN",
+      "label": "简体中文",
+      "shortLabel": "ZH",
+      "title": "免费韩语对战与密室逃脱游戏 — BattleLingo",
+      "description": "BattleLingo 免费韩语学习游戏：1v1 到 3v3 实时对战、5局接力、8种小游戏和25题密室逃脱迷宫，还有 TOPIK I·II 实战练习。打开浏览器即可玩，无需下载。",
+      "keywords": "韩语游戏, 免费韩语学习游戏, 韩语打字游戏, 韩语对战, TOPIK 练习, 密室逃脱游戏, 韩语听力游戏, 韩语词汇游戏",
+      "nav": { "langAria": "选择语言", "play": "开始游戏" },
+      "hero": {
+        "kicker": "韩语学习竞技场 · 免费 · 打开即玩",
+        "h1Html": "用<em>游戏</em>学会韩语",
+        "lede": "打字、语序、听力和填空等 8 种韩语对战游戏，支持 1v1、2v2、3v3 和 5局接力；还有 3v3 团队密室逃脱迷宫与 TOPIK I·II 实战练习。手机或电脑，用浏览器就能马上开玩。",
+        "primary": "免费立即开始",
+        "secondary": "玩密室逃脱",
+        "note": "免费游玩 · 无需注册即可体验 · 无需下载",
+        "badges": ["完全免费", "8 种游戏", "5局接力", "3v3 密室逃脱", "TOPIK 实战"],
+        "quiz": {
+          "kicker": "韩语小测验",
+          "time": "15 秒",
+          "question": "「감사합니다」的意思是？",
+          "options": ["谢谢", "你好", "再见", "对不起"],
+          "answer": 0,
+          "foot": "对战中每题限时 15 秒"
+        }
+      },
+      "features": {
+        "eyebrow": "游戏特色",
+        "title": "边玩边学的四大亮点",
+        "sub": "不只是看讲解——每个限时回合都会反复练习单词、语法和听力，让记忆更牢固。",
+        "items": [
+          {
+            "icon": "🎮",
+            "title": "8 种韩语对战游戏",
+            "body": "打字对战、句子排列、动词活用、填空、听力选择、听力听写、图片点击和韩语 Tiki-taka。支持 1v1、2v2、3v3 对战。"
+          },
+          {
+            "icon": "🔁",
+            "title": "5局接力团队赛",
+            "body": "从 8 种游戏中选出 5 种连续对战，每局得分累加计入团队总分，是正式比赛采用的联赛赛制。"
+          },
+          {
+            "icon": "🗝️",
+            "title": "3v3 团队密室逃脱",
+            "body": "同样的迷宫、同样的 25 道题，3v3（6 人）同时出发。答对选择、打字和句子排列题即可开门，用最短时间逃出迷宫。"
+          },
+          {
+            "icon": "🤖",
+            "title": "AI 机器人与 AI 助手",
+            "body": "没有对手也能和 AI 机器人练习 1v1 或 5局接力（初级、中级、高级）。遇到问题，免费 AI 助手随时为你解答。"
+          }
+        ]
+      },
+      "topik": {
+        "eyebrow": "TOPIK 实战",
+        "title": "TOPIK I·II 实战练习",
+        "body": "按照真实考试题型出题，可自行选择级别。用游戏的方式巩固词汇、语法、阅读和听力。",
+        "badges": ["TOPIK I", "TOPIK II", "选择级别即可开始"]
+      },
+      "escape": {
+        "eyebrow": "Escape 25",
+        "title": "3v3 团队密室逃脱",
+        "body": "迷宫里藏着 25 扇锁住的门。通过单选题、打字题和句子排列题开门；BOSS 门需要连续答对 3–5 题。按逃生时间（精确到 1/1000 秒）和通过的门数排名。",
+        "bullets": ["25 扇上锁的门", "相同迷宫、相同题目", "3v3 团队（6 人）", "精确到 1/1000 秒计时"],
+        "cta": "进入密室逃脱"
+      },
+      "steps": {
+        "eyebrow": "怎么玩",
+        "title": "三步马上开始",
+        "items": [
+          { "title": "打开网页", "body": "无需注册、无需下载，点一下按钮立刻进入游戏。" },
+          { "title": "选择游戏", "body": "1v1 对战、5局接力、3v3 密室逃脱或单人练习，任你选择。" },
+          { "title": "和朋友一起玩", "body": "分享 6 位房间码即可组队，也能参加锦标赛。" }
+        ]
+      },
+      "faq": {
+        "eyebrow": "常见问题",
+        "title": "常见问题解答",
+        "items": [
+          { "q": "真的免费吗？", "a": "是的。游戏、排行榜和比赛报名全部免费，没有会员费或月费。如果想保存成绩，只需注册免费账号并登录。" },
+          { "q": "韩语零基础也能玩吗？", "a": "可以。有初级、中级、高级的单人练习，也有从字母、单词到基础语法的各种小游戏；还可以通过 TOPIK 实战熟悉考试题型。" },
+          { "q": "手机能玩吗？", "a": "可以。手机、平板和电脑的浏览器都能直接玩。添加到主屏幕后，还能像应用一样全屏使用。" },
+          { "q": "一个人也能玩吗？", "a": "可以。有 8 种游戏的单人练习、与 AI 机器人的 1v1 或 5局接力，还有单人密室逃脱练习模式。" },
+          { "q": "3v3 密室逃脱怎么开始？", "a": "在密室逃脱页面点击「创建房间」，选择 3v3（6 人），再把 6 位房间码分享给队友。所有人会在相同的迷宫、相同的题目下同时出发。" }
+        ]
+      },
+      "ctaBand": {
+        "title": "现在就开始韩语对战吧",
+        "body": "免费体验，无需注册。喜欢的话再登录保存成绩。",
+        "primary": "免费开始游戏",
+        "secondary": "挑战密室逃脱"
+      },
+      "footer": {
+        "tagline": "BattleLingo —— 边玩边学的韩语学习竞技场。",
+        "learn": "韩语语法笔记",
+        "app": "开始游戏",
+        "escape": "密室逃脱",
+        "mainSite": "battlelingo.com",
+        "legal": "BattleLingo — 韩语学习游戏。最后更新 {date}。"
+      }
+    }
+  }
+}
