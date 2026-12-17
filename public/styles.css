@@ -83,6 +83,8 @@ a:hover { color: var(--brand); }
 }
 .head-nav a:hover { color: var(--brand); }
 .head-nav a.btn, .head-nav a.btn:hover { color: #fff; }
+/* 「Play a Korean quiz」 버튼 안의 두 단어(Play / a Korean quiz) 사이 간격을 문장처럼 좀힌다 */
+.head-nav a.btn { gap: .34em; }
 .head-nav .nav-daily { display: inline-flex; align-items: center; gap: 7px; }
 .head-nav .nav-daily::before {
   content: ""; width: 6px; height: 6px; border-radius: 50%;

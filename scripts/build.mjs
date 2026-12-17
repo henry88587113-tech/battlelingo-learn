@@ -1538,10 +1538,24 @@ if (existsSync(webzineDir)) {
   await cp(webzineDir, path.join(DIST, "webzine"), { recursive: true });
 }
 
+// nachimpan — 나침반(성격·행동 진단 앱). 자체 CSS/JS/언어 데이터를 쓰는 폴더라 그대로 복사한다.
+// 예전에는 gh-pages 브랜치에만 올라가 있어서 다음 publish(이 빌드)가 덮어쓰며 사라졌다 → 이제 빌드에 포함.
+const nachimpanDir = path.join(publicDir, "nachimpan");
+if (existsSync(nachimpanDir)) {
+  await cp(nachimpanDir, path.join(DIST, "nachimpan"), { recursive: true });
+}
+
+// compass — 나침반의 영어 주소. /compass/ 로 들어와도 /nachimpan/ 으로 바로 보낸다.
+const compassDir = path.join(publicDir, "compass");
+if (existsSync(compassDir)) {
+  await cp(compassDir, path.join(DIST, "compass"), { recursive: true });
+}
+
 const pages = lessons.length + 4;
 console.log(`Built ${pages} pages (1 index, 1 daily challenge, 1 level test, ${lessons.length} lessons, 1 404) + ${LANDING_ORDER.length} landing pages (${LANDING_ORDER.map((c) => `/${c}/`).join(", ")}) into dist/`);
 console.log(`  academy: ${existsSync(academyDir) ? "dist/academy/ (school + admin)" : "skipped"}`);
 console.log(`  webzine: ${existsSync(webzineDir) ? "dist/webzine/battlelingo/" : "skipped"}`);
+console.log(`  nachimpan: ${existsSync(nachimpanDir) ? "dist/nachimpan/ + dist/compass/" : "skipped"}`);
 console.log(`  daily SEO: ${quizDates.length} quiz pages (dist/daily/) + ${columnDates.length} academy columns (dist/academy/)`);
 console.log(`  base path: ${BASE || "(root)"}`);
 console.log(`  canonical: ${abs("/")}`);
