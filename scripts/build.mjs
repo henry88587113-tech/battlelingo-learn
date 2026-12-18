@@ -1560,11 +1560,18 @@ if (existsSync(compassDir)) {
   await cp(compassDir, path.join(DIST, "compass"), { recursive: true });
 }
 
+// dokdo-3d — 3D 독도 어드벤처 프로토타입(Three.js, 자체 완결형 폴더). 그대로 복사한다.
+const dokdoDir = path.join(publicDir, "dokdo-3d");
+if (existsSync(dokdoDir)) {
+  await cp(dokdoDir, path.join(DIST, "dokdo-3d"), { recursive: true });
+}
+
 const pages = lessons.length + 4;
 console.log(`Built ${pages} pages (1 index, 1 daily challenge, 1 level test, ${lessons.length} lessons, 1 404) + ${LANDING_ORDER.length} landing pages (${LANDING_ORDER.map((c) => `/${c}/`).join(", ")}) into dist/`);
 console.log(`  academy: ${existsSync(academyDir) ? "dist/academy/ (school + admin)" : "skipped"}`);
 console.log(`  webzine: ${existsSync(webzineDir) ? "dist/webzine/battlelingo/" : "skipped"}`);
 console.log(`  nachimpan: ${existsSync(nachimpanDir) ? "dist/nachimpan/ + dist/compass/" : "skipped"}`);
+console.log(`  dokdo-3d: ${existsSync(dokdoDir) ? "dist/dokdo-3d/" : "skipped"}`);
 console.log(`  daily SEO: ${quizDates.length} quiz pages (dist/daily/) + ${columnDates.length} academy columns (dist/academy/)`);
 console.log(`  base path: ${BASE || "(root)"}`);
 console.log(`  canonical: ${abs("/")}`);

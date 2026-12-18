@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#5bc8ff">
+<title>Dokdo 3D Adventure — Korean Quiz Journey</title>
+<meta name="description" content="Explore Korea in 3D! Start at Incheon Airport, visit Seoul, sail the East Sea on the Dokdo Ferry, and reach Dokdo. Learn Korean with quick quizzes and earn your Dokdo Honorary Explorer certificate.">
+<meta property="og:title" content="Dokdo 3D Adventure — Korean Quiz Journey">
+<meta property="og:description" content="Incheon Airport → Seoul → East Sea → Dokdo! Explore Korea in 3D and learn Korean words along the way.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🏝️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="./css/dokdo.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="scene" aria-label="3D world"></canvas>
+  <div id="fade"></div>
+
+  <!-- ============================ Top HUD ============================ -->
+  <header id="hud">
+    <div class="hud-left">
+      <div id="loc-chip" class="pill loc-pill"><span class="loc-pin">📍</span><span id="loc-name">Incheon Airport</span></div>
+      <button id="nick-chip" class="pill nick-pill" type="button"><span>🧑</span><span id="nick-text">Explorer</span><span class="nick-edit">✎</span></button>
+    </div>
+    <div id="stamp-panel" class="pill">
+      <span class="stamp-label" data-i18n="hud.stamps">Stamps</span>
+      <div id="stamp-row"></div>
+      <span id="stamp-count">0/4</span>
+    </div>
+    <div class="hud-right">
+      <button id="lang-btn" class="pill lang-btn" type="button" aria-label="Switch language">한국어</button>
+      <button id="sound-btn" class="pill sound-btn" type="button" aria-label="Sound">🔊</button>
+    </div>
+  </header>
+
+  <div id="guide" class="pill"><span id="guide-text"></span></div>
+
+  <!-- ============================ Stage banner ============================ -->
+  <div id="banner" aria-live="polite">
+    <div id="banner-kicker"></div>
+    <div id="banner-title"></div>
+    <div id="banner-sub"></div>
+  </div>
+
+  <!-- ============================ Sailing HUD ============================ -->
+  <div id="sail-ui" hidden>
+    <div class="sail-row"><span id="sail-text">Sailing to Dokdo…</span><b id="sail-pct">0%</b></div>
+    <div class="sail-bar"><div id="sail-fill"></div><span class="sail-ship">🚢</span></div>
+    <div id="sail-note"></div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ============================ Controls ============================ -->
+  <div id="joystick" aria-label="Move joystick">
+    <div id="joy-ring"></div>
+    <div id="joy-knob"></div>
+  </div>
+
+  <div id="controls-right">
+    <button id="btn-action" class="round-btn action-btn" type="button" hidden>
+      <span id="action-icon">💬</span>
+      <span id="action-label">Talk</span>
+      <span id="action-key" class="key-hint">E</span>
+    </button>
+    <button id="btn-jump" class="round-btn jump-btn" type="button">
+      <span class="jump-ico">⬆</span>
+      <span id="jump-label" class="btn-text">Jump</span>
+      <span id="jump-key" class="key-hint">Space</span>
+    </button>
+  </div>
+
+  <button id="btn-ferry" type="button" hidden>
+    <span class="ferry-ico">🚢</span>
+    <span id="ferry-label">Board Dokdo Ferry</span>
+  </button>
+
+  <!-- ============================ Quiz modal ============================ -->
+  <div id="quiz-modal" class="modal-backdrop" hidden>
+    <div class="modal quiz-card" role="dialog" aria-modal="true" aria-labelledby="quiz-question">
+      <button class="modal-x" id="quiz-close" type="button" aria-label="Close">✕</button>
+      <div class="quiz-head">
+        <div class="npc-badge" id="quiz-npc-emoji">👮</div>
+        <div class="quiz-who">
+          <div class="quiz-npc-name" id="quiz-npc-name">Officer Min</div>
+          <div class="quiz-tag" id="quiz-tag">Korean Quiz</div>
+        </div>
+        <div class="quiz-progress" id="quiz-progress"></div>
+      </div>
+      <p class="quiz-dialogue" id="quiz-dialogue"></p>
+
+      <div id="quiz-body">
+        <div class="phrase-box" id="quiz-phrase-box">
+          <div class="phrase-ko" id="quiz-phrase"></div>
+          <div class="phrase-ro" id="quiz-ro"></div>
+        </div>
+        <h2 class="quiz-question" id="quiz-question"></h2>
+        <div class="quiz-options" id="quiz-options"></div>
+        <div class="quiz-feedback" id="quiz-feedback"></div>
+        <div class="quiz-explain" id="quiz-explain" hidden></div>
+        <button class="btn-primary" id="quiz-next" type="button" hidden>Next →</button>
+      </div>
+
+      <div id="quiz-reward" hidden></div>
+    </div>
+  </div>
+
+  <!-- ============================ Name modal ============================ -->
+  <div id="name-modal" class="modal-backdrop" hidden>
+    <div class="modal name-card" role="dialog" aria-modal="true">
+      <button class="modal-x" id="name-close" type="button" aria-label="Close">✕</button>
+      <h2 id="name-title">Your nickname</h2>
+      <p id="name-label">Shown on your name tag and certificate</p>
+      <input id="name-input" type="text" maxlength="16" autocomplete="off" placeholder="Explorer">
+      <div class="name-actions">
+        <button id="name-cancel" class="btn-ghost" type="button">Cancel</button>
+        <button id="name-save" class="btn-primary" type="button">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================ Certificate modal ============================ -->
+  <div id="cert-modal" class="modal-backdrop" hidden>
+    <div class="modal cert-card" role="dialog" aria-modal="true">
+      <div class="cert-ribbon" id="cert-ribbon">🎉 You did it! 🎉</div>
+      <div class="cert-frame">
+        <div class="cert-flag">🏅</div>
+        <div class="cert-sub" id="cert-sub">Certificate of Korean Adventure</div>
+        <h2 id="cert-title">Dokdo Honorary Explorer</h2>
+        <p class="cert-intro" id="cert-intro">This certifies that</p>
+        <label class="cert-name-wrap">
+          <input id="cert-name" type="text" maxlength="16" autocomplete="off" value="Explorer" aria-label="Your name on the certificate">
+        </label>
+        <p class="cert-body" id="cert-body"></p>
+        <div class="cert-stamps" id="cert-stamps"></div>
+        <div class="cert-meta">
+          <span id="cert-date"></span>
+          <span class="cert-seal" id="cert-seal">독도 사랑</span>
+        </div>
+      </div>
+      <div class="cert-cta">
+        <a id="cta-malmun" class="cta-btn pink" href="https://henry88587113-tech.github.io/korean-click-flow/" target="_blank" rel="noopener">
+          <span class="cta-ico">📖</span>
+          <span class="cta-txt"><b data-i18n="cert.ctaMalmun">Try 말문클릭</b><small data-i18n="cert.ctaMalmunSub">Korean learning app · free</small></span>
+        </a>
+        <a id="cta-battle" class="cta-btn blue" href="https://battlelingo.com/q?utm_source=dokdo3d&utm_medium=game&utm_campaign=dokdo_adventure" target="_blank" rel="noopener">
+          <span class="cta-ico">🎮</span>
+          <span class="cta-txt"><b data-i18n="cert.ctaBattle">Play BattleLingo</b><small data-i18n="cert.ctaBattleSub">Korean quiz battle game · free</small></span>
+        </a>
+        <button id="cert-close" class="cta-btn ghost" type="button" data-i18n="cert.close">Keep exploring Dokdo</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="confetti"></canvas>
+
+  <div id="loading">
+    <div class="loading-emoji">🏝️</div>
+    <div class="loading-text" id="loading-text">Building Korea in 3D…</div>
+    <div class="loading-bar"><div></div></div>
+  </div>
+</div>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
