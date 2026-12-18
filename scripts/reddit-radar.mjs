@@ -504,7 +504,7 @@ function draftReply({ lesson, tier, seed, site }) {
       )
     );
     lines.push(
-      `It asks the things that actually separate beginner from intermediate (particles, endings, tense) and tells you what to practise next: ${levelUrl}`
+      `It asks the things that actually separate beginner from intermediate (particles, endings, tense) and tells you what to practice next: ${levelUrl}`
     );
     lines.push(
       `There's also one fresh question a day with a 15-second clock, and each one links to the grammar behind it: ${dailyUrl}`

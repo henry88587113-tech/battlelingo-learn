@@ -356,7 +356,7 @@ export function renderColumnArchive(dates, { today = seoulToday() } = {}) {
       <span class="kicker"><span class="dot"></span>학원 운영 칼럼 · ${listed.length}편</span>
       <h1>영어학원 운영 칼럼</h1>
       <p class="lede">초등·중등 영어학원 원장님이 매일 아침 읽는 실무 글입니다. 원생 이탈, 학부모 상담, 숙제·결석 관리, AI 수업 도입처럼 오늘 바로 쓸 수 있는 것만 다룹니다.</p>
-      <p style="margin:18px 0 0"><a class="btn" href="${rel(`/academy/${latest}.html`)}">오늘의 칼럼 읽기 (${esc(formatKo(latest))}) →</a></p>
+      <p style="margin:18px 0 0"><a class="btn" href="${rel(`/academy/${latest}.html`)}">오늘의 칼럼 읽기 · ${esc(formatKo(latest))} →</a></p>
       <p class="tiny muted" style="margin:12px 0 0">각 글에는 <strong>네이버 블로그용 글 복사</strong> 버튼이 있습니다. 학원 블로그에 그대로 붙여넣고 사진만 더하세요.</p>
     </section>
     <section class="section">

@@ -20,7 +20,7 @@
     "footer.levelTest": "水平测试",
     "footer.play": "玩小测",
     "footer.source": "源码",
-    "footer.legal": "BattleLingo Learn 是实时韩语学习竞技场 BattleLingo 的学习资料库。课程为学习韩语的英语使用者编写，并按标准韩语语法校对。罗马字转写遵循韩语罗马字表记法。最后更新 {date}。",
+    "footer.legal": "BattleLingo Learn 是实时韩语学习竞技场 BattleLingo 的学习资料库。课程为学习韩语的英语使用者编写，并按标准韩语语法校对。罗马字转写遵循韩语罗马字表记法。最后更新 <span class=\"nowrap\">{date}</span>。",
     "index.kicker": "BattleLingo Learn · 韩语",
     "index.heroTitle": "韩语语法，<em>一组一组</em>地弄懂。",
     "index.heroLede": "只挑每个学习者都会卡住的地方，讲得简短清楚 —— 은/는 还是 이/가，에 还是 에서，안 还是 못。读五分钟，一道题验证。",

@@ -241,7 +241,7 @@ function footer() {
         <a href="${esc(site.repoUrl)}" rel="noopener" data-i18n="footer.source">${T("footer.source")}</a>
       </nav>
     </div>
-    <p class="legal" data-i18n="footer.legal">${T("footer.legal", { date: site.updated })}</p>
+    <p class="legal" data-i18n-html="footer.legal">${TH("footer.legal", { date: esc(site.updated) })}</p>
   </div>
 </footer>
 <script src="${rel("/app.js")}?v=${SCRIPT_V}" defer></script>
@@ -909,6 +909,15 @@ function renderDaily() {
     ],
   };
 
+  // The "Read the full lesson" link is hidden until the answer is revealed in JS, but it
+  // still gets today's real lesson path in the static HTML (never href="#").
+  const todayKey = seoulToday();
+  const dailyStartMs = Date.parse(`${dailyData.startDate}T00:00:00Z`);
+  const todayMs = Date.parse(`${todayKey}T00:00:00Z`);
+  const todayChallenge = Math.max(1, Math.floor((todayMs - dailyStartMs) / 86400000) + 1);
+  const todayQuestion = dailyQuestions[(todayChallenge - 1) % dailyQuestions.length];
+  const todayLesson = todayQuestion.lesson ? getLesson(todayQuestion.lesson) : lessons[0];
+
   const payload = {
     startDate: dailyData.startDate,
     total: dailyQuestions.length,
@@ -999,7 +1008,7 @@ ${header()}
             <p class="daily-ro" data-daily-ro></p>
             <p class="daily-en" data-daily-en></p>
             <p class="daily-why" data-daily-why></p>
-            <a class="daily-lesson" href="#" hidden data-daily-lesson><span data-i18n="daily.readLesson">${T("daily.readLesson")}</span> <span aria-hidden="true">→</span></a>
+            <a class="daily-lesson" href="${rel(lessonPath(todayLesson))}" hidden data-daily-lesson><span data-i18n="daily.readLesson">${T("daily.readLesson")}</span> <span aria-hidden="true">→</span></a>
           </div>
         </div>
 

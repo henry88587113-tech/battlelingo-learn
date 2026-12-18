@@ -20,7 +20,7 @@
     "footer.levelTest": "レベルテスト",
     "footer.play": "クイズをプレイ",
     "footer.source": "ソース",
-    "footer.legal": "BattleLingo Learn は、リアルタイム韓国語学習アリーナ「BattleLingo」の学習ライブラリです。レッスンは韓国語を学ぶ英語話者の学習者向けに書かれ、標準韓国語文法に照らして確認されています。ローマ字表記は韓国語のローマ字表記法に従います。最終更新 {date}。",
+    "footer.legal": "BattleLingo Learn は、リアルタイム韓国語学習アリーナ「BattleLingo」の学習ライブラリです。レッスンは韓国語を学ぶ英語話者の学習者向けに書かれ、標準韓国語文法に照らして確認されています。ローマ字表記は韓国語のローマ字表記法に従います。最終更新 <span class=\"nowrap\">{date}</span>。",
     "index.kicker": "BattleLingo Learn · 韓国語",
     "index.heroTitle": "韓国語の文法を、<em>紛らわしいひと組</em>ずつ。",
     "index.heroLede": "学習者が必ずつまずくところだけを、短く明確に — 은/는 か 이/가、에 か 에서、안 か 못。読むのに5分、確かめるのに1問。",

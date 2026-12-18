@@ -593,7 +593,7 @@ export function renderQuizArchive(dates, { today = seoulToday() } = {}) {
   const listed = past.length ? past : dates;
   const latest = listed[listed.length - 1];
   const title = "Daily Korean quiz archive — every day's three questions";
-  const description = `${dates.length} daily Korean quizzes, one page per day: particles, numbers, phrases and a note on every answer. Pick any date and practise in the page.`;
+  const description = `${dates.length} daily Korean quizzes, one page per day: particles, numbers, phrases and a note on every answer. Pick any date and practice in the page.`;
   const graph = [
     {
       "@type": "CollectionPage",
@@ -617,7 +617,7 @@ export function renderQuizArchive(dates, { today = seoulToday() } = {}) {
     <section class="hero">
       <span class="kicker"><span class="dot"></span>Archive · ${listed.length} days</span>
       <h1>Daily Korean quiz archive</h1>
-      <p class="lede">One page per day, three questions each. Every page stays up, so you can practise today's set or catch up on the ones you missed.</p>
+      <p class="lede">One page per day, three questions each. Every page stays up, so you can practice today's set or catch up on the ones you missed.</p>
       <p style="margin:18px 0 0"><a class="btn" href="${rel(`/daily/${latest}.html`)}">Take today's quiz (${esc(formatEn(latest))}) →</a></p>
       <p class="tiny muted" style="margin:12px 0 0">A new page is generated every morning. The live 15-second battle is at <a href="${esc(site.mainSite)}" rel="noopener">battlelingo.com</a>.</p>
     </section>

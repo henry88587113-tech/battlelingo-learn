@@ -116,7 +116,7 @@ window.COMPASS_I18N.en = {
     D: 'You move first and adjust later, so decisions come fast while preparation can stay shallow.',
     R: 'You check once more before moving, so decisions come slower but you rarely get badly wrong.',
     A: 'You start the moment an idea lands, so beginnings are quick and finishing is the real test.',
-    P: 'You need the order settled before you move, so starts are slow but things rarely collapse midway.',
+    P: 'You need the order settled before you move, so things rarely collapse midway.',
     O: 'You look at how it could work, which keeps you trying often — and sometimes late to see the risk.',
     G: 'You look at what could go wrong, which keeps you from big losses — and can hold the start back.',
     S: 'You think out loud with people, so you rarely sit alone with something for long.',

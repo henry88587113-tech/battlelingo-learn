@@ -20,7 +20,7 @@
     "footer.levelTest": "Kiểm tra trình độ",
     "footer.play": "Chơi trắc nghiệm",
     "footer.source": "Mã nguồn",
-    "footer.legal": "BattleLingo Learn là thư viện học tập của BattleLingo, một đấu trường học tiếng Hàn trực tuyến. Các bài học được viết cho người học tiếng Hàn nói tiếng Anh và được rà soát theo ngữ pháp tiếng Hàn chuẩn. Phiên âm theo hệ thống La-tinh hóa tiếng Hàn cải cách. Cập nhật lần cuối {date}.",
+    "footer.legal": "BattleLingo Learn là thư viện học tập của BattleLingo, một đấu trường học tiếng Hàn trực tuyến. Các bài học được viết cho người học tiếng Hàn nói tiếng Anh và được rà soát theo ngữ pháp tiếng Hàn chuẩn. Phiên âm theo hệ thống La-tinh hóa tiếng Hàn cải cách. Cập nhật lần cuối <span class=\"nowrap\">{date}</span>.",
     "index.kicker": "BattleLingo Learn · Tiếng Hàn",
     "index.heroTitle": "Ngữ pháp tiếng Hàn, <em>từng cặp dễ nhầm</em> một.",
     "index.heroLede": "Những bài ngắn, rõ về đúng chỗ ai học tiếng Hàn cũng vấp — 은/는 hay 이/가, 에 hay 에서, 안 hay 못. Năm phút để đọc, một câu để kiểm tra là đã nhớ.",

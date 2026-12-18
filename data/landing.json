@@ -129,7 +129,7 @@
         "quiz": {
           "kicker": "Câu hỏi tiếng Hàn nhanh",
           "time": "15 giây",
-          "question": "「감사합니다」 có nghĩa là gì?",
+          "question": "\"감사합니다\" có nghĩa là gì?",
           "options": ["Cảm ơn", "Xin chào", "Tạm biệt", "Xin lỗi"],
           "answer": 0,
           "foot": "Trong trận đấu, bạn có 15 giây để trả lời"
@@ -335,7 +335,7 @@
         "quiz": {
           "kicker": "Kuis kilat bahasa Korea",
           "time": "15 detik",
-          "question": "Apa arti 「감사합니다」?",
+          "question": "Apa arti \"감사합니다\"?",
           "options": ["Terima kasih", "Selamat pagi", "Sampai jumpa", "Maaf"],
           "answer": 0,
           "foot": "Di battle, kamu punya 15 detik untuk menjawab"

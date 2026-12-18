@@ -38,7 +38,7 @@ window.COMPASS_I18N.vi = {
     stallLabel: 'Chỉ số trì hoãn',
     actionsTitle: 'Tuần này đổi gì',
     actionsSub: '7 ngày',
-    actionsHint: 'Ô đã tick được lưu trên máy này.',
+    actionsHint: 'Ô đã chọn được lưu trên máy này.',
     retestTitle: 'Sáu tuần nữa làm lại',
     retestBody: 'Một thói quen cần khoảng sáu tuần mới thành hình. Làm lại lúc đó để xem điều gì đã thay đổi.',
     retestDateLabel: 'Ngày kiểm tra tới',
@@ -116,7 +116,7 @@ window.COMPASS_I18N.vi = {
     D: 'Bạn làm trước rồi chỉnh sau, nên quyết nhanh, đôi khi chuẩn bị còn mỏng.',
     R: 'Bạn xem lại một lần nữa trước khi làm, nên quyết chậm nhưng ít sai lớn.',
     A: 'Ý vừa đến là bạn bắt tay làm, nên khởi đầu nhanh, còn đi đến cuối mới là phép thử.',
-    P: 'Phải sắp xếp thứ tự mới yên tâm, nên khởi đầu chậm nhưng ít đổ vỡ giữa đường.',
+    P: 'Phải sắp xếp thứ tự mới yên tâm, nên ít đổ vỡ giữa đường.',
     O: 'Bạn nhìn về phía có thể thành, nên thử nhiều, và đôi khi thấy tín hiệu rủi ro muộn.',
     G: 'Bạn nhìn về phía có thể hỏng, nên ít bị tổn thất lớn, nhưng dễ trì hoãn chính việc bắt đầu.',
     S: 'Bạn nghĩ bằng cách nói với người khác, nên ít khi ôm một việc một mình quá lâu.',
@@ -147,7 +147,7 @@ window.COMPASS_I18N.vi = {
       body: 'Sức bắt đầu lớn (thử {trial}) nhưng tín hiệu kết thúc yếu (trì hoãn {stall}). Thử nhiều mà không chọn một nên kết quả bị tản ra. Điều bạn cần bây giờ không phải bắt đầu thêm, mà là làm xong một việc.',
       actions: [
         'Chọn một việc đang mở và bảy ngày chỉ làm việc đó.',
-        'Hôm nay làm xong một việc còn dở rồi tick.',
+        'Hôm nay làm xong một việc còn dở rồi đánh dấu.',
         'Tuần này ý mới chỉ ghi lại, chưa bắt đầu.'
       ]
     },

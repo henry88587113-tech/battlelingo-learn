@@ -20,7 +20,7 @@
     "footer.levelTest": "Level test",
     "footer.play": "Play the quiz",
     "footer.source": "Source",
-    "footer.legal": "BattleLingo Learn is the study library of BattleLingo, a live Korean learning arena. Lessons are written for English-speaking learners of Korean and reviewed against standard Korean grammar. Romanization follows the Revised Romanization system. Last updated {date}.",
+    "footer.legal": "BattleLingo Learn is the study library of BattleLingo, a live Korean learning arena. Lessons are written for English-speaking learners of Korean and reviewed against standard Korean grammar. Romanization follows the Revised Romanization system. Last updated <span class=\"nowrap\">{date}</span>.",
     "index.kicker": "BattleLingo Learn · Korean",
     "index.heroTitle": "Korean grammar, <em>one confusing pair</em> at a time.",
     "index.heroLede": "Short, clear lessons on the parts of Korean that trip up every learner — 은/는 or 이/가, 에 or 에서, 안 or 못. Five minutes to read, one question to prove it stuck.",

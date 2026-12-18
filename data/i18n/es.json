@@ -20,7 +20,7 @@
     "footer.levelTest": "Test de nivel",
     "footer.play": "Jugar el quiz",
     "footer.source": "Código",
-    "footer.legal": "BattleLingo Learn es la biblioteca de estudio de BattleLingo, una arena de aprendizaje de coreano en vivo. Las lecciones están escritas para aprendices de coreano que hablan inglés y revisadas según la gramática coreana estándar. La romanización sigue el sistema revisado de romanización del coreano. Última actualización: {date}.",
+    "footer.legal": "BattleLingo Learn es la biblioteca de estudio de BattleLingo, una arena de aprendizaje de coreano en vivo. Las lecciones están escritas para aprendices de coreano que hablan inglés y revisadas según la gramática coreana estándar. La romanización sigue el sistema revisado de romanización del coreano. Última actualización: <span class=\"nowrap\">{date}</span>.",
     "index.kicker": "BattleLingo Learn · Coreano",
     "index.heroTitle": "Gramática coreana, <em>un par confuso</em> a la vez.",
     "index.heroLede": "Lecciones cortas y claras sobre lo que a todos nos traba en coreano: 은/는 o 이/가, 에 o 에서, 안 o 못. Cinco minutos de lectura y una pregunta para comprobar que se quedó.",

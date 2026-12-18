@@ -150,11 +150,12 @@ export const css = `
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
 :lang(ko),.ko{word-break:keep-all;overflow-wrap:break-word}
+.nowrap{white-space:nowrap}
 a{color:var(--brand-ink);text-decoration-thickness:1px;text-underline-offset:2px}
 a:hover{color:var(--brand)}
-h1,h2,h3{line-height:1.25;letter-spacing:-.02em;margin:0}
+h1,h2,h3{line-height:1.25;letter-spacing:-.02em;margin:0;text-wrap:balance}
 p{margin:0 0 14px}
 img,svg{max-width:100%}
 [hidden]{display:none!important}
@@ -162,16 +163,23 @@ img,svg{max-width:100%}
 .narrow{width:min(760px,100% - 32px);margin-inline:auto}
 .skip{position:absolute;left:-9999px;top:0;background:var(--ink);color:#fff;padding:10px 16px;border-radius:0 0 10px 0;z-index:60}
 .skip:focus{left:0}
-/* header */
-.hd{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.92);backdrop-filter:saturate(150%) blur(10px);border-bottom:1px solid var(--line)}
-.hd-in{display:flex;align-items:center;gap:14px;padding:10px 0;flex-wrap:wrap}
-.brand{display:inline-flex;align-items:center;gap:9px;font-weight:800;letter-spacing:-.02em;color:var(--ink);text-decoration:none;font-size:1rem;white-space:nowrap}
-.brand i{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#2b4bff,#ff3b5c);display:grid;place-items:center;color:#fff;font-style:normal;font-size:.8rem;font-weight:900}
-.brand b{color:var(--brand);font-weight:800}
-.hd nav{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;font-size:.86rem;font-weight:600;margin-left:auto}
-.hd nav::-webkit-scrollbar{display:none}
-.hd nav a{color:var(--muted);text-decoration:none;white-space:nowrap}
+/* header — same bar as the main/lesson/Daily pages */
+.hd{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.86);backdrop-filter:saturate(140%) blur(12px);border-bottom:1px solid var(--line)}
+.hd-in{display:flex;align-items:center;gap:16px;min-height:64px}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:750;letter-spacing:-.02em;color:var(--ink);text-decoration:none;white-space:nowrap}
+.brand:hover{color:var(--ink)}
+.brand-mark{width:30px;height:30px;flex:none;border-radius:9px}
+.brand-name{font-size:1.02rem}
+.brand-name span{color:var(--muted);font-weight:600}
+.hd nav{display:flex;align-items:center;gap:22px;margin-left:auto}
+.hd nav a{color:var(--ink2);text-decoration:none;font-size:.93rem;font-weight:600;white-space:nowrap}
 .hd nav a:hover,.hd nav a[aria-current]{color:var(--brand)}
+.hd nav a.btn{display:inline-flex;align-items:center;justify-content:center;gap:.34em;background:var(--ink);color:#fff;border-radius:999px;padding:8px 15px;font-size:.88rem;font-weight:700;line-height:normal}
+.hd nav a.btn:hover{background:var(--brand-ink);color:#fff}
+.hd .nav-daily{display:inline-flex;align-items:center;gap:7px}
+.hd .nav-daily::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(255,59,92,.13)}
+@media(max-width:720px){.hd .hide-sm{display:none}.hd .brand-name span{display:none}.hd nav{gap:13px}.hd nav a{font-size:.88rem}}
+@media(max-width:480px){.hd-in{gap:8px;min-height:58px}.hd .brand-name{display:none}.hd nav{gap:9px}.hd nav a{font-size:.82rem}.hd nav a.btn{padding:7px 12px;font-size:.8rem}}
 /* layout blocks */
 .hero{padding:34px 0 8px}
 .kicker{display:inline-flex;align-items:center;gap:8px;background:var(--brand-soft);color:var(--brand-ink);font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:6px 12px;border-radius:999px}
@@ -314,35 +322,45 @@ ${naverVerification ? `<meta name="naver-site-verification" content="${esc(naver
 }
 
 const NAV = [
-  ["/", "Lessons"],
-  ["/daily/", "Daily quiz"],
-  ["/daily/archive/", "Quiz archive"],
-  ["/academy/columns/", "원장님 칼럼"],
+  ["/#lessons", "All lessons"],
+  ["/daily/", "Daily"],
   ["/level-test/", "Level test"],
 ];
 
 const NAV_KO = [
-  ["/academy/columns/", "오늘의 칼럼"],
-  ["/academy/", "학원 데모"],
-  ["/daily/archive/", "한국어 퀴즈"],
-  ["/", "배틀링고 학습"],
-  ["https://henry88587113-tech.github.io/younggo-academy/sales/", "도입 문의"],
+  ["/#lessons", "전체 레슨"],
+  ["/daily/", "오늘의 문제"],
+  ["/level-test/", "레벨 테스트"],
 ];
 
+// Same 40×40 gradient mark the main/lesson/Daily header uses.
+const markSvg = `<svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#2b4bff"/><stop offset="1" stop-color="#ff3b5c"/></linearGradient></defs>
+<rect width="40" height="40" rx="11" fill="url(#bg)"/>
+<path d="M12 27V13h6.4a4.3 4.3 0 0 1 1.1 8.4 4.6 4.6 0 0 1-.6 9H12Z" fill="#fff" opacity=".95"/>
+<path d="M16.2 16.8h2.3a1.7 1.7 0 0 1 0 3.4h-2.3Zm0 6.3h2.8a1.9 1.9 0 0 1 0 3.8h-2.8Z" fill="#0a0b0f"/>
+<circle cx="28" cy="16" r="2.4" fill="#fff" opacity=".85"/>
+<circle cx="28" cy="24" r="2.4" fill="#fff" opacity=".55"/>
+</svg>`;
+
 export function header(active = "", lang = "en") {
-  const items = lang === "ko" ? NAV_KO : NAV;
-  const label = lang === "ko" ? "주요 메뉴" : "Main";
-  return `<a class="skip" href="#main">${lang === "ko" ? "본문으로" : "Skip to content"}</a>
+  const kr = lang === "ko";
+  const items = kr ? NAV_KO : NAV;
+  const label = kr ? "주요 메뉴" : "Main";
+  return `<a class="skip" href="#main">${kr ? "본문으로" : "Skip to content"}</a>
 <header class="hd">
   <div class="wrap hd-in">
-    <a class="brand" href="${rel("/")}"><i>B</i><span>BattleLingo <b>Learn</b></span></a>
+    <a class="brand" href="${rel("/")}">${markSvg}<span class="brand-name">BattleLingo <span>Learn</span></span></a>
     <nav aria-label="${label}">
 ${items
       .map(([href, text]) => {
         const url = /^https?:/.test(href) ? href : rel(href);
-        return `      <a href="${url}"${active === href ? ' aria-current="page"' : ""}${/^https?:/.test(href) ? ' rel="noopener"' : ""}>${esc(text)}</a>`;
+        const cls = href === "/daily/" ? ' class="nav-daily"' : "";
+        return `      <a${cls} href="${url}"${active === href ? ' aria-current="page"' : ""}${/^https?:/.test(href) ? ' rel="noopener"' : ""}>${esc(text)}</a>`;
       })
       .join("\n")}
+      <a class="btn" href="${esc(site.playUrl)}" rel="noopener"><span>${kr ? "플레이" : "Play"}</span><span class="hide-sm">${kr ? "한국어 퀴즈" : "a Korean quiz"}</span></a>
     </nav>
   </div>
 </header>`;
@@ -354,7 +372,7 @@ export function footer(lang = "en") {
   <div class="wrap">
     <div class="cols">
       <div>
-        <a class="brand" href="${rel("/")}"><i>B</i><span>BattleLingo <b>Learn</b></span></a>
+        <a class="brand" href="${rel("/")}">${markSvg}<span class="brand-name">BattleLingo <span>Learn</span></span></a>
         <p style="margin:10px 0 0;max-width:44ch">${kr
           ? "배움누리 · 플레이온 — 영어학원 운영에 바로 쓰는 실무 칼럼. 매일 아침 새 글이 올라옵니다."
           : "Short Korean lessons and a three-question quiz every day, from the team behind BattleLingo."}</p>
@@ -363,7 +381,7 @@ export function footer(lang = "en") {
         <a href="${rel("/")}">${kr ? "레슨" : "Lessons"}</a>
         <a href="${rel("/daily/")}">${kr ? "오늘의 퀴즈" : "Daily quiz"}</a>
         <a href="${rel("/daily/archive/")}">${kr ? "퀴즈 지난 편" : "Quiz archive"}</a>
-        <a href="${rel("/academy/columns/")}">${kr ? "원장님 칼럼" : "Academy columns"}</a>
+        <a href="${rel("/academy/columns/")}">원장님 칼럼</a>
         <a href="${rel("/level-test/")}">${kr ? "레벨 테스트" : "Level test"}</a>
         <a href="${esc(site.mainSite)}" rel="noopener">battlelingo.com</a>
         <a href="https://henry88587113-tech.github.io/younggo-academy/sales/" rel="noopener">${kr ? "도입 문의" : "PlayOn / Younggo"}</a>

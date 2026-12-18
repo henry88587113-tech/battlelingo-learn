@@ -63,6 +63,15 @@
     d.setDate(d.getDate() + days);
     return d.toISOString();
   }
+  /** Korean copula after a code: letters read with a final consonant (L 엘, M 엠, N 엔, R 알)
+   *  take 이었습니다, the rest (…S 에스 etc.) take 였습니다 — RAOL이었습니다 / DPOS였습니다. */
+  function copulaPast(code) {
+    var last = String(code || '').trim().slice(-1);
+    if (/[가-힣]/.test(last)) {
+      return (last.charCodeAt(0) - 0xAC00) % 28 ? '이었습니다' : '였습니다';
+    }
+    return 'LMNR'.indexOf(last.toUpperCase()) !== -1 ? '이었습니다' : '였습니다';
+  }
 
   /* ── language ── */
   function detectLang() {
@@ -97,7 +106,7 @@
     el.sheetTitle.textContent = ui('langTitle') || 'Language';
     if (!keepView) renderIntro();
     else if (state.view === 'quiz') renderQuiz(state.i, true);
-    else if (state.view === 'result' && state.record) renderResult(state.record, false);
+    else if (state.view === 'result' && state.record) renderResult(state.record, state.fresh);
     else renderIntro();
   }
 
@@ -246,7 +255,7 @@
     if (prev) {
       cmp = '<span class="cmp">' + esc(prev.code === rec.code
         ? fill(ui('cmpSame'), { date: fmtDate(prev.at) })
-        : fill(ui('cmpDiff'), { date: fmtDate(prev.at), prev: prev.code })) + '</span>';
+        : fill(ui('cmpDiff'), { date: fmtDate(prev.at), prev: prev.code, josa: state.lang === 'ko' ? copulaPast(prev.code) : '' })) + '</span>';
     }
 
     var hist = '';
@@ -350,7 +359,7 @@
       renderQuiz(0);
     } else if (act === 'latest') {
       var last = Store.latest();
-      if (last) { state.record = last; renderResult(last, false); window.scrollTo(0, 0); }
+      if (last) { state.fresh = false; state.record = last; renderResult(last, false); window.scrollTo(0, 0); }
     } else if (act === 'pick') {
       pick(Number(t.getAttribute('data-v')));
     } else if (act === 'back') {
@@ -364,7 +373,7 @@
       t.classList.toggle('on', !!c[k]);
     } else if (act === 'restart') {
       state.answers = new Array(ITEMS.length).fill(0);
-      state.i = 0; state.record = null;
+      state.i = 0; state.record = null; state.fresh = false;
       window.scrollTo(0, 0);
       renderQuiz(0);
     } else if (act === 'share') {

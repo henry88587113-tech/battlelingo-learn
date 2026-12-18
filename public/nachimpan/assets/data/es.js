@@ -116,7 +116,7 @@ window.COMPASS_I18N.es = {
     D: 'Te mueves primero y ajustas después: decides rápido, aunque a veces preparas poco.',
     R: 'Revisas una vez más antes de moverte: decides más lento, pero rara vez te equivocas de forma grave.',
     A: 'Empiezas en cuanto llega la idea: los comienzos son rápidos y terminarlo es la verdadera prueba.',
-    P: 'Necesitas el orden claro para avanzar: empiezas despacio, pero rara vez se cae a mitad.',
+    P: 'Necesitas el orden claro para avanzar, así que rara vez se cae a mitad.',
     O: 'Miras cómo podría salir bien, así que intentas a menudo, y a veces ves tarde el riesgo.',
     G: 'Miras lo que podría salir mal, así que no te llevas golpes grandes, y eso puede frenar el arranque.',
     S: 'Piensas hablando con la gente, así que rara vez te quedas mucho tiempo a solas con algo.',

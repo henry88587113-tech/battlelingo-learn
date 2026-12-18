@@ -27,6 +27,7 @@
 /* Korean breaks between words, not inside one; Japanese and Chinese keep their own rules */
 :lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
 :lang(ja), :lang(zh), :lang(zh-Hans) { line-break: strict; }
+.nowrap { white-space: nowrap; }
 
 [hidden] { display: none !important; }
 
@@ -192,7 +193,10 @@ a:hover { color: var(--brand); }
 }
 .search-count { color: var(--muted); font-size: .86rem; }
 
-.cards { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+/* 10 lessons and the 4-step "how" cards make whole rows in two columns */
+.cards { display: grid; gap: 18px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 630px) { .cards { grid-template-columns: 1fr; } }
+.cards h3, .cards p { word-break: keep-all; overflow-wrap: break-word; }
 
 .card {
   display: flex; flex-direction: column; gap: 10px;
