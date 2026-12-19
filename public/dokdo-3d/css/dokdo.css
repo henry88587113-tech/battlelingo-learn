@@ -517,7 +517,7 @@ body.touch .jump-btn { width: 76px; height: 76px; }
 }
 
 /* =====================================================================
-   v2 — Listen button · 5 question types · speech mission · minimap/map
+   v2 — Listen button · 5 question types · speech mission
    ===================================================================== */
 
 /* ---- Listen / tools row ---- */
@@ -642,73 +642,15 @@ body.touch .jump-btn { width: 76px; height: 76px; }
 }
 body.speak-solved #speak-panel .speak-fallback { display: none; }
 
-/* ---- Minimap widget ---- */
-.minimap-wrap {
-  position: absolute; right: 16px; top: 72px; z-index: 19;
-  width: 168px; height: 168px; border-radius: 22px; overflow: hidden;
-  background: #a9dcff; border: 3px solid #ffffff;
-  box-shadow: 0 4px 0 rgba(18, 40, 74, .14), 0 10px 22px rgba(18, 40, 74, .28);
-  touch-action: manipulation; transition: transform .08s ease;
-}
-.minimap-wrap:hover { transform: translateY(-2px); }
-.minimap-wrap:active { transform: translateY(2px); }
-#minimap { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.minimap-expand {
-  position: absolute; right: 5px; bottom: 5px; width: 26px; height: 26px; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 900; color: #fff;
-  background: rgba(18, 40, 74, .78); box-shadow: 0 2px 6px rgba(0, 0, 0, .3); pointer-events: none;
-}
-
-/* ---- Route map modal ---- */
-.map-card { width: min(980px, 100%); padding: 18px 18px 16px; }
-.map-title { margin: 0; text-align: center; font-size: 25px; font-weight: 900; color: #1e3a8a; }
-.map-sub { margin: 4px 0 0; text-align: center; font-size: 13.5px; font-weight: 800; color: var(--ink-soft); }
-.map-progress {
-  margin: 10px auto 0; display: block; width: fit-content; font-size: 14px; font-weight: 900; color: #b45309;
-  background: #fff7e0; border: 2px solid #fcd34d; border-radius: 999px; padding: 4px 16px;
-}
-.map-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
-.map-stage {
-  position: relative; border-radius: 18px; background: #f4f9ff; border: 2px solid #d9e6f6; padding: 8px 8px 9px;
-  display: flex; flex-direction: column; gap: 6px; min-width: 0;
-}
-.map-stage.current { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, .18); background: #eef6ff; }
-.map-stage-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.map-stage-name { font-size: 14px; font-weight: 900; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.map-stage-status { font-size: 11px; font-weight: 900; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
-.map-stage-status.done { color: #166534; background: #dcfce7; }
-.map-stage-status.todo { color: #92400e; background: #fef3c7; }
-.map-stage canvas { width: 100%; height: auto; display: block; border-radius: 12px; background: #a9dcff; aspect-ratio: 1 / 1; }
-.map-stage-foot { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; font-weight: 800; color: var(--ink-soft); }
-.map-stage-arrow { position: absolute; right: -13px; top: 50%; transform: translateY(-50%); z-index: 2; font-size: 18px; font-weight: 900; color: #2563eb; text-shadow: 0 1px 0 #fff; }
-.map-stage:last-child .map-stage-arrow { display: none; }
-.map-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; margin-top: 12px; }
-.legend-item { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800; color: var(--ink-soft); }
-.legend-cv { width: 22px; height: 22px; display: block; }
-
 /* ---- responsive ---- */
-@media (max-width: 900px) {
-  .map-grid { grid-template-columns: repeat(2, 1fr); }
-  .map-stage-arrow { display: none; }
-}
 @media (max-width: 760px) {
-  .minimap-wrap {
-    top: auto; right: 10px; bottom: calc(env(safe-area-inset-bottom) + 128px);
-    width: 104px; height: 104px; border-radius: 18px; border-width: 2.5px;
-  }
-  .minimap-expand { width: 22px; height: 22px; font-size: 12px; right: 3px; bottom: 3px; }
   .speak-btn { width: 112px; height: 112px; font-size: 12.5px; }
   .speak-btn .speak-mic { font-size: 34px; }
   .chip { font-size: 15.5px; padding: 7px 11px; }
   .img-opt { min-height: 92px; padding: 8px 6px 6px; }
   .img-opt .img-emoji { font-size: 42px; }
-  .map-card { padding: 14px 12px 12px; }
-  .map-title { font-size: 21px; }
-  .map-stage-name { font-size: 12.5px; }
-  .map-grid { gap: 8px; }
 }
 @media (max-height: 520px) and (orientation: landscape) {
-  .minimap-wrap { width: 104px; height: 104px; top: 54px; }
   .speak-btn { width: 92px; height: 92px; }
   .speak-btn .speak-mic { font-size: 28px; }
 }

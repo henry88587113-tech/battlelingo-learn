@@ -26,12 +26,11 @@ voice speaking) to earn stamps and a **Dokdo Honorary Explorer** certificate.
   **[⌨️ Can't use mic? Switch to 4-choice quiz]** button appears and switches the same question to a 4-choice quiz.
   No copy of the question has two correct answers.
 
-### 🗺️ Minimap + full route map
-- A small live **minimap** (top-right on desktop, above the Jump button on phones) draws the current stage with
-  your 🔵 position + heading, ❗ quest/gate markers and ✅ cleared markers.
-- **Click / tap the minimap (or press `M`)** to open the **Korea Route Map**: all four stages in order
-  (Incheon Airport → Seoul → East Sea Port → Dokdo), with landmarks, your position on the current stage,
-  ❗ unsolved / ✅ solved gates and a “n / 10 missions solved” counter.
+### 🌐 Browser auto-translate blocked
+- No minimap or route-map overlay — the adventure stays full-screen 3D.
+- `<meta name="google" content="notranslate" />`, `<html translate="no" class="notranslate">` and `translate="no" class="notranslate"`
+  on every Korean learning text element (HUD, quiz modal, word chips, options, hints, `Listen` button, certificate) keep
+  Chrome / Edge / Safari auto-translate from mangling Korean text.
 
 ### 🧩 10 missions · 5 question types
 | Stage | Missions |
@@ -55,9 +54,9 @@ voice speaking) to earn stamps and a **Dokdo Honorary Explorer** certificate.
 
 ## Controls
 
-- **Desktop:** `WASD` / Arrow keys move · `Space` jump · drag to rotate the camera · `E` or click to talk / answer · `M` map · `Esc` close.
+- **Desktop:** `WASD` / Arrow keys move · `Space` jump · drag to rotate the camera · `E` or click to talk / answer · `Esc` close.
 - **Mobile / touch:** bottom-left virtual joystick · one-finger drag to look · big context `Talk / Quiz / Enter` button +
-  `Jump` button · `🚢 Board Dokdo Ferry` after the captain's quiz · tap the minimap for the full map.
+  `Jump` button · `🚢 Board Dokdo Ferry` after the captain's quiz.
 - **UI:** English by default with a `한국어` / `EN` toggle (top-right), sound mute toggle, HUD with location,
   nickname (editable), 4 stamps and a one-line control guide.
 
@@ -65,11 +64,10 @@ voice speaking) to earn stamps and a **Dokdo Honorary Explorer** certificate.
 
 ```
 public/dokdo-3d/
-  index.html            UI markup (HUD, minimap, quiz modal w/ 5 type containers, map modal, name, certificate, controls)
+  index.html            UI markup (HUD, quiz modal w/ 5 type containers, name, certificate, controls)
   css/dokdo.css         bright cartoon UI (responsive; desktop + 390px phones)
-  js/main.js            game loop, input, 5-type quiz engine, speech mission, minimap + route map, sailing cutscene, certificate
+  js/main.js            game loop, input, 5-type quiz engine, speech mission, sailing cutscene, certificate
   js/world.js           procedural world: sky, ocean shader, clouds, gulls, 4 stage areas (v2 landmarks), Dokdo Ferry, Ulleungdo
-  js/mapdata.js         top-down map specs for the 4 stages + canvas renderer (minimap & route map modal)
   js/speech.js          Korean TTS (younggo-voice-api → speechSynthesis fallback) + SpeechRecognition wrapper & fuzzy match
   js/avatar.js          low-poly avatar builder + outfits + walk/jump/wave animation
   js/textures.js        canvas signs/name tags/Taegeukgi/ferry art/planks/runway markings
@@ -83,8 +81,8 @@ public/dokdo-3d/
 ## Performance & robustness
 
 - Software WebGL (SwiftShader / llvmpipe) is detected and gets a lighter profile (pixel ratio 1, no MSAA, 1024 shadow map, PCF shadows).
-- Only the current stage group is visible; the minimap redraws ~8 fps; speech clips are cached per text.
+- Only the current stage group is visible; speech clips are cached per text.
 - WebGL context loss is handled (toast + texture/material re-upload).
-- Debug/QA hooks: `window.dokdo.getState()` (incl. `quizType`, `quizMode`, `quizFails`, `listening`, `listenCount`, `mapOpen`,
+- Debug/QA hooks: `window.dokdo.getState()` (incl. `quizType`, `quizMode`, `quizFails`, `listening`, `listenCount`,
   `solvedCount`, `missionCount`), `window.__dokdoVoice` (TTS method/status) and
-  `window.dokdo._qa.{enterStage, completeStage, boardFerry, openMap, closeMap, openQuiz, playListen, drawMinimap}`.
+  `window.dokdo._qa.{enterStage, completeStage, boardFerry, openQuiz, playListen}`.

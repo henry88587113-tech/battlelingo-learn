@@ -7,9 +7,32 @@ import { createAvatar, OUTFITS } from "./avatar.js";
 import { SoundKit } from "./audio.js";
 import { makeNameTagSprite, makeNameTagTexture, makeMarkerTexture } from "./textures.js";
 import { speakKorean, stopSpeaking, createRecognizer, isRecognitionSupported, matchSpoken } from "./speech.js";
-import { drawStageMap, drawLegendDot } from "./mapdata.js";
 
 const $ = (id) => document.getElementById(id);
+// Browser auto-translate blocker: every element we create or write text into is marked notranslate.
+const noTranslate = (el) => {
+  if (el && el.setAttribute) {
+    el.setAttribute("translate", "no");
+    if (el.classList) el.classList.add("notranslate");
+  }
+  return el;
+};
+const mk = (tag) => noTranslate(document.createElement(tag));
+const sealNoTranslate = (root) => {
+  if (!root || root.nodeType !== 1) return;
+  noTranslate(root);
+  if (root.querySelectorAll) root.querySelectorAll("*").forEach(noTranslate);
+};
+// Keep every element sealed even when code later overwrites className or appends new nodes.
+new MutationObserver((muts) => {
+  for (const m of muts) {
+    if (m.type === "childList") {
+      for (const n of m.addedNodes) if (n.nodeType === 1) sealNoTranslate(n);
+    } else if (m.type === "attributes" && m.target.nodeType === 1 && !m.target.classList.contains("notranslate")) {
+      noTranslate(m.target);
+    }
+  }
+}).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, k) => a + (b - a) * k;
 
@@ -20,7 +43,7 @@ if (isTouch) document.body.classList.add("touch");
 // Detect software WebGL (SwiftShader / llvmpipe) so slow CPU renderers get a lighter profile.
 function detectSoftwareGL() {
   try {
-    const c = document.createElement("canvas");
+    const c = mk("canvas");
     const gl = c.getContext("webgl2") || c.getContext("webgl");
     if (!gl) return false;
     const ext = gl.getExtension("WEBGL_debug_renderer_info");
@@ -128,7 +151,7 @@ const state = {
   listenCount: 0,
   qSolved: new Set(),
 };
-let phase = "play"; // play | quiz | map | boarding | sailing | arrivingHop | transition | certificate
+let phase = "play"; // play | quiz | boarding | sailing | arrivingHop | transition | certificate
 let quiz = null;
 let near = null;
 let transitioning = false;
@@ -142,7 +165,7 @@ let forceActionRefresh = false;
 /* ------------------------------------------------------------- i18n */
 const t = (key, vars) => translate(state.lang, key, vars);
 const pk = (field) => pick(state.lang, field);
-const txt = (el, s) => { if (el && el.textContent !== s) el.textContent = s; };
+const txt = (el, s) => { if (el && el.textContent !== s) { el.textContent = s; noTranslate(el); } };
 
 /* ------------------------------------------------------------- DOM refs */
 const locName = $("loc-name");
@@ -327,7 +350,7 @@ function showBanner(stage) {
 function renderStamps(popIndex = -1) {
   stampRow.innerHTML = "";
   STAGES.forEach((s, i) => {
-    const slot = document.createElement("span");
+    const slot = mk("span");
     slot.className = "stamp-slot" + (state.stamps[i] ? " got" : "") + (i === popIndex ? " pop" : "");
     slot.textContent = s.stampIcon;
     slot.title = pick(state.lang, s.name);
@@ -440,12 +463,8 @@ window.addEventListener("keydown", (e) => {
     } else if (certModal.hidden && nameModal.hidden) {
       triggerAction();
     }
-  } else if (e.code === "KeyM") {
-    if (!mapModal.hidden) closeMap();
-    else if (quizModal.hidden && certModal.hidden && nameModal.hidden && phase === "play") openMap();
   } else if (e.code === "Escape") {
-    if (!mapModal.hidden) closeMap();
-    else if (!quizModal.hidden) closeQuiz();
+    if (!quizModal.hidden) closeQuiz();
     else if (!nameModal.hidden) closeName();
   }
 });
@@ -623,11 +642,11 @@ function renderQuiz() {
   // progress dots
   quizProgress.innerHTML = "";
   stage.questions.forEach((_, i) => {
-    const d = document.createElement("span");
+    const d = mk("span");
     d.className = "q-dot" + (i === quiz.qIdx ? " on" : i < quiz.qIdx ? " done" : "");
     quizProgress.appendChild(d);
   });
-  const pTxt = document.createElement("span");
+  const pTxt = mk("span");
   pTxt.textContent = t("quiz.progress", { n: quiz.qIdx + 1, total: stage.questions.length });
   pTxt.style.marginLeft = "4px";
   quizProgress.appendChild(pTxt);
@@ -714,13 +733,13 @@ function stageIdxSafe() { return quiz ? quiz.idx : -1; }
 function renderBlankSentence(q, filled) {
   quizPhrase.textContent = "";
   const parts = String(q.sentence || "").split("___");
-  const before = document.createElement("span");
+  const before = mk("span");
   before.textContent = parts[0] || "";
-  const slot = document.createElement("span");
+  const slot = mk("span");
   slot.className = "blank-slot" + (filled ? " filled" : "");
   slot.id = "blank-slot";
   slot.textContent = filled || "___";
-  const after = document.createElement("span");
+  const after = mk("span");
   after.textContent = parts[1] || "";
   quizPhrase.append(before, slot, after);
 }
@@ -729,14 +748,14 @@ function renderTextOptions(q) {
   const letters = ["A", "B", "C", "D"];
   quizOptions.innerHTML = "";
   q.options.forEach((opt, i) => {
-    const btn = document.createElement("button");
+    const btn = mk("button");
     btn.type = "button";
     btn.className = "opt";
     btn.dataset.index = String(i);
-    const letter = document.createElement("span");
+    const letter = mk("span");
     letter.className = "letter";
     letter.textContent = letters[i];
-    const label = document.createElement("span");
+    const label = mk("span");
     label.textContent = pk(opt.text);
     btn.append(letter, label);
     btn.addEventListener("click", () => onOptionClick(i));
@@ -753,17 +772,17 @@ function renderImageOptions(q) {
   const letters = ["A", "B", "C", "D"];
   quizOptions.innerHTML = "";
   q.options.forEach((opt, i) => {
-    const btn = document.createElement("button");
+    const btn = mk("button");
     btn.type = "button";
     btn.className = "img-opt";
     btn.dataset.index = String(i);
-    const letter = document.createElement("span");
+    const letter = mk("span");
     letter.className = "letter";
     letter.textContent = letters[i];
-    const emo = document.createElement("span");
+    const emo = mk("span");
     emo.className = "img-emoji";
     emo.textContent = opt.icon;
-    const lab = document.createElement("span");
+    const lab = mk("span");
     lab.className = "img-label";
     lab.textContent = (quiz.solved || quiz.wrong.has(i)) ? pk(opt.label) : "";
     btn.append(letter, emo, lab);
@@ -884,27 +903,27 @@ function renderOrderUI(q) {
   if (!quiz.order) quiz.order = { placed: [] };
   const placed = quiz.order.placed;
   quizExtra.innerHTML = "";
-  const panel = document.createElement("div");
+  const panel = mk("div");
   panel.id = "order-panel";
 
-  const ans = document.createElement("div");
+  const ans = mk("div");
   ans.id = "order-answer";
   ans.className = "order-box" + (quiz.solved ? " good" : "");
   if (!placed.length) {
-    const hint = document.createElement("span");
+    const hint = mk("span");
     hint.className = "order-hint";
     hint.textContent = t("order.hint");
     ans.appendChild(hint);
   }
   placed.forEach((ti) => {
     const tk = q.tokens[ti];
-    const chip = document.createElement("button");
+    const chip = mk("button");
     chip.type = "button";
     chip.className = "chip placed" + (quiz.solved ? " correct" : "");
     chip.dataset.token = String(ti);
-    const w = document.createElement("span");
+    const w = mk("span");
     w.textContent = tk.word;
-    const g = document.createElement("small");
+    const g = mk("small");
     g.textContent = pk(tk.gloss);
     chip.append(w, g);
     chip.addEventListener("click", () => {
@@ -915,23 +934,23 @@ function renderOrderUI(q) {
     ans.appendChild(chip);
   });
 
-  const pool = document.createElement("div");
+  const pool = mk("div");
   pool.className = "order-pool";
   pool.id = "order-pool";
-  const pl = document.createElement("div");
+  const pl = mk("div");
   pl.className = "order-pool-label";
   pl.textContent = t("order.pool");
   pool.appendChild(pl);
   q.shuffle.forEach((ti) => {
     if (placed.includes(ti) || quiz.solved) return;
     const tk = q.tokens[ti];
-    const chip = document.createElement("button");
+    const chip = mk("button");
     chip.type = "button";
     chip.className = "chip";
     chip.dataset.token = String(ti);
-    const w = document.createElement("span");
+    const w = mk("span");
     w.textContent = tk.word;
-    const g = document.createElement("small");
+    const g = mk("small");
     g.textContent = pk(tk.gloss);
     chip.append(w, g);
     chip.addEventListener("click", () => {
@@ -1216,26 +1235,26 @@ function showReward() {
   quizReward.hidden = false;
   quizReward.innerHTML = "";
   txt(quizDialogue, pk(stage.npc.done));
-  const wrap = document.createElement("div");
+  const wrap = mk("div");
   wrap.className = "reward";
-  const stamp = document.createElement("div");
+  const stamp = mk("div");
   stamp.className = "reward-stamp";
   stamp.textContent = stage.stampIcon;
-  const title = document.createElement("div");
+  const title = mk("div");
   title.className = "reward-title";
   title.textContent = t("quiz.stampTitle");
-  const body = document.createElement("div");
+  const body = mk("div");
   body.className = "reward-body";
   body.textContent = pk(stage.rewardBody);
-  const dots = document.createElement("div");
+  const dots = mk("div");
   dots.className = "reward-dots";
   STAGES.forEach((s, i) => {
-    const d = document.createElement("span");
+    const d = mk("span");
     d.className = "stamp-slot" + (state.stamps[i] || i === idx ? " got" : "");
     d.textContent = s.stampIcon;
     dots.appendChild(d);
   });
-  const btn = document.createElement("button");
+  const btn = mk("button");
   btn.type = "button";
   btn.className = "btn-primary";
   btn.textContent = t("quiz.continue");
@@ -1267,116 +1286,6 @@ function finishQuiz(idx) {
   hideQuizModal();
   completeStage(idx);
 }
-
-/* ------------------------------------------------------------- minimap & full route map */
-const minimapBtn = $("minimap-btn");
-const minimapCanvas = $("minimap");
-const mapModal = $("map-modal");
-const mapGrid = $("map-grid");
-const mapProgress = $("map-progress");
-const mapTitle = $("map-title");
-const mapSub = $("map-sub");
-const mapCloseBtn = $("map-close");
-const mapCloseBtn2 = $("map-close2");
-
-function localPlayer() {
-  const id = STAGES[state.stageIndex].id;
-  return { x: player.x - AREA_X[id], z: player.z, yaw: player.yaw };
-}
-
-function drawMinimap() {
-  if (!minimapCanvas) return;
-  const w = minimapCanvas.clientWidth || 168;
-  const h = minimapCanvas.clientHeight || 168;
-  const id = STAGES[state.stageIndex].id;
-  const done = !!state.stamps[state.stageIndex];
-  drawStageMap(minimapCanvas, w, h, id, {
-    labels: false, pad: 4, markerR: 6.2,
-    player: localPlayer(),
-    npcDone: done, gateDone: done,
-  });
-}
-
-function renderMapModal() {
-  if (mapModal.hidden) return;
-  txt(mapTitle, t("map.title"));
-  txt(mapSub, t("map.subtitle"));
-  txt(mapProgress, t("map.progress", { n: state.qSolved.size, total: TOTAL_QUESTIONS }));
-  mapGrid.innerHTML = "";
-  const cur = localPlayer();
-  STAGES.forEach((stage, idx) => {
-    const done = !!state.stamps[idx];
-    const qDone = stage.questions.filter((_, qi) => state.qSolved.has(`${idx}:${qi}`)).length;
-    const card = document.createElement("div");
-    card.className = "map-stage" + (idx === state.stageIndex ? " current" : "");
-    card.dataset.stage = stage.id;
-    const head = document.createElement("div");
-    head.className = "map-stage-head";
-    const name = document.createElement("span");
-    name.className = "map-stage-name";
-    name.textContent = `${idx + 1}. ${pick(state.lang, stage.short)}`;
-    const status = document.createElement("span");
-    status.className = "map-stage-status " + (done ? "done" : "todo");
-    status.textContent = done ? t("map.stageDone") : t("map.stageTodo");
-    head.append(name, status);
-    const cv = document.createElement("canvas");
-    cv.className = "map-canvas";
-    const foot = document.createElement("div");
-    foot.className = "map-stage-foot";
-    const qTxt = document.createElement("span");
-    qTxt.textContent = `${qDone} / ${stage.questions.length}`;
-    const icons = document.createElement("span");
-    icons.textContent = stage.questions.map((q) => TYPE_ICON[qType(q)] || "").join(" ");
-    foot.append(qTxt, icons);
-    card.append(head, cv, foot);
-    if (idx < STAGES.length - 1) {
-      const arrow = document.createElement("span");
-      arrow.className = "map-stage-arrow";
-      arrow.textContent = "→";
-      card.append(arrow);
-    }
-    mapGrid.appendChild(card);
-  });
-  mapGrid.querySelectorAll(".map-stage").forEach((card, idx) => {
-    const cv = card.querySelector("canvas");
-    const w = cv.clientWidth || 210;
-    const done = !!state.stamps[idx];
-    drawStageMap(cv, w, w, STAGES[idx].id, {
-      labels: true, pad: 8, markerR: 7,
-      player: idx === state.stageIndex ? cur : null,
-      npcDone: done, gateDone: done,
-    });
-  });
-  document.querySelectorAll(".legend-cv").forEach((cv) => drawLegendDot(cv, cv.dataset.kind));
-  // a11y / QA: remember what was drawn
-  mapModal.dataset.stages = STAGES.map((s) => s.id).join(",");
-  mapModal.dataset.current = STAGES[state.stageIndex].id;
-}
-
-function openMap() {
-  if (phase !== "play") return;
-  phase = "map";
-  keys.clear(); resetJoy();
-  sound.unlock(); sound.click();
-  updateActionButton(true);
-  updateFerryButton();
-  mapModal.hidden = false;
-  renderMapModal();
-}
-
-function closeMap() {
-  if (mapModal.hidden) return;
-  mapModal.hidden = true;
-  if (phase === "map") phase = "play";
-  sound.click();
-  updateActionButton(true);
-  updateFerryButton();
-}
-
-minimapBtn.addEventListener("click", (e) => { e.preventDefault(); openMap(); });
-mapCloseBtn.addEventListener("click", closeMap);
-mapCloseBtn2.addEventListener("click", closeMap);
-mapModal.addEventListener("click", (e) => { if (e.target === mapModal) closeMap(); });
 
 async function completeStage(idx) {
   const stage = STAGES[idx];
@@ -1654,7 +1563,6 @@ function applyLanguage() {
     if (btn) btn.textContent = t("quiz.continue");
   }
   if (state.certificateOpen) fillCertificate();
-  if (!mapModal.hidden) renderMapModal();
 }
 function setLang(lang) {
   state.lang = lang;
@@ -1719,7 +1627,7 @@ function fillCertificate() {
   txt(certDate, t("cert.date", { date: dateStr }));
   certStamps.innerHTML = "";
   STAGES.forEach((s) => {
-    const d = document.createElement("span");
+    const d = mk("span");
     d.className = "stamp-slot got";
     d.textContent = s.stampIcon;
     d.title = pk(s.name);
@@ -1821,8 +1729,6 @@ function onResize() {
     confettiCanvas.width = Math.floor(w * dpr);
     confettiCanvas.height = Math.floor(h * dpr);
   }
-  if (!mapModal.hidden) setTimeout(renderMapModal, 60);
-  setTimeout(drawMinimap, 60);
 }
 window.addEventListener("resize", onResize);
 window.addEventListener("orientationchange", () => setTimeout(onResize, 200));
@@ -1831,7 +1737,6 @@ window.addEventListener("orientationchange", () => setTimeout(onResize, 200));
 let elapsed = 0;
 let lastNow = performance.now() / 1000;
 let started = false;
-let lastMiniDraw = -1;
 
 function frame() {
   requestAnimationFrame(frame);
@@ -1912,12 +1817,6 @@ function frame() {
   }
   renderer.render(scene, camera);
 
-  // minimap (throttled to ~8 fps; it only shows the current stage + player dot)
-  if (elapsed - lastMiniDraw > 0.12) {
-    lastMiniDraw = elapsed;
-    drawMinimap();
-  }
-
   if (!started) {
     started = true;
     window.__DOKDO_READY__ = true;
@@ -1965,7 +1864,6 @@ window.dokdo = {
       listening: quiz ? !!quiz.listening : false,
       lastHeard: quiz ? quiz.lastHeard : "",
       speakSolved: quiz ? (quiz.mode === "speak" && quiz.solved) : false,
-      mapOpen: !mapModal.hidden,
       listenCount: state.listenCount,
       solvedCount: state.qSolved.size,
       missionCount: TOTAL_QUESTIONS,
@@ -1986,6 +1884,6 @@ window.dokdo = {
   get camera() { return camera; },
   get world() { return world; },
   get playerAvatar() { return playerAvatar; },
-  _qa: { enterStage, completeStage, boardFerry, openMap, closeMap, openQuiz, playListen, drawMinimap },
+  _qa: { enterStage, completeStage, boardFerry, openQuiz, playListen },
   reset() { location.reload(); },
 };
