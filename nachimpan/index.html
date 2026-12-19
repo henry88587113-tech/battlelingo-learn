@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>나침반 · Compass</title>
+<meta name="description" content="5분 30문항. 성향 4글자 코드와 '지금 멈춰 있는지'를 함께 봅니다.">
+<meta name="theme-color" content="#0a0d1a">
+<meta property="og:title" content="나침반 · Compass">
+<meta property="og:description" content="성향은 있는데 왜 안 될까. 신중한 사람과 멈춘 사람을 갈라 봅니다.">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/img/icon-192.png">
+<link rel="apple-touch-icon" href="assets/img/icon-180.png">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <button class="brand" id="brandBtn" type="button">
+      <span class="brand-mark"><img src="assets/img/icon-192.png" alt="🧭" width="26" height="26"></span>
+      <span class="brand-text"><b id="brandName">나침반</b><i id="brandSub">Compass</i></span>
+    </button>
+    <button class="lang-btn" id="langBtn" type="button" aria-haspopup="dialog">
+      <span class="globe">🌐</span><span id="langLabel">한국어</span>
+    </button>
+  </header>
+
+  <main id="screen" aria-live="polite"></main>
+
+  <footer class="sitefoot">
+    <p id="footNote"></p>
+  </footer>
+</div>
+
+<div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+<div class="sheet" id="langSheet" role="dialog" aria-modal="true" hidden>
+  <div class="sheet-grip"></div>
+  <p class="sheet-title" id="sheetTitle">언어</p>
+  <div class="sheet-list" id="langList"></div>
+</div>
+
+<script src="assets/data/ko.js"></script>
+<script src="assets/data/en.js"></script>
+<script src="assets/data/zh.js"></script>
+<script src="assets/data/ja.js"></script>
+<script src="assets/data/es.js"></script>
+<script src="assets/data/vi.js"></script>
+<script src="assets/engine.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
