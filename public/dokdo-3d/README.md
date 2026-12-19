@@ -1,44 +1,79 @@
-# 🏝️ Dokdo 3D Adventure (독도 3D 어드벤처)
+# 🏝️ Dokdo 3D Adventure (독도 3D 어드벤처) — v2
 
-A 0-cost, self-contained Three.js prototype for international learners: arrive at Incheon Airport,
-explore Seoul, sail the East Sea on the Dokdo Ferry, and reach Dokdo — answering short Korean
-quizzes (2 per stage, 4-choice, exactly one correct answer) to earn stamps and a
-**Dokdo Honorary Explorer** certificate.
+A 0-cost, self-contained Three.js sample for international learners: arrive at Incheon Airport,
+explore Seoul, sail the East Sea on the Dokdo Ferry, and reach Dokdo — completing **10 Korean
+missions in 5 question types** (4-choice · picture click · sentence order · fill in the blank ·
+voice speaking) to earn stamps and a **Dokdo Honorary Explorer** certificate.
 
 - **Live:** https://henry88587113-tech.github.io/battlelingo-learn/dokdo-3d/
 - **Source folder:** `public/dokdo-3d/` (copied to `dist/dokdo-3d/` by `scripts/build.mjs`)
+- **Standalone sample:** it is not linked from the 말문클릭 (korean-click-flow) site menu; it stays its own page under `battlelingo-learn/dokdo-3d/`.
 - **No build step, no server, no paid assets:** Three.js r160 is vendored (`vendor/three.module.min.js`),
   all models/textures are procedural (geometry + canvas textures), sounds are synthesized with Web Audio,
   the UI font (Baloo 2, OFL) is bundled as a 33 KB woff2.
 
-## Stages
+## v2 highlights
 
-| # | Stage | NPC | Korean quiz theme | Reward |
-|---|-------|-----|-------------------|--------|
-| 1 | Incheon Airport (터미널·수하물·ICN 관제탑) | Officer Min | Greetings (안녕하세요, 감사합니다) | 🛂 Entry stamp → gate to Seoul |
-| 2 | Seoul (광화문·경복궁·세종대왕상·남산타워) | Jiyeon | Basic words (문, 물) | 🏯 Stamp → gate to East Sea Port |
-| 3 | East Sea Port (등대·여객선 독도호) | Captain Park | Sea words (배, 바다) | ⛴️ Stamp → board the Dokdo Ferry & sail past Ulleungdo |
-| 4 | Dokdo (동도 등대·서도·태극기·독도 표지석) | Guard Kim | Culture (독도, 태극기) | 🏝️ Confetti + fanfare + certificate + funnel links (말문클릭 / 배틀링고) |
+### 🎙️ Korean voice: listen + speak
+- **🔊 Listen on every question** — reads the Korean word / sentence with the studio voice from
+  `https://younggo-voice-api.vercel.app/api/tts` (edge-tts MP3, 0-cost) and falls back to the browser's
+  `speechSynthesis` (ko-KR) if the request fails. The clip is cached per text.
+- **Speaking mission (Stage 1 · Q1)** — “안녕하세요!” with Web Speech API recognition
+  (`SpeechRecognition` / `webkitSpeechRecognition`, `lang: ko-KR`, 5 alternatives, fuzzy Korean match on
+  `speak.accept`). Tap 🎤 to start/stop; live interim transcript is shown. The NPC line auto-plays once as a model pronunciation.
+- **Never blocked:** if the mic is unsupported, permission is denied, nothing is heard, the speech service
+  fails, or recognition silently hangs (watchdog timers at 3.5 s / 9.5 s), a big
+  **[⌨️ Can't use mic? Switch to 4-choice quiz]** button appears and switches the same question to a 4-choice quiz.
+  No copy of the question has two correct answers.
+
+### 🗺️ Minimap + full route map
+- A small live **minimap** (top-right on desktop, above the Jump button on phones) draws the current stage with
+  your 🔵 position + heading, ❗ quest/gate markers and ✅ cleared markers.
+- **Click / tap the minimap (or press `M`)** to open the **Korea Route Map**: all four stages in order
+  (Incheon Airport → Seoul → East Sea Port → Dokdo), with landmarks, your position on the current stage,
+  ❗ unsolved / ✅ solved gates and a “n / 10 missions solved” counter.
+
+### 🧩 10 missions · 5 question types
+| Stage | Missions |
+|-------|----------|
+| 1 · Incheon Airport (Officer Min) | 🎤 Speaking “안녕하세요!” · ✏️ Fill in the blank (도와주셔서 ___.) |
+| 2 · Seoul (Jiyeon) | 4-choice (문) · 🖼️ Picture click (물) · 🧩 Sentence order (저는 광화문에서 사진을 찍어요.) |
+| 3 · East Sea Port (Captain Park) | 4-choice (배) · ✏️ Fill in the blank (배를 타고 넓은 ___를 건너요.) |
+| 4 · Dokdo (Guard Kim) | 🖼️ Picture click (태극기) · 🧩 Sentence order (독도는 대한민국의 아름다운 섬입니다.) · 4-choice (땅) |
+
+### 🏞️ Real-landmark compositions (low-poly, 0-cost)
+- **Stage 1 Incheon Airport T1** — barrel-vault **arched roof** with steel ribs & skylights, blue **glass curtain-wall**
+  facade with mullions/doors/signs, control tower, a west **airfield**: painted 17/35 **runway** with edge/threshold
+  lights, parallel **taxiway** with yellow centreline, apron with a parked airliner, and two **planes taking off and landing** on a 40 s loop.
+- **Stage 2 Gwanghwamun Square** — wide central pedestrian plaza with lawn strips, lamps, cherry trees, twin roads with
+  moving traffic and crosswalks; along the axis (far → near): **Namsan Seoul Tower** on its green mountain →
+  **Gyeongbokgung Geunjeongjeon** on a two-tier terrace → **Gwanghwamun** (3 arches, dancheong, giwa tiled double roof,
+  palace walls) → **King Sejong the Great** → **Admiral Yi Sun-sin** (long sword point-down) → distant Bugaksan-like mountains.
+- **Stage 4 Dokdo** — twin islands: **Dongdo** (grassy plateau on sea cliffs, lighthouse hill, Taegeukgi flagpole,
+  guard post, `독도 DOKDO` stone marker, wooden pier with **docking facility** — dock gate sign, bollards, life rings, tire fenders) and
+  **Seodo** (sharp rocky peaks) across a visible blue strait; sea stacks, gulls, foam rings.
 
 ## Controls
 
-- **Desktop:** `WASD` / Arrow keys move · `Space` jump · drag to rotate the camera · `E` or click to talk / quiz / enter.
-- **Mobile / touch:** bottom-left virtual joystick · one-finger drag on the scene to look around ·
-  big context `Talk / Quiz / Enter` button + `Jump` button · `🚢 Board Dokdo Ferry` button after the captain's quiz.
-- **UI:** English by default with a `한국어` / `EN` toggle (top-right), sound mute toggle, HUD with
-  location, nickname (editable), 4 stamps and a one-line control guide.
+- **Desktop:** `WASD` / Arrow keys move · `Space` jump · drag to rotate the camera · `E` or click to talk / answer · `M` map · `Esc` close.
+- **Mobile / touch:** bottom-left virtual joystick · one-finger drag to look · big context `Talk / Quiz / Enter` button +
+  `Jump` button · `🚢 Board Dokdo Ferry` after the captain's quiz · tap the minimap for the full map.
+- **UI:** English by default with a `한국어` / `EN` toggle (top-right), sound mute toggle, HUD with location,
+  nickname (editable), 4 stamps and a one-line control guide.
 
 ## Files
 
 ```
 public/dokdo-3d/
-  index.html            UI markup (HUD, quiz modal, name modal, certificate, controls)
+  index.html            UI markup (HUD, minimap, quiz modal w/ 5 type containers, map modal, name, certificate, controls)
   css/dokdo.css         bright cartoon UI (responsive; desktop + 390px phones)
-  js/main.js            game loop, input (keyboard/joystick/camera drag), quiz flow, sailing cutscene, certificate, confetti
-  js/world.js           procedural world: sky, ocean shader, clouds, gulls, 4 stage areas, Dokdo Ferry, Ulleungdo
-  js/avatar.js          cute low-poly avatar builder + outfits (player, officer, hanbok, captain, guard) + walk/jump/wave animation
-  js/textures.js        canvas-drawn signs, name tags, Taegeukgi, ferry hull art, wooden planks
-  js/data.js            bilingual stage/NPC dialogue + 8 quiz questions (one correct option each)
+  js/main.js            game loop, input, 5-type quiz engine, speech mission, minimap + route map, sailing cutscene, certificate
+  js/world.js           procedural world: sky, ocean shader, clouds, gulls, 4 stage areas (v2 landmarks), Dokdo Ferry, Ulleungdo
+  js/mapdata.js         top-down map specs for the 4 stages + canvas renderer (minimap & route map modal)
+  js/speech.js          Korean TTS (younggo-voice-api → speechSynthesis fallback) + SpeechRecognition wrapper & fuzzy match
+  js/avatar.js          low-poly avatar builder + outfits + walk/jump/wave animation
+  js/textures.js        canvas signs/name tags/Taegeukgi/ferry art/planks/runway markings
+  js/data.js            4 stages, NPC dialogue, 10 bilingual missions (5 types, exactly one correct answer each)
   js/i18n.js            EN / KO UI strings
   js/audio.js           Web Audio synth: ding, buzzer, stamp, ship horn, fanfare, portal chime
   vendor/three.module.min.js   Three.js r160 (MIT)
@@ -47,10 +82,9 @@ public/dokdo-3d/
 
 ## Performance & robustness
 
-- Software WebGL (SwiftShader / llvmpipe) is detected and gets a lighter profile (pixel ratio 1,
-  no MSAA, 1024 shadow map, PCF shadows).
-- Instanced/merged-free low-poly geometry: ~40k triangles, ~150–180 draw calls per frame;
-  only the current stage group is visible (other areas & far props are hidden / outside the fog).
-- WebGL context loss is handled: a toast appears and the scene re-renders after the context is restored
-  (textures & materials are re-uploaded).
-- Debug/QA hooks: `window.dokdo.getState()` and `window.dokdo._qa.{enterStage,completeStage,boardFerry}`.
+- Software WebGL (SwiftShader / llvmpipe) is detected and gets a lighter profile (pixel ratio 1, no MSAA, 1024 shadow map, PCF shadows).
+- Only the current stage group is visible; the minimap redraws ~8 fps; speech clips are cached per text.
+- WebGL context loss is handled (toast + texture/material re-upload).
+- Debug/QA hooks: `window.dokdo.getState()` (incl. `quizType`, `quizMode`, `quizFails`, `listening`, `listenCount`, `mapOpen`,
+  `solvedCount`, `missionCount`), `window.__dokdoVoice` (TTS method/status) and
+  `window.dokdo._qa.{enterStage, completeStage, boardFerry, openMap, closeMap, openQuiz, playListen, drawMinimap}`.

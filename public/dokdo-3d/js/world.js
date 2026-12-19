@@ -3,7 +3,7 @@
 import * as THREE from "../vendor/three.module.min.js";
 import {
   makeSignTexture, makeSignMesh, makeNameTagSprite, makeMarkerTexture,
-  makeFlagTexture, makeFerrySideTexture, makePlankTexture, makeGlowTexture,
+  makeFlagTexture, makeFerrySideTexture, makePlankTexture, makeGlowTexture, makeRunwayTexture,
   KFONT, EFONT,
 } from "./textures.js";
 import { createAvatar, OUTFITS } from "./avatar.js";
@@ -385,60 +385,285 @@ function addIsland(group, radius, topColor, sideColor, topRough = 0.95) {
 
 /* ------------------------------------------------------- STAGE 1: AIRPORT */
 
+/** Curved barrel-vault roof (extruded parabolic arch) running along X — Incheon T1's signature roof. */
+function makeArchRoofGeometry(widthX, depthZ, rise, thickness = 0) {
+  const d = depthZ / 2;
+  const shape = new THREE.Shape();
+  shape.moveTo(-d, 0);
+  shape.quadraticCurveTo(0, rise * 2.0, d, 0);
+  if (thickness > 0) {
+    shape.lineTo(d - thickness, thickness * 0.6);
+    shape.quadraticCurveTo(0, (rise - thickness * 0.6) * 2.0, -d + thickness, thickness * 0.6);
+    shape.closePath();
+  } else {
+    shape.lineTo(-d, 0);
+  }
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: widthX, bevelEnabled: false, curveSegments: 16 });
+  geo.translate(0, 0, -widthX / 2);
+  geo.rotateY(Math.PI / 2); // extrusion now runs along X
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/** Low-poly airliner — nose points toward local +Z. */
+function makeAirplane({ scale = 1, tail = 0x2563eb, stripe = 0x38bdf8 } = {}) {
+  const plane = new THREE.Group();
+  const white = mat(0xf8fafc, { roughness: 0.55 });
+  const grey = mat(0xdbe3ec, { roughness: 0.6 });
+  const dark = mat(0x1e293b, { roughness: 0.4 });
+  // fuselage
+  const fus = cyl(0.95, 0.95, 9.2, 12, white); fus.rotation.x = Math.PI / 2; plane.add(fus);
+  const nose = cone(0.95, 2.1, 12, white); nose.rotation.x = Math.PI / 2; nose.position.z = 5.65; plane.add(nose);
+  const tailCone = cone(0.95, 2.4, 12, white); tailCone.rotation.x = -Math.PI / 2; tailCone.position.z = -5.8; tailCone.scale.set(0.72, 1, 0.72); plane.add(tailCone);
+  // cockpit windows
+  put(plane, box(1.1, 0.34, 0.7, dark), 0, 0.42, 4.15, -0.25, 0, 0);
+  // cabin window strips
+  put(plane, box(0.12, 0.22, 6.4, dark, { roughness: 0.35 }), 0.93, 0.22, -0.4);
+  put(plane, box(0.12, 0.22, 6.4, dark, { roughness: 0.35 }), -0.93, 0.22, -0.4);
+  // livery stripe
+  put(plane, box(1.96, 0.26, 7.4, stripe, { roughness: 0.5 }), 0, -0.18, -0.2);
+  // wings + winglets
+  put(plane, box(13.6, 0.26, 2.5, grey, { roughness: 0.55 }), 0, -0.12, -0.6);
+  put(plane, box(0.24, 0.85, 1.3, tail, { roughness: 0.5 }), 6.7, 0.32, -1.5);
+  put(plane, box(0.24, 0.85, 1.3, tail, { roughness: 0.5 }), -6.7, 0.32, -1.5);
+  // engines
+  for (const sx of [-3.3, 3.3]) {
+    const eng = cyl(0.5, 0.56, 2.1, 10, 0x94a3b8); eng.rotation.x = Math.PI / 2; put(plane, eng, sx, -0.62, 0.2);
+    put(plane, cyl(0.42, 0.42, 0.2, 10, 0x1e293b), sx, -0.62, 1.35, Math.PI / 2, 0, 0);
+  }
+  // tail fin + horizontal stabilisers
+  put(plane, box(0.26, 2.3, 1.9, tail), 0, 1.35, -4.1);
+  put(plane, box(4.9, 0.22, 1.3, grey), 0, 0.25, -4.6);
+  // landing gear
+  put(plane, cyl(0.26, 0.26, 0.2, 8, dark), -1.1, -0.95, 0.6, 0, 0, Math.PI / 2);
+  put(plane, cyl(0.26, 0.26, 0.2, 8, dark), 1.1, -0.95, 0.6, 0, 0, Math.PI / 2);
+  put(plane, cyl(0.26, 0.26, 0.2, 8, dark), 0, -0.95, 3.9, 0, 0, Math.PI / 2);
+  plane.scale.setScalar(scale);
+  plane.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
+  return plane;
+}
+
+/** Airfield west of the terminal: asphalt runway (with markings + edge lights), taxiway, apron, parked & moving planes. */
+function buildAirfield() {
+  const grp = new THREE.Group();
+  grp.position.set(-42.5, 0, -13.5);
+  grp.rotation.y = 0.61; // runway runs NW–SE (≈ runway 17/35)
+
+  // reclaimed concrete platform deck (local x −8..+12, z −22..+18)
+  put(grp, box(20, 0.42, 40, 0xa9b6c6, { roughness: 0.95 }), 2, 1.02, -2); // top at 1.23
+  put(grp, box(20.6, 0.9, 40.6, 0x7f8fa4, { roughness: 0.95 }), 2, 0.3, -2);
+
+  // runway: asphalt strip + painted markings (x −5..+5, z −22..+18)
+  const rwTex = makeRunwayTexture();
+  const runway = new THREE.Mesh(
+    new THREE.PlaneGeometry(10, 40),
+    new THREE.MeshStandardMaterial({ map: rwTex, roughness: 0.92 })
+  );
+  runway.rotation.x = -Math.PI / 2;
+  runway.position.set(0, 1.245, -2);
+  runway.receiveShadow = true;
+  grp.add(runway);
+
+  // parallel taxiway + yellow centreline + two exits
+  put(grp, mgeo(new THREE.BoxGeometry(3.4, 0.03, 34), mat(0x6b7280, { roughness: 0.95 }), false, true), 7.4, 1.238, -3);
+  put(grp, mgeo(new THREE.BoxGeometry(0.26, 0.035, 34), mat(0xfbbf24, { roughness: 0.7 }), false, true), 7.4, 1.255, -3);
+  for (const ez of [12, -14]) put(grp, mgeo(new THREE.BoxGeometry(3.0, 0.03, 2.6), mat(0x6b7280, { roughness: 0.95 }), false, true), 6.1, 1.238, ez);
+  // apron pad (parked plane)
+  put(grp, mgeo(new THREE.BoxGeometry(5.6, 0.03, 12), mat(0xb8c4d4, { roughness: 0.95 }), false, true), 9.2, 1.238, 11.4);
+
+  // runway edge lights + green/red threshold lights (instanced: 3 draw calls instead of ~40)
+  const dotGeo = new THREE.SphereGeometry(0.14, 6, 5);
+  const mkLights = (color, pts) => {
+    const inst = new THREE.InstancedMesh(dotGeo, new THREE.MeshBasicMaterial({ color, toneMapped: false }), pts.length);
+    const m4 = new THREE.Matrix4();
+    pts.forEach(([x, y, z], i) => { m4.makeTranslation(x, y, z); inst.setMatrixAt(i, m4); });
+    inst.instanceMatrix.needsUpdate = true;
+    inst.castShadow = false; inst.receiveShadow = false;
+    grp.add(inst);
+  };
+  const whitePts = [], greenPts = [], redPts = [];
+  for (let z = -20; z <= 16; z += 4) for (const sx of [-5.55, 5.55]) whitePts.push([sx, 1.3, z]);
+  for (let x = -4.4; x <= 4.5; x += 1.75) { greenPts.push([x, 1.3, -22.2]); redPts.push([x, 1.3, 18.2]); }
+  for (let i = -2; i <= 2; i++) (i < 0 ? redPts : whitePts).push([i * 1.6, 1.3, 19.6]); // PAPI / approach bar
+  mkLights(0xfff7c2, whitePts);
+  mkLights(0x4ade80, greenPts);
+  mkLights(0xef4444, redPts);
+
+  // parked airplane on the apron
+  const parked = makeAirplane({ scale: 1.0, tail: 0x0ea5e9, stripe: 0x7dd3fc });
+  parked.position.set(9.3, 2.42, 11.2);
+  parked.rotation.y = 0.5;
+  grp.add(parked);
+
+  // ---- moving planes: takeoff (heading −Z / north-west) and landing (heading +Z / south-east)
+  const GROUND_Y = 2.42; // fuselage centre height when the wheels are on the runway
+  const T = 40; // 40 s loop, no overlap between the two planes
+  const takeoffWrap = new THREE.Group();
+  takeoffWrap.rotation.y = Math.PI; // nose toward −Z
+  const takeoff = makeAirplane({ scale: 1.05, tail: 0x2563eb });
+  takeoffWrap.add(takeoff);
+  grp.add(takeoffWrap);
+  const landingWrap = new THREE.Group();
+  const landing = makeAirplane({ scale: 1.05, tail: 0xf97316, stripe: 0xfed7aa });
+  landingWrap.add(landing);
+  grp.add(landingWrap);
+  takeoffWrap.visible = false;
+  landingWrap.visible = false;
+
+  function updatePlanes(t) {
+    const cyc = ((t % T) + T) % T;
+    // takeoff: roll 0–7.5 s, lift-off at z=−11, climb 7.5–14 s
+    if (cyc < 14) {
+      takeoffWrap.visible = true;
+      let z, y, pitch;
+      if (cyc < 7.5) {
+        const k = cyc / 7.5;
+        z = 15 - k * k * 26;
+        y = GROUND_Y;
+        pitch = 0;
+      } else {
+        const tau = cyc - 7.5;
+        z = -11 - tau * 17.5;
+        y = GROUND_Y + 1.2 * tau + 0.62 * tau * tau;
+        pitch = Math.min(0.34, 0.18 + tau * 0.05);
+      }
+      takeoffWrap.position.set(0, y, z);
+      takeoff.rotation.x = -pitch;
+    } else {
+      takeoffWrap.visible = false;
+    }
+
+    // landing: approach 20–26.5 s (z −70 → −22), touchdown, decel roll 26.5–35 s (z −22 → +14), then hold
+    if (cyc >= 20 && cyc < 37.5) {
+      landingWrap.visible = true;
+      if (cyc < 26.5) {
+        const k = (cyc - 20) / 6.5;
+        const z = -70 + k * 48;
+        const y = GROUND_Y + 12.5 * (1 - k) + 1.1;
+        landingWrap.position.set(0, y, z);
+        landing.rotation.x = -0.07;
+      } else if (cyc < 35) {
+        const k = (cyc - 26.5) / 8.5;
+        const e = 1 - (1 - k) * (1 - k);
+        const z = -22 + e * 36;
+        const settle = Math.min(1, k / 0.07);
+        const y = GROUND_Y + 1.1 * (1 - settle);
+        landingWrap.position.set(0, y, z);
+        landing.rotation.x = k < 0.07 ? 0.1 * (1 - k / 0.07) : 0.02;
+      } else {
+        landingWrap.position.set(0, GROUND_Y, 14);
+        landing.rotation.x = 0;
+      }
+    } else {
+      landingWrap.visible = false;
+    }
+  }
+
+  return { group: grp, updatePlanes };
+}
+
 function buildAirport() {
   const g = new THREE.Group();
   g.position.set(AREA_X.airport, 0, 0);
   const R = 30;
   addIsland(g, R, 0xcbd5e1, 0x8b9bb4);
 
-  // centre walkway + yellow guide dashes
-  const path = mgeo(new THREE.BoxGeometry(6.4, 0.05, 36), mat(0xdfe7f2, { roughness: 0.95 }), false, true);
-  put(g, path, 0, 1.235, 3);
+  // centre walkway + yellow guide dashes (terminal doors → arrivals plaza)
+  const path = mgeo(new THREE.BoxGeometry(6.4, 0.05, 30), mat(0xdfe7f2, { roughness: 0.95 }), false, true);
+  put(g, path, 0, 1.235, 1);
   const dashMat = mat(0xfbbf24, { roughness: 0.6 });
-  for (let z = 13; z >= -6; z -= 2.4) {
-    put(g, mgeo(new THREE.BoxGeometry(0.3, 0.04, 1.25), dashMat, false, true), 0, 1.265, z);
+  for (let z = 13; z >= -7; z -= 2.4) put(g, mgeo(new THREE.BoxGeometry(0.3, 0.04, 1.25), dashMat, false, true), 0, 1.265, z);
+
+  // forecourt apron paving in front of the terminal
+  put(g, mgeo(new THREE.BoxGeometry(39, 0.04, 8.5), mat(0xc8d3e2, { roughness: 0.95 }), false, true), 0, 1.232, -11);
+
+  // ================= Terminal 1 — glass curtain wall + arched roof =================
+  const term = new THREE.Group();
+  g.add(term);
+
+  // inner building core (behind the glass) + plinth
+  put(term, box(33.4, 4.9, 9.0, 0xeef3f9, { roughness: 0.9 }), 0, 1.2 + 2.45, -20.4);
+  put(term, box(35.4, 0.5, 10.6, 0xd7e0ec), 0, 1.2 + 0.25, -20.0);
+
+  // glass curtain wall (front, facing the plaza)
+  const glassMat = new THREE.MeshStandardMaterial({ color: 0x7cc6ff, emissive: 0x1d6fd0, emissiveIntensity: 0.4, roughness: 0.12, metalness: 0.25 });
+  const glass = box(33.6, 4.9, 0.22, glassMat);
+  glass.castShadow = false;
+  put(term, glass, 0, 1.2 + 0.5 + 2.45, -14.95);
+  // curtain-wall grid: vertical mullions + horizontal rails
+  const frameMat = mat(0xf8fafc, { roughness: 0.4, metalness: 0.2 });
+  for (let i = 0; i <= 15; i++) put(term, box(0.16, 4.9, 0.32, frameMat), -15.4 + i * 2.2, 1.2 + 0.5 + 2.45, -14.82);
+  for (const fy of [2.05, 3.75, 5.45]) put(term, box(33.6, 0.14, 0.3, frameMat), 0, fy, -14.82);
+  put(term, box(33.9, 0.22, 0.42, frameMat), 0, 6.68, -14.82);
+  // glass side walls
+  for (const sx of [-16.75, 16.75]) {
+    const sg = box(0.22, 4.9, 8.8, glassMat);
+    sg.castShadow = false;
+    put(term, sg, sx, 1.2 + 0.5 + 2.45, -19.5);
+    put(term, box(0.3, 4.9, 0.16, frameMat), sx, 1.2 + 0.5 + 2.45, -15.1);
+    put(term, box(0.3, 4.9, 0.16, frameMat), sx, 1.2 + 0.5 + 2.45, -19.5);
+    put(term, box(0.3, 4.9, 0.16, frameMat), sx, 1.2 + 0.5 + 2.45, -23.9);
   }
 
-  // runway strip (decor) on the left
-  put(g, mgeo(new THREE.BoxGeometry(9, 0.05, 40), mat(0x475569), false, true), -17, 1.235, -4, 0, 0.12, 0);
-  for (let i = 0; i < 7; i++) {
-    put(g, mgeo(new THREE.BoxGeometry(0.4, 0.04, 2.0), mat(0xf8fafc), false, true), -17 + Math.sin(0.12) * (i * 5 - 15) * -1, 1.265, -22 + i * 5.8, 0, 0.12, 0);
-  }
+  // fascia band above the glass (holds the main sign)
+  put(term, box(35.6, 0.95, 0.7, 0xf8fafc), 0, 7.2, -14.7);
+  put(term, box(35.6, 0.16, 0.74, 0x2563eb), 0, 7.72, -14.7);
 
-  // ---- terminal building
-  const term = new THREE.Group(); term.position.set(0, 0, -19); g.add(term);
-  put(term, box(28, 9.4, 10, 0xf1f5fb), 0, 1.2 + 4.7, 0);
-  put(term, box(24.4, 5.4, 0.3, 0x5bb8ff, { roughness: 0.15, metalness: 0.15, emissive: 0x1b7fd6, emissiveIntensity: 0.22 }), 0, 5.4, 5.02);
-  for (let i = -4; i <= 4; i++) put(term, box(0.28, 5.4, 0.36, 0xf8fafc), i * 3, 5.4, 5.06);
-  put(term, box(22, 1.4, 0.36, 0x93c5fd, { emissive: 0x3b82f6, emissiveIntensity: 0.18 }), 0, 8.8, 5.04);
-  put(term, box(29.8, 0.85, 11.6, 0x2563eb), 0, 1.2 + 9.8, 0);
-  put(term, box(29.8, 0.4, 1.2, 0xfbbf24), 0, 1.2 + 9.35, 5.8);
-  // entrance doors
-  put(term, box(5.4, 4.2, 0.4, 0x1e40af, { roughness: 0.3 }), 0, 3.3, 5.08);
-  put(term, box(0.25, 4.2, 0.45, 0x93c5fd), 0, 3.3, 5.1);
-  // Arrivals sign
+  // entrance doors (4 glass panels + frames)
+  for (const dx of [-2.7, -0.9, 0.9, 2.7]) {
+    const door = box(1.6, 3.5, 0.14, mat(0x2463c9, { emissive: 0x1e3a8a, emissiveIntensity: 0.35, roughness: 0.2 }));
+    door.castShadow = false;
+    put(term, door, dx, 1.2 + 1.75, -14.78);
+  }
+  put(term, box(7.0, 0.2, 0.34, frameMat), 0, 1.2 + 3.58, -14.78);
+  for (const dx of [-3.5, -1.8, 0, 1.8, 3.5]) put(term, box(0.12, 3.5, 0.3, frameMat), dx, 1.2 + 1.75, -14.78);
+
+  // ARRIVALS sign above the doors + INCHEON AIRPORT sign on the fascia
   const arrTex = makeSignTexture({ text: "ARRIVALS", sub: "입국장", bg: ["#0ea5e9", "#0369a1"], w: 640, h: 180, fontPx: 70, subPx: 40 });
-  const arrSign = makeSignMesh(arrTex, 5.2);
-  arrSign.position.set(0, 6.35, 5.2); term.add(arrSign);
-  // Rooftop main sign
+  const arrSign = makeSignMesh(arrTex, 4.8);
+  arrSign.position.set(0, 5.62, -14.62); term.add(arrSign);
+  // rooftop main sign standing above the arch ridge
   const mainTex = makeSignTexture({ text: "INCHEON AIRPORT", sub: "인천국제공항", bg: ["#2563eb", "#1e3a8a"], w: 1024, h: 200, fontPx: 86, subPx: 46 });
-  const mainSign = makeSignMesh(mainTex, 17);
-  mainSign.position.set(0, 1.2 + 11.2, 4.4); term.add(mainSign);
-  // supports for the rooftop sign
-  for (const sx of [-6, 0, 6]) put(term, box(0.25, 1.2, 0.25, 0x1e3a8a), sx, 1.2 + 10.5, 4.3);
+  const mainSign = makeSignMesh(mainTex, 21);
+  mainSign.position.set(0, 12.95, -19.7); term.add(mainSign);
+  for (const sx of [-8, 0, 8]) put(term, box(0.3, 1.5, 0.3, 0x1e3a8a), sx, 12.2, -19.85);
 
-  // ---- control tower
-  const tower = new THREE.Group(); tower.position.set(16.5, 0, -18); g.add(tower);
-  put(tower, cyl(1.3, 1.6, 10.5, 14, 0xe2e8f0), 0, 1.2 + 5.25, 0);
-  put(tower, cyl(1.36, 1.36, 1.2, 14, 0x2563eb), 0, 1.2 + 8.2, 0);
-  put(tower, cyl(2.4, 2.0, 2.2, 14, 0x38bdf8, { roughness: 0.2, emissive: 0x0284c7, emissiveIntensity: 0.25 }), 0, 1.2 + 11.8, 0);
-  put(tower, cyl(2.55, 2.55, 0.35, 14, 0x1d4ed8), 0, 1.2 + 13.0, 0);
-  put(tower, cone(2.2, 1.3, 14, 0x1d4ed8), 0, 1.2 + 13.8, 0);
-  put(tower, cyl(0.09, 0.09, 3.2, 8, 0xef4444), 0, 1.2 + 15.9, 0);
-  put(tower, sph(0.22, 0xef4444, null, 10, 8), 0, 1.2 + 17.5, 0);
+  // ---------- curved arched roof (T1's signature vault) ----------
+  const roofMat = mat(0xeaf2fb, { roughness: 0.5, metalness: 0.15, side: THREE.DoubleSide });
+  const roof = mgeo(makeArchRoofGeometry(37.6, 12.6, 3.9), roofMat);
+  roof.position.set(0, 7.66, -20.2);
+  term.add(roof);
+  // roof ribs (steel arches)
+  const ribMat = mat(0xb9cde6, { roughness: 0.45, metalness: 0.3 });
+  for (const rx of [-16, -10.6, -5.3, 0, 5.3, 10.6, 16]) {
+    const rib = mgeo(makeArchRoofGeometry(0.42, 12.95, 4.03), ribMat);
+    rib.position.set(rx, 7.62, -20.2);
+    term.add(rib);
+  }
+  // ridge beam along the top
+  put(term, box(37.9, 0.2, 0.5, ribMat), 0, 7.66 + 3.9 + 0.05, -20.2);
+  // skylight strips following the arch
+  for (const sz of [-18.3, -22.1]) {
+    const dz = sz - (-20.2);
+    const h = 3.9 * (1 - Math.pow(dz / 6.3, 2));
+    const sky = mgeo(new THREE.BoxGeometry(34, 0.1, 1.1), new THREE.MeshStandardMaterial({ color: 0x8fd4ff, emissive: 0x3b9dff, emissiveIntensity: 0.5, roughness: 0.2 }), false, false);
+    sky.position.set(0, 7.66 + h + 0.07, sz);
+    sky.rotation.x = dz < 0 ? -0.52 : 0.52;
+    term.add(sky);
+  }
+
+  // ---- control tower (right of the terminal)
+  const tower = new THREE.Group(); tower.position.set(22.5, 0, -17); g.add(tower);
+  put(tower, cyl(1.25, 1.9, 11.5, 14, 0xe2e8f0), 0, 1.2 + 5.75, 0);
+  put(tower, cyl(1.38, 1.38, 1.1, 14, 0x2563eb), 0, 1.2 + 8.6, 0);
+  put(tower, cyl(2.9, 2.1, 2.4, 16, 0x38bdf8, { roughness: 0.2, emissive: 0x0284c7, emissiveIntensity: 0.3 }), 0, 1.2 + 12.6, 0);
+  put(tower, cyl(3.05, 3.05, 0.4, 16, 0x1d4ed8), 0, 1.2 + 14.0, 0);
+  put(tower, cone(2.6, 1.5, 16, 0x1d4ed8), 0, 1.2 + 14.9, 0);
+  put(tower, cyl(0.1, 0.1, 4.2, 8, 0xef4444), 0, 1.2 + 17.6, 0);
+  put(tower, sph(0.24, 0xef4444, null, 10, 8), 0, 1.2 + 19.8, 0);
 
   // ---- baggage carousel (animated suitcases)
-  const bag = new THREE.Group(); bag.position.set(-10, 1.2, 1); g.add(bag);
+  const bag = new THREE.Group(); bag.position.set(-12.5, 1.2, -2.0); g.add(bag);
   put(bag, box(7.2, 0.5, 3.6, 0x64748b), 0, 0.3, 0);
   put(bag, box(6.6, 0.22, 3.0, 0x334155, { roughness: 0.5 }), 0, 0.68, 0);
   for (const sx of [-3.0, 3.0]) put(bag, cyl(0.12, 0.12, 3.4, 8, 0x94a3b8), sx, 1.7, 0);
@@ -457,7 +682,7 @@ function buildAirport() {
   });
 
   // ---- info desk
-  const info = new THREE.Group(); info.position.set(10.5, 1.2, 4.5); g.add(info);
+  const info = new THREE.Group(); info.position.set(12.5, 1.2, 1.5); g.add(info);
   put(info, box(4.4, 1.35, 1.5, 0x2563eb), 0, 0.7, 0);
   put(info, box(4.7, 0.16, 1.8, 0xf8fafc), 0, 1.44, 0);
   put(info, cyl(0.08, 0.08, 3.2, 8, 0x64748b), 1.9, 2.6, -0.5);
@@ -472,7 +697,7 @@ function buildAirport() {
     put(b, box(3.0, 0.62, 0.14, 0x3b82f6), 0, 1.0, -0.4);
     for (const sx of [-1.2, 1.2]) put(b, box(0.14, 0.55, 0.8, 0x334155), sx, 0.3, 0);
   };
-  bench(8.2, 11.5, -0.25); bench(-8.2, 11.5, 0.25);
+  bench(8.2, 9.5, -0.25); bench(-8.2, 9.5, 0.25);
   const plant = (x, z, s = 1) => {
     const p = new THREE.Group(); p.position.set(x, 1.2, z); p.scale.setScalar(s); g.add(p);
     put(p, cyl(0.55, 0.42, 0.7, 10, 0xb45309), 0, 0.35, 0);
@@ -482,7 +707,7 @@ function buildAirport() {
   };
   plant(7.8, 3.2); plant(-6.8, 12.6); plant(-13, 12); plant(13.5, 10.5, 0.9); plant(-20, 6, 1.1); plant(21, 1.0);
 
-  // ---- portal to Seoul
+  // ---- portal to Seoul (in front of the terminal)
   const portal = makePortal({
     sign: "TO SEOUL →", sub: "서울로 가는 문", accentHex: "#2563eb", accent2: "#1d4ed8",
   });
@@ -494,32 +719,20 @@ function buildAirport() {
   npc.group.position.set(0, 1.2, 8);
   g.add(npc.group);
 
-  // ---- flying airplane (orbit)
-  const plane = new THREE.Group();
-  const fuselage = cyl(0.9, 0.9, 8, 12, 0xf8fafc); fuselage.rotation.x = Math.PI / 2; plane.add(fuselage);
-  const nose = cone(0.9, 1.8, 12, 0xf8fafc); nose.rotation.x = Math.PI / 2; nose.position.set(0, 0, 4.9); plane.add(nose);
-  plane.add(put(plane, box(11, 0.3, 2.0, 0xe2e8f0), 0, 0.1, -0.2));
-  put(plane, box(0.3, 2.2, 1.6, 0x2563eb), 0, 1.2, -3.4);
-  put(plane, box(4.2, 0.25, 1.2, 0xe2e8f0), 0, 0.15, -3.6);
-  for (const sx of [-3.2, 3.2]) {
-    const eng = cyl(0.42, 0.42, 1.6, 10, 0x94a3b8); eng.rotation.x = Math.PI / 2; put(plane, eng, sx, -0.35, 0.4);
-  }
-  put(plane, box(8.2, 0.2, 0.7, 0x3b82f6), 0, 0.34, -1.4);
-  plane.scale.setScalar(1.15);
-  plane.traverse((o) => { if (o.isMesh) o.castShadow = false; });
-  g.add(plane);
+  // ---- airfield (runway / taxiway / apron / planes) to the west
+  const airfield = buildAirfield();
+  g.add(airfield.group);
 
-  // ---- floating deposit: bank of 2 gulls near the airport
-  const gullSpecs = { cx: 0, cy: 13, cz: 2, count: 2, radius: 20, speed: 0.3 };
+  const gullSpecs = { cx: 0, cy: 15, cz: -8, count: 2, radius: 22, speed: 0.3 };
 
   return {
     id: "airport", group: g, walkY: WALK_Y,
     walkRadius: R - 1.6,
     colliders: [
-      { x: -9, z: -19, r: 5.6 }, { x: 0, z: -19, r: 5.6 }, { x: 9, z: -19, r: 5.6 },
-      { x: 16.5, z: -18, r: 2.3 },
-      { x: -10, z: 1, r: 4.2 }, { x: 10.5, z: 4.5, r: 2.9 },
-      { x: 8.2, z: 11.5, r: 1.5 }, { x: -8.2, z: 11.5, r: 1.5 },
+      { x: -12, z: -18, r: 5.0 }, { x: -4, z: -18, r: 5.0 }, { x: 4, z: -18, r: 5.0 }, { x: 12, z: -18, r: 5.0 },
+      { x: 22.5, z: -17, r: 2.6 },
+      { x: -12.5, z: -2, r: 4.2 }, { x: 12.5, z: 1.5, r: 2.9 },
+      { x: 8.2, z: 9.5, r: 1.5 }, { x: -8.2, z: 9.5, r: 1.5 },
       { x: 7.8, z: 3.2, r: 0.8 }, { x: -6.8, z: 12.6, r: 0.8 }, { x: -13, z: 12, r: 0.8 },
       { x: 13.5, z: 10.5, r: 0.8 }, { x: -20, z: 6, r: 0.9 }, { x: 21, z: 1, r: 0.9 },
       { x: -3.1, z: -8, r: 0.85 }, { x: 3.1, z: -8, r: 0.85 },
@@ -535,11 +748,7 @@ function buildAirport() {
         s.g.position.set(Math.cos(a) * 2.35, 1.02, Math.sin(a) * 0.95);
         s.g.rotation.y = -a + Math.PI / 2;
       }
-      // airplane circles the airport
-      const a = t * 0.14;
-      plane.position.set(Math.cos(a) * 75, 40 + Math.sin(a * 2) * 2, Math.sin(a) * 75);
-      plane.rotation.y = -a + 0.0; // nose (+z local) faces the tangent
-      plane.rotation.z = 0.22;
+      airfield.updatePlanes(t);
     },
   };
 }
@@ -550,83 +759,119 @@ function buildGwanghwamun() {
   const gate = new THREE.Group();
   const stone = mat(0xcfc8ba, { roughness: 0.92 });
   const stoneLight = mat(0xe6e0d2, { roughness: 0.9 });
+  const W = 26; // gate width
   // stone base + top slab
-  put(gate, box(22, 4.4, 5.6, stone), 0, 2.2, 0);
-  put(gate, box(23.2, 0.45, 6.4, stoneLight), 0, 4.6, 0);
-  // three arched openings (dark shape on the front face + arch frame)
-  for (const ax of [-6.2, 0, 6.2]) {
-    put(gate, box(2.9, 3.3, 0.26, 0x16323a), ax, 2.05, 2.78);
-    const arch = mgeo(new THREE.CircleGeometry(1.45, 20, 0, Math.PI), mat(0x16323a));
-    arch.position.set(ax, 3.7, 2.78);
-    gate.add(arch);
-    const frame = mgeo(new THREE.TorusGeometry(1.55, 0.16, 6, 24, Math.PI), stoneLight);
-    frame.position.set(ax, 3.7, 2.86);
+  put(gate, box(W, 5.0, 6.4, stone), 0, 2.5, 0);
+  put(gate, box(W + 1.4, 0.5, 7.2, stoneLight), 0, 5.25, 0);
+  // three arched openings — the centre arch is the largest
+  const archDefs = [[-7.4, 1.45, 3.0], [0, 1.95, 3.6], [7.4, 1.45, 3.0]];
+  for (const [ax, ar, ah] of archDefs) {
+    put(gate, box(ar * 2, ah, 0.3, 0x14313a), ax, ah / 2 + 0.05, 3.16);
+    const top = mgeo(new THREE.CircleGeometry(ar, 22, 0, Math.PI), mat(0x14313a));
+    top.position.set(ax, ah + 0.05, 3.16);
+    gate.add(top);
+    // wooden door leaves inside the opening
+    for (const s of [-1, 1]) put(gate, box(ar * 0.9, ah * 0.86, 0.14, 0x6f2b28, { roughness: 0.8 }), ax + s * ar * 0.47, ah * 0.45, 3.32);
+    // stone arch frame
+    const frame = mgeo(new THREE.TorusGeometry(ar + 0.22, 0.2, 6, 26, Math.PI), stoneLight);
+    frame.position.set(ax, ah + 0.05, 3.22);
     gate.add(frame);
+    for (const s of [-1, 1]) put(gate, box(0.4, ah, 0.44, stoneLight), ax + s * (ar + 0.22), ah / 2 + 0.05, 3.22);
   }
   // stone balustrade on the slab
-  for (const sz of [-2.9, 2.9]) {
-    put(gate, box(21.5, 0.7, 0.24, stoneLight), 0, 5.15, sz);
-  }
-  // pavilion floor + columns
-  put(gate, box(17.5, 0.4, 4.4, 0xe9dfc7), 0, 5.0, 0);
+  for (const sz of [-3.35, 3.35]) put(gate, box(W - 0.6, 0.75, 0.28, stoneLight), 0, 5.85, sz);
+  // pavilion floor + red columns
+  put(gate, box(W - 2.4, 0.45, 4.6, 0xe9dfc7), 0, 5.7, 0);
   const red = mat(0xc0392b, { roughness: 0.7 });
-  for (const cx of [-7.2, -3.6, 0, 3.6, 7.2]) {
-    for (const cz of [-1.75, 1.75]) {
-      put(gate, cyl(0.3, 0.34, 2.9, 10, red), cx, 6.65, cz);
-    }
+  for (const cx of [-10.4, -7.2, -3.6, 0, 3.6, 7.2, 10.4]) {
+    for (const cz of [-1.9, 1.9]) put(gate, cyl(0.34, 0.38, 3.3, 10, red), cx, 7.55, cz);
   }
-  // dancheong wall (white panel with green/red beams)
-  put(gate, box(15.2, 2.5, 0.4, 0xf5efe0), 0, 6.55, 0);
-  put(gate, box(15.4, 0.42, 0.52, 0x1f9d8b), 0, 7.6, 0);
-  put(gate, box(15.4, 0.3, 0.52, 0xd94f3d), 0, 7.18, 0);
-  put(gate, box(15.4, 0.34, 0.52, 0x2f7d6e), 0, 5.56, 0);
-  for (const bx of [-5.2, -1.8, 1.8, 5.2]) put(gate, box(0.32, 2.2, 0.5, 0x1f9d8b), bx, 6.4, 0.15);
+  // dancheong wall (white panel + painted beams)
+  put(gate, box(20.8, 2.9, 0.42, 0xf5efe0), 0, 7.45, 0);
+  put(gate, box(21.0, 0.46, 0.56, 0x1f9d8b), 0, 8.65, 0);
+  put(gate, box(21.0, 0.3, 0.56, 0xd94f3d), 0, 8.16, 0);
+  put(gate, box(21.0, 0.2, 0.56, 0x2563eb), 0, 8.41, 0);
+  put(gate, box(21.0, 0.4, 0.56, 0x2f7d6e), 0, 6.22, 0);
+  // dancheong colour blocks along the beam
+  const dancheong = [0x1f9d8b, 0xfacc15, 0xd94f3d, 0x2563eb, 0x14b8a6, 0xf97316];
+  for (let i = 0; i < 10; i++) put(gate, box(1.2, 0.34, 0.6, dancheong[i % dancheong.length]), -9.9 + i * 2.2, 8.42, 0.12);
+  for (const bx of [-7.2, -3.6, 0, 3.6, 7.2]) put(gate, box(0.36, 2.5, 0.54, 0x1f9d8b), bx, 7.4, 0.16);
 
-  // lower roof
-  const lower = makeHanokRoof(21.5, 7.4, 2.0, 0x2f7d6e);
-  lower.position.set(0, 7.75, 0);
+  // giwa (dark slate tiled) roofs
+  const tile = 0x3e4e66, tileDark = 0x2b3648;
+  const lower = makeHanokRoof(W + 3.2, 8.4, 2.3, tile);
+  lower.position.set(0, 8.9, 0);
   gate.add(lower);
-  addRidge(lower, 21.5, 2.0, 0x1d5c52);
-  // eave trim (warm cream underside strip)
-  put(gate, box(21.9, 0.28, 0.5, 0xf3e2b3), 0, 7.82, 3.55);
-  put(gate, box(21.9, 0.28, 0.5, 0xf3e2b3), 0, 7.82, -3.55);
+  addRidge(lower, W + 3.2, 2.3, tileDark);
+  // eave underside trim (warm cream) + white eave-edge tiles
+  put(gate, box(W + 3.6, 0.3, 0.55, 0xf3e2b3), 0, 8.97, 4.05);
+  put(gate, box(W + 3.6, 0.3, 0.55, 0xf3e2b3), 0, 8.97, -4.05);
+  for (let i = 0; i < 7; i++) {
+    put(gate, box(0.9, 0.3, 0.2, 0xf8fafc), -12 + i * 4, 8.99, 4.36);
+    put(gate, box(0.9, 0.3, 0.2, 0xf8fafc), -12 + i * 4, 8.99, -4.36);
+  }
 
   // upper storey
-  put(gate, box(12.4, 1.7, 2.6, 0xf5efe0), 0, 9.55, 0);
-  put(gate, box(12.6, 0.34, 0.4, 0x1f9d8b), 0, 9.9, 1.3);
-  for (const cx of [-5.2, -1.7, 1.7, 5.2]) put(gate, cyl(0.26, 0.28, 1.7, 8, red), cx, 9.55, 1.35);
-  const upper = makeHanokRoof(16.5, 5.6, 1.9, 0x2f7d6e);
-  upper.position.set(0, 10.35, 0);
+  put(gate, box(15.0, 1.9, 2.9, 0xf5efe0), 0, 10.75, 0);
+  put(gate, box(15.2, 0.4, 0.5, 0x1f9d8b), 0, 11.15, 1.42);
+  put(gate, box(15.2, 0.3, 0.5, 0xd94f3d), 0, 10.78, 1.42);
+  for (const cx of [-6.4, -3.2, 0, 3.2, 6.4]) put(gate, cyl(0.28, 0.3, 1.9, 8, red), cx, 10.75, 1.5);
+  const upper = makeHanokRoof(19.6, 6.2, 2.1, tile);
+  upper.position.set(0, 11.65, 0);
   gate.add(upper);
-  addRidge(upper, 16.5, 1.9, 0x1d5c52);
+  addRidge(upper, 19.6, 2.1, tileDark);
+  put(gate, box(19.9, 0.28, 0.5, 0xf3e2b3), 0, 11.72, 3.05);
+  put(gate, box(19.9, 0.28, 0.5, 0xf3e2b3), 0, 11.72, -3.05);
 
   // name plaque 광화문
   const plaqueTex = makeSignTexture({
     text: "광화문", bg: ["#1e293b", "#0f172a"], color: "#fde68a", border: "#f59e0b",
     w: 512, h: 190, fontPx: 92, weight: 900,
   });
-  const plaque = makeSignMesh(plaqueTex, 3.4);
-  plaque.position.set(0, 9.55, 1.9);
+  const plaque = makeSignMesh(plaqueTex, 3.8);
+  plaque.position.set(0, 10.8, 2.05);
   gate.add(plaque);
   return gate;
 }
 
-function buildHall(width = 18, depth = 7, wallH = 3.4) {
+/** Palace wall segment (runs along X) — stone base, white/red wall, giwa coping. */
+function buildPalaceWall(length = 9.5) {
+  const wall = new THREE.Group();
+  const stone = mat(0xcfc8ba, { roughness: 0.92 });
+  put(wall, box(length, 1.5, 1.6, stone), 0, 0.75, 0);
+  put(wall, box(length, 1.9, 0.9, 0xe9dfc7), 0, 2.45, 0);
+  for (let x = -length / 2 + 1; x <= length / 2 - 1; x += 2.3) put(wall, box(0.34, 1.9, 1.0, 0xc0392b), x, 2.45, 0);
+  const tile = mat(0x3e4e66, { roughness: 0.7, flatShading: true });
+  put(wall, box(length + 0.4, 0.24, 1.5, tile), 0, 3.72, 0.52, 0.5, 0, 0);
+  put(wall, box(length + 0.4, 0.24, 1.5, tile), 0, 3.72, -0.52, -0.5, 0, 0);
+  put(wall, box(length + 0.5, 0.26, 0.36, 0x2b3648), 0, 4.1, 0);
+  return wall;
+}
+
+function buildHall(width = 20, depth = 8, wallH = 3.6) {
   const hall = new THREE.Group();
-  put(hall, box(width + 2, 0.6, depth + 1.6, 0xe6e0d2), 0, 0.3, 0);
-  put(hall, box(width - 2, wallH, depth - 1, 0xf5efe0), 0, 0.6 + wallH / 2, 0);
-  put(hall, box(width - 1.6, 0.45, depth - 0.7, 0x1f9d8b), 0, 0.6 + wallH - 0.25, 0);
+  const tile = 0x3e4e66, tileDark = 0x2b3648;
+  // two-tier stone terrace (월대)
+  put(hall, box(width + 10, 0.9, depth + 9, 0xd8d2c4), 0, 0.45, 0);
+  put(hall, box(width + 5, 0.9, depth + 5, 0xe4dfd2), 0, 1.35, 0);
+  // front stairs
+  for (let i = 0; i < 3; i++) put(hall, box(6 - i * 0.8, 0.3, 1.0, 0xe9e3d5), 0, 0.15 + i * 0.4, (depth + 9) / 2 + 1.7 - i * 0.45);
+  // hall body on the terrace (terrace top at 1.8)
+  const by = 1.8;
+  put(hall, box(width, wallH, depth, 0xf5efe0), 0, by + wallH / 2, 0);
+  put(hall, box(width + 0.4, 0.5, depth + 0.4, 0x1f9d8b), 0, by + wallH - 0.3, 0);
+  put(hall, box(width + 0.4, 0.3, depth + 0.4, 0xd94f3d), 0, by + wallH - 0.72, 0);
   const red = mat(0xc0392b);
-  for (const cx of [-width / 2 + 1.4, -width / 4, 0, width / 4, width / 2 - 1.4]) {
-    put(hall, cyl(0.28, 0.3, wallH, 8, red), cx, 0.6 + wallH / 2, depth / 2 - 0.5);
+  for (const cx of [-width / 2 + 0.8, -width / 4, 0, width / 4, width / 2 - 0.8]) {
+    for (const cz of [-depth / 2 + 0.5, depth / 2 - 0.5]) put(hall, cyl(0.32, 0.36, wallH, 8, red), cx, by + wallH / 2, cz);
   }
-  const r1 = makeHanokRoof(width + 3, depth + 2.2, 2.3, 0x2f7d6e);
-  r1.position.set(0, 0.6 + wallH + 0.1, 0); hall.add(r1);
-  addRidge(r1, width + 3, 2.3, 0x1d5c52);
-  put(hall, box(width - 3, 1.4, depth - 3, 0xf5efe0), 0, 0.6 + wallH + 1.5, 0);
-  const r2 = makeHanokRoof(width - 1, depth + 0.2, 2.0, 0x2f7d6e);
-  r2.position.set(0, 0.6 + wallH + 2.2, 0); hall.add(r2);
-  addRidge(r2, width - 1, 2.0, 0x1d5c52);
+  const r1 = makeHanokRoof(width + 5.5, depth + 4.4, 2.5, tile);
+  r1.position.set(0, by + wallH, 0); hall.add(r1);
+  addRidge(r1, width + 5.5, 2.5, tileDark);
+  put(hall, box(width - 2, 1.5, depth - 3.2, 0xf5efe0), 0, by + wallH + 1.5, 0);
+  const r2 = makeHanokRoof(width + 1, depth + 0.6, 2.2, tile);
+  r2.position.set(0, by + wallH + 2.2, 0); hall.add(r2);
+  addRidge(r2, width + 1, 2.2, tileDark);
   return hall;
 }
 
@@ -664,22 +909,63 @@ function buildSejong() {
   return g;
 }
 
+/** Admiral Yi Sun-sin — standing bronze figure, long sword point-down at his right side. */
+function buildYiSunsin() {
+  const g = new THREE.Group();
+  const stone = mat(0xb6b0a4, { roughness: 0.92 });
+  // pedestal
+  put(g, box(4.8, 0.5, 4.4, mat(0x9c968a)), 0, 0.25, 0);
+  put(g, box(3.5, 2.9, 3.1, stone), 0, 1.95, 0);
+  put(g, box(4.0, 0.35, 3.6, mat(0xdcd6c8)), 0, 3.58, 0);
+  const plTex = makeSignTexture({ text: "이순신 장군", sub: "ADMIRAL YI SUN-SIN", bg: ["#3b2f2f", "#1f1818"], color: "#fcd34d", border: "#b45309", w: 720, h: 220, fontPx: 70, subPx: 28 });
+  const pl = makeSignMesh(plTex, 2.5);
+  pl.position.set(0, 2.05, 1.62); g.add(pl);
+
+  const bronze = mat(0x5c7068, { roughness: 0.42, metalness: 0.55, emissive: 0x1e2b28, emissiveIntensity: 0.28 });
+  const bronzeLite = mat(0x74897f, { roughness: 0.4, metalness: 0.5, emissive: 0x223330, emissiveIntensity: 0.3 });
+  const y0 = 3.75; // top of pedestal
+  // armoured skirt
+  put(g, cyl(0.62, 0.86, 1.9, 12, bronze), 0, y0 + 0.95, 0);
+  // torso + chest armour
+  put(g, cyl(0.74, 0.62, 1.55, 12, bronze), 0, y0 + 2.65, 0);
+  put(g, box(0.9, 0.8, 0.14, bronzeLite), 0, y0 + 2.75, 0.64);
+  // shoulder guards
+  put(g, box(0.62, 0.26, 0.8, bronzeLite), -0.86, y0 + 3.28, 0, 0, 0, -0.35);
+  put(g, box(0.62, 0.26, 0.8, bronzeLite), 0.86, y0 + 3.28, 0, 0, 0, 0.35);
+  // arms
+  put(g, cyl(0.2, 0.22, 1.4, 8, bronze), -1.02, y0 + 2.62, 0.12, 0, 0, 0.14);
+  put(g, cyl(0.2, 0.22, 1.35, 8, bronze), 1.02, y0 + 2.6, 0.12, 0.28, 0, -0.12);
+  // long sword held point-down on his right side
+  put(g, box(0.14, 4.1, 0.36, bronzeLite), -1.22, y0 + 2.05, 0.2);
+  put(g, box(0.5, 0.16, 0.5, bronzeLite), -1.22, y0 + 4.18, 0.2);
+  put(g, cyl(0.09, 0.09, 0.45, 8, bronze), -1.22, y0 + 4.48, 0.2);
+  // head + helmet
+  put(g, sph(0.42, bronze, null, 16, 12), 0, y0 + 3.98, 0);
+  put(g, sph(0.5, bronzeLite, { roughness: 0.4 }, 16, 10), 0, y0 + 4.16, -0.03).scale.set(1, 0.72, 1.05);
+  put(g, cyl(0.66, 0.7, 0.12, 16, bronzeLite), 0, y0 + 4.0, 0);
+  put(g, cone(0.2, 0.42, 10, bronzeLite), 0, y0 + 4.68, 0);
+  // beard
+  put(g, cone(0.22, 0.5, 8, bronze), 0, y0 + 3.62, 0.3, Math.PI, 0, 0);
+  return g;
+}
+
 function buildNamsanTower() {
   const g = new THREE.Group();
-  // green hill
-  const hill = cone(12, 11, 12, 0x58b368, { flatShading: true });
-  put(g, hill, 0, 5.5 + 1.2, 0);
-  const hill2 = cone(8, 8, 12, 0x64bd72, { flatShading: true });
-  put(g, hill2, 2.5, 4.0 + 1.2, 1.0);
+  // green hill rising from the sea
+  const hill = cone(13, 12, 12, 0x58b368, { flatShading: true });
+  put(g, hill, 0, 6, 0);
+  const hill2 = cone(8.5, 8.5, 12, 0x64bd72, { flatShading: true });
+  put(g, hill2, 3.0, 4.2, 1.4);
   // tower
-  const baseY = 1.2 + 10.4;
-  put(g, cyl(0.75, 1.05, 14, 12, 0xf8fafc), 0, baseY + 7, 0);
-  put(g, cyl(0.82, 0.86, 1.6, 12, 0xef4444), 0, baseY + 8.5, 0);
-  put(g, cyl(2.05, 1.6, 2.2, 16, 0xf1f5f9), 0, baseY + 15.4, 0);
-  put(g, cyl(2.1, 2.1, 0.75, 16, 0x38bdf8, { emissive: 0x0ea5e9, emissiveIntensity: 0.35 }), 0, baseY + 15.9, 0);
-  put(g, cyl(2.0, 2.0, 0.28, 16, 0xef4444), 0, baseY + 16.7, 0);
-  put(g, cyl(0.7, 0.9, 1.2, 10, 0xe2e8f0), 0, baseY + 17.5, 0);
-  put(g, cyl(0.1, 0.12, 5.5, 8, 0xef4444), 0, baseY + 21.0, 0);
+  const baseY = 11.2;
+  put(g, cyl(0.8, 1.1, 15, 12, 0xf8fafc), 0, baseY + 7.5, 0);
+  put(g, cyl(0.86, 0.9, 1.7, 12, 0xef4444), 0, baseY + 9.2, 0);
+  put(g, cyl(2.4, 1.7, 2.6, 16, 0xf1f5f9), 0, baseY + 16.2, 0);
+  put(g, cyl(2.46, 2.46, 0.9, 16, 0x38bdf8, { emissive: 0x0ea5e9, emissiveIntensity: 0.4 }), 0, baseY + 16.7, 0);
+  put(g, cyl(2.3, 2.3, 0.3, 16, 0xef4444), 0, baseY + 17.75, 0);
+  put(g, cyl(0.75, 0.95, 1.4, 10, 0xe2e8f0), 0, baseY + 18.5, 0);
+  put(g, cyl(0.1, 0.13, 6.2, 8, 0xef4444), 0, baseY + 22.4, 0);
+  put(g, sph(0.18, 0xef4444, null, 8, 6), 0, baseY + 25.6, 0);
   return g;
 }
 
@@ -704,56 +990,99 @@ function makeLampPost() {
   return { g, lamp };
 }
 
+/** Tiny low-poly city car (nose toward +Z). */
+function makeCar(color) {
+  const g = new THREE.Group();
+  put(g, box(1.8, 0.32, 3.7, 0x1f2937, { roughness: 0.8 }), 0, 0.3, 0);
+  put(g, box(1.72, 0.55, 3.5, color, { roughness: 0.45, metalness: 0.2 }), 0, 0.72, 0);
+  put(g, box(1.5, 0.5, 1.9, color, { roughness: 0.45, metalness: 0.2 }), 0, 1.2, -0.25);
+  put(g, box(1.54, 0.34, 0.1, 0xbfe3ff, { emissive: 0x60a5fa, emissiveIntensity: 0.4, roughness: 0.2 }), 0, 1.2, 0.72);
+  return g;
+}
+
 function buildSeoul() {
   const g = new THREE.Group();
   g.position.set(AREA_X.seoul, 0, 0);
-  const R = 32;
+  const R = 34;
   addIsland(g, R, 0xefe5cd, 0xc7b48c);
 
-  // plaza walkway + guide dashes
-  put(g, mgeo(new THREE.BoxGeometry(7.4, 0.05, 42), mat(0xf8f2e2, { roughness: 0.95 }), false, true), 0, 1.235, 1);
-  const dashMat = mat(0xeab308, { roughness: 0.6 });
-  for (let z = 14; z >= -8; z -= 2.4) put(g, mgeo(new THREE.BoxGeometry(0.3, 0.04, 1.25), dashMat, false, true), 0, 1.265, z);
+  // palace grounds platform north of the plaza (slightly raised, extends past the island edge)
+  put(g, mgeo(new THREE.BoxGeometry(44, 0.62, 30), mat(0xe7dcc2, { roughness: 0.95 }), false, true), 0, 0.95, -36);
 
-  // decorative flower beds / grass patches
-  for (const [x, z, col] of [[-13, 6, 0x86efac], [13, 6, 0x86efac], [-16, -4, 0xbef264], [16, -4, 0xbef264]]) {
-    const bed = mgeo(new THREE.CircleGeometry(4.6, 20), mat(col, { roughness: 1 }), false, true);
-    bed.rotation.x = -Math.PI / 2; bed.position.set(x, 1.225, z); g.add(bed);
+  // ---- plaza paving along the central axis + lawn strips with flowers
+  put(g, mgeo(new THREE.BoxGeometry(28, 0.05, 52), mat(0xf8f2e2, { roughness: 0.95 }), false, true), 0, 1.235, 3);
+  put(g, mgeo(new THREE.BoxGeometry(4.0, 0.04, 51.6), mat(0xe9dfc7, { roughness: 0.95 }), false, true), 0, 1.25, 3);
+  for (const sx of [-8.6, 8.6]) {
+    put(g, mgeo(new THREE.BoxGeometry(4.6, 0.07, 38), mat(0x8fd474, { roughness: 1 }), false, true), sx, 1.24, 2);
   }
-  // tiny flowers
   const flowerCols = [0xff6b9a, 0xffd166, 0xffffff, 0xc084fc];
-  for (let i = 0; i < 26; i++) {
-    const a = i * 2.4, rr = 1.5 + (i % 5) * 0.6;
-    const cx = (i % 2 === 0 ? -13 : 13) + Math.cos(a) * rr * 0.6;
-    const cz = 6 + Math.sin(a) * rr * 0.55;
-    const f = sph(0.17, flowerCols[i % 4], { roughness: 0.6 }, 8, 6);
+  for (let i = 0; i < 16; i++) {
+    const side = i % 2 === 0 ? -8.6 : 8.6;
+    const cx = side + Math.cos(i * 2.4) * 1.6;
+    const cz = 2 + Math.sin(i * 2.4) * (10 + (i % 5) * 2.6);
+    const f = sph(0.19, flowerCols[i % 4], { roughness: 0.6 }, 8, 6);
     f.position.set(cx, 1.42, cz); f.castShadow = false; g.add(f);
-    put(g, cyl(0.03, 0.03, 0.25, 5, 0x22c55e), cx, 1.3, cz);
   }
 
-  // Gwanghwamun gate (hero landmark) + Gyeongbokgung hall behind
-  const gate = buildGwanghwamun();
-  gate.position.set(0, 1.2, -22);
-  g.add(gate);
+  // guide dashes: two lanes flanking the statues on the axis
+  const dashMat = mat(0xeab308, { roughness: 0.6 });
+  for (let z = 24; z >= -13; z -= 3.0) {
+    if (Math.abs(z + 3.5) < 3.6) continue;
+    for (const sx of [-3.3, 3.3]) {
+      if (sx < 0 && z > 11.5 && z < 21.5) continue; // leave room for the Yi Sun-sin statue
+      put(g, mgeo(new THREE.BoxGeometry(0.32, 0.04, 1.6), dashMat, false, true), sx, 1.27, z);
+    }
+  }
+
+  // ---- roads on both sides: asphalt, lane markings, crosswalks
+  const laneMat = mat(0xf8fafc);
+  for (const sx of [-18.5, 18.5]) {
+    put(g, mgeo(new THREE.BoxGeometry(9, 0.06, 48), mat(0x4b5563, { roughness: 0.95 }), false, true), sx, 1.235, 0);
+    for (const lx of [sx - 2.1, sx + 2.1]) {
+      for (let z = -22; z <= 22; z += 5.2) put(g, mgeo(new THREE.BoxGeometry(0.2, 0.04, 2.6), laneMat, false, true), lx, 1.27, z);
+    }
+    for (let i = 0; i < 5; i++) put(g, mgeo(new THREE.BoxGeometry(0.62, 0.04, 3.0), laneMat, false, true), sx - 2.64 + i * 1.32, 1.27, 20);
+  }
+
+  // ---- landmarks along the central axis, from far (north) to near (south) ----
+  // Gyeongbokgung · Geunjeongjeon hall on the palace terrace
   const hall = buildHall(20, 8, 3.6);
-  hall.position.set(0, 1.2, -33);
-  hall.scale.setScalar(1.08);
+  hall.position.set(0, 1.26, -41);
   g.add(hall);
-
-  // Sejong the Great statue
+  // Gwanghwamun gate + palace walls
+  const gate = buildGwanghwamun();
+  gate.position.set(0, 1.2, -25);
+  g.add(gate);
+  for (const s of [-1, 1]) {
+    const wall = buildPalaceWall(9.5);
+    wall.position.set(s * 18.2, 1.26, -25);
+    g.add(wall);
+  }
+  // King Sejong the Great statue
   const sejong = buildSejong();
-  sejong.position.set(-9.5, 1.2, -3);
+  sejong.position.set(0, 1.2, -3.5);
+  sejong.scale.setScalar(1.16);
   g.add(sejong);
-
-  // Namsan Seoul Tower in the distance
+  // Admiral Yi Sun-sin statue (closest to the arriving visitor)
+  const yi = buildYiSunsin();
+  yi.position.set(-5.0, 1.2, 16.5);
+  g.add(yi);
+  // Namsan Seoul Tower on its green mountain in the distance
   const namsan = buildNamsanTower();
-  namsan.position.set(30, 0, -34);
+  namsan.position.set(30, 0, -52);
+  namsan.scale.setScalar(1.25);
   g.add(namsan);
+  // distant mountains behind the palace (fogged)
+  for (const [mx, mz, mr, mh, mc] of [[-10, -158, 40, 28, 0x86b8a2], [46, -146, 32, 24, 0x8fc4a2], [-58, -140, 30, 20, 0x8bbda0]]) {
+    const m = cone(mr, mh, 9, mc, { flatShading: true, roughness: 1 });
+    m.position.set(mx, mh / 2 - 1, mz); m.castShadow = false; m.receiveShadow = false; g.add(m);
+  }
 
   // trees, lamps
   const trees = [
-    [-15, 4, 1.0, false], [15, 4, 1.05, false], [-19, -9, 1.1, false], [19, -9, 1.1, false],
-    [-20, 12, 0.9, true], [20, 13, 0.95, true], [-24, -1, 0.8, true], [24, 0, 0.85, true],
+    [-12.2, 22, 1.0, false], [12.2, 22, 1.05, false], [-12.2, 12, 1.0, false], [12.2, 12, 1.02, false],
+    [-12.2, 2, 1.05, false], [12.2, 2, 1.0, false], [-12.2, -8, 1.0, false], [12.2, -8, 1.05, false],
+    [-12.2, -17, 0.95, false], [12.2, -17, 0.95, false],
   ];
   for (const [x, z, s, green] of trees) {
     const t = makeCherryTree(s, green);
@@ -762,45 +1091,71 @@ function buildSeoul() {
     g.add(t);
   }
   const lamps = [];
-  for (const [x, z] of [[-4.6, 2.5], [4.6, 2.5], [-4.6, -6], [4.6, -6], [-4.6, 11], [4.6, 11]]) {
+  for (const [x, z] of [[-5.6, 20], [5.6, 20], [-5.6, 8], [5.6, 8], [-5.6, -10], [5.6, -10]]) {
     const lp = makeLampPost();
     lp.g.position.set(x, 1.2, z);
     g.add(lp.g);
     lamps.push(lp);
   }
 
-  // portal to East Sea Port
+  // ---- traffic: low-poly cars looping along both roads
+  const cars = [];
+  const carCols = [0xef4444, 0x3b82f6, 0xf59e0b, 0x10b981, 0xffffff, 0x8b5cf6, 0xec4899, 0x64748b];
+  const laneX = [-20.6, -16.4, 16.4, 20.6];
+  const laneDir = [1, -1, -1, 1]; // +1 travels toward +z (south), −1 toward −z (north)
+  for (let i = 0; i < 6; i++) {
+    const c = makeCar(carCols[i % carCols.length]);
+    g.add(c);
+    cars.push({ g: c, x: laneX[i % 4], dir: laneDir[i % 4], speed: 5.5 + (i % 3) * 1.6, phase: (i * 13.7) % 52 });
+  }
+
+  // portal to East Sea Port (in front of Gwanghwamun)
   const portal = makePortal({ sign: "TO EAST SEA →", sub: "동해 항구로 가는 문", accentHex: "#0d9488", accent2: "#0f766e" });
-  portal.group.position.set(0, 1.2, -10);
+  portal.group.position.set(6.5, 1.2, -15);
   g.add(portal.group);
 
   // NPC Jiyeon
   const npc = makeNpc({ id: "jiyeon", name: "Jiyeon", emoji: "👩‍🎓", outfit: "hanbok" });
-  npc.group.position.set(0, 1.2, 8);
+  npc.group.position.set(0, 1.2, 6.5);
   g.add(npc.group);
 
-  const gullSpecs = { cx: 0, cy: 22, cz: -14, count: 1, radius: 26, speed: 0.22 };
+  const gullSpecs = { cx: 0, cy: 26, cz: -20, count: 2, radius: 30, speed: 0.22 };
 
   return {
     id: "seoul", group: g, walkY: WALK_Y,
-    walkRadius: R - 1.8,
+    walkRadius: R - 2.0,
     colliders: [
-      { x: -8, z: -22, r: 4.6 }, { x: 0, z: -22, r: 4.6 }, { x: 8, z: -22, r: 4.6 },
-      { x: 0, z: -33, r: 9 },
-      { x: -9.5, z: -3, r: 3.0 },
-      { x: 30, z: -34, r: 12.5 },
+      // Gwanghwamun gate + palace walls
+      { x: -8.5, z: -25, r: 5.2 }, { x: 0, z: -25, r: 5.2 }, { x: 8.5, z: -25, r: 5.2 },
+      { x: -15.5, z: -25, r: 3.0 }, { x: -20.5, z: -25, r: 3.0 }, { x: 15.5, z: -25, r: 3.0 }, { x: 20.5, z: -25, r: 3.0 },
+      // palace hall
+      { x: -8, z: -41, r: 9 }, { x: 0, z: -41, r: 9 }, { x: 8, z: -41, r: 9 },
+      // statues
+      { x: -5.0, z: 16.5, r: 3.1 },
+      { x: 0, z: -3.5, r: 3.2 },
+      // trees + lamps + portal posts
       ...trees.map(([x, z]) => ({ x, z, r: 1.15 })),
       ...lamps.map((lp) => ({ x: lp.g.position.x, z: lp.g.position.z, r: 0.55 })),
-      { x: -3.1, z: -10, r: 0.85 }, { x: 3.1, z: -10, r: 0.85 },
+      { x: 3.4, z: -15, r: 0.85 }, { x: 9.6, z: -15, r: 0.85 },
     ],
-    npc, npcPos: { x: 0, z: 8 }, sidePos: { x: 3.8, z: 8 },
-    npcCollider: { x: 0, z: 8, r: 1.15 },
-    portal, portalPos: { x: 0, z: -10 },
+    npc, npcPos: { x: 0, z: 6.5 }, sidePos: { x: 3.8, z: 6.5 },
+    npcCollider: { x: 0, z: 6.5, r: 1.15 },
+    portal, portalPos: { x: 6.5, z: -15 },
     gullSpecs,
-    animate(t) {
-      // gentle lamp flicker
+    animate(t, dt) {
       for (let i = 0; i < lamps.length; i++) {
         lamps[i].lamp.material.emissiveIntensity = 0.62 + Math.sin(t * 2.4 + i) * 0.1;
+      }
+      for (const c of cars) {
+        const span = 52;
+        const zz = ((c.phase + t * c.speed) % span) - span / 2; // −26..26
+        const z = c.dir > 0 ? zz : -zz;
+        c.g.position.set(c.x, 1.24, z);
+        c.g.rotation.y = c.dir > 0 ? 0 : Math.PI;
+        const edge = Math.min(zz + span / 2, span / 2 - zz);
+        const sc = Math.max(0, Math.min(1, edge / 2.5));
+        c.g.scale.setScalar(sc);
+        c.g.visible = sc > 0.02;
       }
     },
   };
@@ -1073,52 +1428,48 @@ function buildUlleungdo() {
 function buildDokdo() {
   const g = new THREE.Group();
   g.position.set(AREA_X.dokdo, 0, 0);
-  const R = 15.5;
-  addIsland(g, R, 0x8fd474, 0x9d9384, 0.95);
+  const rng = (() => { let s = 987654321; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+  const rockCols = [0x9aa2ad, 0x8a929e, 0xa7a396, 0x7f8794, 0x939aa4];
 
+  // ================= Dongdo (동도) — the walkable island =================
+  // cliff skirt going down into the sea
+  const cliff = mgeo(new THREE.CylinderGeometry(10.4, 13.0, 4.4, 16, 1, false), mat(0x8a8f98, { flatShading: true, roughness: 0.95 }), false, true);
+  cliff.position.set(0, 1.2 - 2.2, 0);
+  g.add(cliff);
+  // craggy boulders around the rim (leave a gap on the west side for the pier / dock)
+  for (let i = 0; i < 16; i++) {
+    const ang = (i / 16) * Math.PI * 2 + 0.18;
+    const deg = Math.abs(Math.atan2(Math.sin(ang - Math.PI), Math.cos(ang - Math.PI)));
+    if (deg < 0.38) continue;
+    const rr = 11.3 + rng() * 1.1;
+    const rk = mgeo(new THREE.DodecahedronGeometry(1.3 + rng() * 1.1, 0), mat(rockCols[i % rockCols.length], { flatShading: true, roughness: 0.95 }));
+    rk.position.set(Math.cos(ang) * rr + 0.6, 0.1 + rng() * 0.9, Math.sin(ang) * rr);
+    rk.scale.set(1, 0.75 + rng() * 0.5, 1);
+    rk.rotation.set(rng() * 1.2, rng() * 3, rng() * 1.2);
+    g.add(rk);
+  }
+  // walkable grassy plateau
+  const top = mgeo(new THREE.CircleGeometry(10.4, 56), mat(0x86cf6a, { roughness: 0.95 }), false, true);
+  top.rotation.x = -Math.PI / 2; top.position.y = 1.205; g.add(top);
   // rocky ground patches
   const patchMat = mat(0xb3ada0, { roughness: 1 });
-  for (const [px, pz, pr] of [[5, -3, 6.5], [9, 6, 5], [-10, 1, 2.6], [-6, -2.5, 2.0]]) {
+  for (const [px, pz, pr] of [[5.5, -3.5, 4.6], [6.5, 4, 2.6], [-3.6, 4.5, 2.0], [-1.5, -5.6, 1.8]]) {
     const p = mgeo(new THREE.CircleGeometry(pr, 20), patchMat, false, true);
-    p.rotation.x = -Math.PI / 2; p.position.set(px, 1.228, pz); g.add(p);
+    p.rotation.x = -Math.PI / 2; p.position.set(px, 1.226, pz); g.add(p);
   }
 
-  // ---- pier (west side, x -24.5 .. -13.5)
-  const plankTex = makePlankTexture();
-  plankTex.repeat.set(1, 3);
-  const deck = mgeo(new THREE.BoxGeometry(11.2, 0.34, 5.2), mat(0xffffff, { map: plankTex, roughness: 0.85 }));
-  put(g, deck, -19, 1.03, 0); // top 1.2
-  for (const px of [-24, -19, -14]) for (const pz of [-2.3, 2.3]) put(g, cyl(0.2, 0.24, 2.8, 8, 0x7a5a32, { roughness: 0.9 }), px, 0.0, pz);
-  for (const sz of [-2.6, 2.6]) {
-    put(g, box(11.2, 0.12, 0.12, 0xd6b483), -19, 1.98, sz);
-    for (let px = -24; px <= -14; px += 1.7) put(g, cyl(0.07, 0.07, 0.8, 6, 0xd6b483), px, 1.6, sz);
-  }
-  // welcome sign at the island entrance (posts + board in one aligned group)
-  const wTex = makeSignTexture({ text: "독도 DOKDO", sub: "대한민국 동쪽 끝 · Korea's Eastern Edge", bg: ["#0ea5e9", "#1d4ed8"], w: 900, h: 220, fontPx: 82, subPx: 34 });
-  const wGroup = new THREE.Group();
-  wGroup.position.set(-13.4, 0, 4.7);
-  wGroup.rotation.y = -Math.PI / 2 - 0.25;
-  g.add(wGroup);
-  for (const px of [-2.1, 2.1]) put(wGroup, cyl(0.11, 0.14, 3.2, 8, 0x7a5a32), px, 1.7 + 1.2, 0);
-  const wSign = makeSignMesh(wTex, 5.2);
-  wSign.position.set(0, 4.2, 0.08);
-  wGroup.add(wSign);
-
-  // ---- East Islet (동도) with lighthouse — the hero landmark
-  const east = new THREE.Group(); east.position.set(5.5, 1.2, -4.5); g.add(east);
-  const rockCols = [0x9aa2ad, 0x8a929e, 0xa7a396, 0x7f8794];
+  // ---- lighthouse hill on Dongdo (동도 등대)
+  const east = new THREE.Group(); east.position.set(4.8, 1.2, -4.6); g.add(east);
   const spine = [
-    [0, 0, 6.4, 6.6, 9], [1.8, 0.8, 4.2, 4.8, 8], [-2.2, 1.4, 4.0, 4.2, 8], [0.6, -2.0, 3.2, 3.6, 7],
+    [0, 0, 5.4, 6.6, 10], [1.7, 0.9, 3.6, 4.6, 8], [-2.1, 1.5, 3.4, 4.0, 8], [0.5, -1.9, 2.6, 3.2, 7], [2.9, -1.6, 2.4, 2.7, 7],
   ];
   spine.forEach(([x, z, r, h, seg], i) => {
     const m = cone(r, h, seg, rockCols[i % 4], { flatShading: true, roughness: 0.95 });
     put(east, m, x, h / 2, z, 0, i * 0.7, 0);
   });
-  // grassy tops
-  const gcap = cone(2.6, 1.8, 9, 0x6cc85f, { flatShading: true });
-  put(east, gcap, 0, 6.6 + 0.45, 0);
-  // lighthouse on the summit
-  const lh = new THREE.Group(); lh.position.set(0, 6.9, 0); lh.scale.setScalar(0.86); east.add(lh);
+  const gcap = cone(2.5, 1.7, 9, 0x6cc85f, { flatShading: true });
+  put(east, gcap, 0, 6.6 + 0.4, 0);
+  const lh = new THREE.Group(); lh.position.set(0, 6.85, 0); lh.scale.setScalar(0.92); east.add(lh);
   const white = mat(0xf8fafc, { roughness: 0.65 });
   const redM = mat(0xef4444, { roughness: 0.65 });
   put(lh, cyl(1.25, 1.55, 2.8, 16, white), 0, 1.4, 0);
@@ -1131,19 +1482,21 @@ function buildDokdo() {
   put(lh, box(0.8, 1.5, 0.16, 0x1e3a8a), -1.0, 0.9, 0.9, 0, -0.7, 0);
   const lhGlow = glowSprite(0xfff3b0, 5.5, 0.55);
   lhGlow.position.set(0, 6.86, 0); lh.add(lhGlow);
-  // keep the glow readable on screen even though the tower is scaled
   lhGlow.scale.setScalar(6.4);
 
-  // ---- West Islet (서도) — twin rocky peaks on the right
-  const west = new THREE.Group(); west.position.set(11, 1.2, 7.5); g.add(west);
-  const w1 = cone(5.2, 8.2, 8, 0x99a1ab, { flatShading: true, roughness: 0.95 }); put(west, w1, 0, 4.1, 0, 0, 0.4, 0);
-  const w2 = cone(3.4, 6.0, 8, 0x8a929e, { flatShading: true, roughness: 0.95 }); put(west, w2, 2.6, 3.0, 1.4, 0, 1.1, 0);
-  const w3 = cone(2.4, 4.6, 7, 0xa7a396, { flatShading: true, roughness: 0.95 }); put(west, w3, -2.4, 2.3, 0.9, 0, 0.2, 0);
-  put(west, cone(2.2, 1.8, 8, 0x6cc85f, { flatShading: true }), 0, 8.2, 0);
-  put(west, cone(1.3, 1.2, 7, 0x6cc85f, { flatShading: true }), 2.6, 5.9, 1.4);
+  // ---- Dokdo guard post (독도경비대 초소) on the north edge of the plateau
+  const hut = new THREE.Group(); hut.position.set(-2.0, 1.2, -6.4); hut.rotation.y = 0.5; g.add(hut);
+  put(hut, box(3.6, 2.2, 2.8, 0xf8fafc), 0, 1.1, 0);
+  put(hut, box(4.0, 0.3, 3.2, 0x2563eb), 0, 2.3, 0);
+  put(hut, box(4.5, 0.22, 3.7, 0x1d4ed8), 0, 2.56, 0);
+  put(hut, box(1.1, 1.7, 0.12, 0x1e3a8a), 0, 0.85, 1.42);
+  put(hut, box(0.9, 0.7, 0.12, 0x93c5fd), 1.15, 1.5, 1.42);
+  const hutTex = makeSignTexture({ text: "독도경비대", sub: "DOKDO GUARD POST", bg: ["#1e3a8a", "#1e40af"], w: 640, h: 190, fontPx: 68, subPx: 28 });
+  const hutSign = makeSignMesh(hutTex, 3.0);
+  hutSign.position.set(0, 2.95, 1.55); hut.add(hutSign);
 
   // ---- giant Taegeukgi flagpole
-  const flagRoot = new THREE.Group(); flagRoot.position.set(1.0, 1.2, 5.2); g.add(flagRoot);
+  const flagRoot = new THREE.Group(); flagRoot.position.set(0.5, 1.2, 5.4); g.add(flagRoot);
   put(flagRoot, cyl(0.5, 0.7, 0.7, 12, 0xd6d3c8), 0, 0.35, 0);
   put(flagRoot, cyl(0.13, 0.17, 10.4, 10, 0xf8fafc), 0, 5.2, 0);
   put(flagRoot, sph(0.26, 0xffc83d, { metalness: 0.5, roughness: 0.3, emissive: 0x7a5200, emissiveIntensity: 0.3 }, 12, 10), 0, 10.55, 0);
@@ -1153,54 +1506,121 @@ function buildDokdo() {
   flagGeo.translate(flagW / 2, 0, 0); // pivot on the left edge = flagpole
   const flag = new THREE.Mesh(flagGeo, new THREE.MeshStandardMaterial({ map: flagTex, side: THREE.DoubleSide, roughness: 0.9 }));
   flag.position.set(0, 8.5, 0);
-  flag.rotation.y = Math.PI / 2; // cloth extends toward -Z (screen-left from the arrival camera)
+  flag.rotation.y = Math.PI / 2;
   flag.castShadow = false;
   flagRoot.add(flag);
   const flagBase = flagGeo.attributes.position.array.slice();
 
-  // ---- stone monument
-  const mon = new THREE.Group(); mon.position.set(-4.5, 1.2, 5.6); mon.rotation.y = -Math.PI / 2 + 0.25; g.add(mon);
-  put(mon, box(4.2, 0.5, 1.3, 0xb8b2a6), 0, 0.25, 0);
-  put(mon, box(3.6, 2.0, 0.8, 0xd7d3c8), 0, 1.45, 0);
-  put(mon, box(3.9, 0.22, 1.0, 0xece8dd), 0, 2.55, 0);
-  const monTex = makeSignTexture({ text: "대한민국 독도", sub: "DOKDO · REPUBLIC OF KOREA", bg: ["#e7e2d4", "#d7d1c1"], color: "#1e3a8a", subColor: "#475569", border: "#1e3a8a", w: 700, h: 260, fontPx: 78, subPx: 32 });
-  const monSign = makeSignMesh(monTex, 3.1);
-  monSign.position.set(0, 1.45, 0.42); mon.add(monSign);
+  // ---- 독도 DOKDO stone marker (표지석) facing the arriving visitor
+  const mon = new THREE.Group(); mon.position.set(-4.4, 1.2, 4.9); mon.rotation.y = -1.27; g.add(mon);
+  put(mon, box(4.6, 0.55, 1.8, 0xb8b2a6), 0, 0.27, 0);
+  put(mon, box(3.9, 2.5, 0.9, 0xd7d3c8), 0, 1.75, 0);
+  put(mon, box(4.15, 0.3, 1.1, 0xece8dd), 0, 3.1, 0);
+  put(mon, sph(0.9, 0xcac4b6, { flatShading: true }, 8, 6), -1.4, 3.25, 0).scale.set(1.3, 0.6, 0.8);
+  put(mon, sph(0.75, 0xcac4b6, { flatShading: true }, 8, 6), 1.5, 3.25, 0).scale.set(1.2, 0.6, 0.8);
+  const monTex = makeSignTexture({ text: "독도 DOKDO", sub: "대한민국 동쪽 끝 · Korea's Eastern Edge", bg: ["#ece7da", "#d9d3c4"], color: "#1e3a8a", subColor: "#475569", border: "#1e3a8a", w: 860, h: 300, fontPx: 92, subPx: 34 });
+  const monSign = makeSignMesh(monTex, 3.4);
+  monSign.position.set(0, 1.8, 0.47); mon.add(monSign);
 
-  // ---- sea stacks around the island
-  for (const [rx, rz, s, c] of [[-3, 19, 1.6, 0x8a929e], [17, -12, 1.9, 0x99a1ab], [-22, -9, 1.1, 0x7f8794], [21, 3, 1.2, 0x9aa2ad], [7, 24, 1.3, 0x8a929e]]) {
-    const r = cone(2.0 * s, 3.4 * s, 7, c, { flatShading: true });
+  // ---- pier / dock facility (접안시설): x −27 .. −9.6, z ±2.4
+  const plankTex = makePlankTexture();
+  plankTex.repeat.set(1.6, 4.4);
+  const pierLen = 17.4, pierCx = -18.3;
+  const deck = mgeo(new THREE.BoxGeometry(pierLen, 0.34, 4.8), mat(0xffffff, { map: plankTex, roughness: 0.85 }));
+  put(g, deck, pierCx, 1.03, 0); // top 1.2
+  put(g, box(pierLen + 0.4, 0.2, 0.3, 0xb8b2a6), pierCx, 1.0, 2.35);
+  put(g, box(pierLen + 0.4, 0.2, 0.3, 0xb8b2a6), pierCx, 1.0, -2.35);
+  for (const px of [-26.5, -22.8, -19, -15.2, -11.4, -9.8]) for (const pz of [-1.9, 1.9]) put(g, cyl(0.2, 0.24, 2.8, 8, 0x7a5a32, { roughness: 0.9 }), px, 0.0, pz);
+  const railMat = mat(0xd6b483, { roughness: 0.8 });
+  for (const pz of [-2.3, 2.3]) {
+    put(g, box(pierLen, 0.12, 0.12, railMat), pierCx, 2.0, pz);
+    for (let px = -26.6; px <= -9.8; px += 1.7) put(g, cyl(0.07, 0.07, 0.85, 6, railMat), px, 1.6, pz);
+  }
+  // bollards, life rings, tire fenders
+  for (const bx of [-26.2, -22.5, -18.8, -15, -11.2]) {
+    put(g, cyl(0.22, 0.26, 0.55, 8, 0x334155), bx, 1.5, 2.05);
+    put(g, cyl(0.22, 0.26, 0.55, 8, 0x334155), bx, 1.5, -2.05);
+  }
+  for (const [lx, lz] of [[-24.6, 2.44], [-17.2, 2.44], [-13.4, -2.44]]) {
+    const ring = mgeo(new THREE.TorusGeometry(0.28, 0.09, 8, 16), mat(0xff7f11, { roughness: 0.5 }));
+    ring.position.set(lx, 1.55, lz); g.add(ring);
+  }
+  for (const fx of [-25, -21.5, -18, -14.5, -11]) {
+    const tire = mgeo(new THREE.TorusGeometry(0.34, 0.14, 6, 12), mat(0x1f2937, { roughness: 0.9 }));
+    tire.position.set(fx, 0.85, -2.62); g.add(tire);
+  }
+  // dock gate (gantry) + "독도 선착장 DOKDO DOCK" sign facing the arriving ferry
+  const dock = new THREE.Group(); dock.position.set(-11.0, 1.2, 0); g.add(dock);
+  for (const dz of [-2.05, 2.05]) put(dock, cyl(0.12, 0.14, 3.7, 8, 0xf8fafc), 0, 1.85, dz);
+  put(dock, box(0.32, 0.3, 4.7, 0x2563eb), 0, 3.72, 0);
+  put(dock, box(0.4, 0.16, 4.8, 0x1d4ed8), 0, 3.92, 0);
+  const dockTex = makeSignTexture({ text: "독도 선착장", sub: "DOKDO DOCK · 동도", bg: ["#0ea5e9", "#1d4ed8"], w: 760, h: 200, fontPx: 74, subPx: 38 });
+  const dockSign = makeSignMesh(dockTex, 3.4);
+  dockSign.position.set(-0.24, 2.72, 0); dockSign.rotation.y = -Math.PI / 2; dock.add(dockSign);
+
+  // ================= Seodo (서도) — twin sharp rocky peaks across the strait =================
+  const west = new THREE.Group(); west.position.set(18.5, 0, -18.5); g.add(west);
+  const westCols = [0x7f858e, 0x8d939c, 0x9aa0a8, 0x858b94, 0x767c86];
+  const wbase = mgeo(new THREE.CylinderGeometry(8.0, 10.5, 6.2, 15, 1, false), mat(0x7f858e, { flatShading: true, roughness: 0.95 }), false, true);
+  wbase.position.set(0, 1.4, 0); wbase.rotation.y = 0.3; west.add(wbase);
+  for (let i = 0; i < 12; i++) {
+    const ang = (i / 12) * Math.PI * 2 + 0.11;
+    const rr = 8.4 + rng() * 1.4;
+    const rk = mgeo(new THREE.DodecahedronGeometry(1.5 + rng() * 1.3, 0), mat(westCols[i % westCols.length], { flatShading: true, roughness: 0.95 }));
+    rk.position.set(Math.cos(ang) * rr, 1.9 + rng() * 1.5, Math.sin(ang) * rr);
+    rk.scale.set(1, 0.9 + rng() * 0.6, 1);
+    rk.rotation.set(rng() * 2, rng() * 3, rng() * 2);
+    west.add(rk);
+  }
+  const peaks = [
+    [0, -0.6, 6.4, 17.5, 7, 0],      // main peak → summit ≈ 21
+    [-2.6, 1.9, 4.8, 13.2, 7, 1.0],
+    [3.2, -1.8, 3.9, 10.4, 6, 2.1],
+    [2.6, 2.4, 3.2, 8.2, 6, 0.5],
+    [-3.8, -2.0, 2.9, 7.0, 6, 1.6],
+  ];
+  peaks.forEach(([px, pz, r, h, seg, ry], i) => {
+    const m = cone(r, h, seg, westCols[(i + 1) % westCols.length], { flatShading: true, roughness: 0.95 });
+    put(west, m, px, 4.4 + h / 2, pz, 0, ry, 0);
+  });
+  for (const [gx, gy, gz, gr] of [[-1.2, 9.0, 1.0, 1.9], [1.6, 6.8, 1.8, 1.5], [3.4, 6.0, -0.4, 1.2], [-3.2, 7.2, 0.6, 1.2]]) {
+    put(west, cone(gr, 1.2, 7, 0x5faf55, { flatShading: true }), gx, gy, gz);
+  }
+
+  // ---- sea stacks around the islands
+  for (const [rx, rz, s, c] of [[-6, 18, 1.5, 0x8a929e], [21, 2, 1.3, 0x99a1ab], [-17, -9, 1.0, 0x7f8794], [24, -5, 1.2, 0x9aa2ad], [3, 16, 1.0, 0x8a929e]]) {
+    const r = cone(2.0 * s, 3.6 * s, 7, c, { flatShading: true });
     put(g, r, rx, 0.7 * s, rz, 0, rx * 0.4, 0);
   }
 
   // ---- Guard Kim
   const npc = makeNpc({ id: "kim", name: "Guard Kim", emoji: "💂", outfit: "guard" });
-  npc.group.position.set(-9, 1.2, 0);
-  npc.group.rotation.y = -Math.PI / 2; // face the arriving explorer (-x)
+  npc.group.position.set(-5.5, 1.2, 0);
+  npc.group.rotation.y = -Math.PI / 2; // face the arriving explorer (west)
   g.add(npc.group);
 
-  // small rocks / bushes on the island for detail
-  for (const [bx, bz, s] of [[-10, -4, 1], [3, 8.5, 0.8], [-13, 3.8, 0.7], [6, 2, 0.6]]) {
+  // small bushes on the plateau for detail
+  for (const [bx, bz, s] of [[-7.6, 3.6, 0.8], [-8.6, -3.4, 0.7], [7.4, 3.8, 0.7], [0.8, -8.6, 0.6]]) {
     const b = new THREE.Group(); b.position.set(bx, 1.2, bz); b.scale.setScalar(s); g.add(b);
     put(b, sph(0.55, 0x4ade80, { flatShading: true }, 10, 8), 0, 0.4, 0);
     put(b, sph(0.4, 0x22c55e, { flatShading: true }, 10, 8), 0.45, 0.3, 0.15);
   }
 
-  const gullSpecs = { cx: 2, cy: 15, cz: 0, count: 3, radius: 19, speed: 0.36 };
+  const gullSpecs = { cx: 2, cy: 20, cz: -4, count: 3, radius: 24, speed: 0.34 };
 
   return {
     id: "dokdo", group: g, walkY: WALK_Y,
-    walkRadius: R - 0.9,
-    rects: [{ x1: -24.6, x2: -13, z1: -2.3, z2: 2.3 }],
+    walkRadius: 9.7,
+    rects: [{ x1: -27.2, x2: -9.0, z1: -2.55, z2: 2.55 }],
     colliders: [
-      { x: 5.5, z: -4.5, r: 6.6 },
-      { x: 11, z: 7.5, r: 5.4 },
-      { x: 1.0, z: 5.2, r: 0.7 },
-      { x: -4.5, z: 5.6, r: 2.3 },
-      { x: 2.5, z: -10, r: 0.8 },
+      { x: 4.8, z: -4.6, r: 4.8 },   // lighthouse hill
+      { x: 0.5, z: 5.4, r: 0.75 },   // flagpole
+      { x: -4.4, z: 4.9, r: 2.3 },   // stone marker
+      { x: -2.0, z: -6.4, r: 2.2 },  // guard post
+      { x: -11.0, z: -2.05, r: 0.25 }, { x: -11.0, z: 2.05, r: 0.25 },
     ],
-    npc, npcPos: { x: -9, z: 0 }, sidePos: { x: -9, z: 3.6 },
-    npcCollider: { x: -9, z: 0, r: 1.15 },
+    npc, npcPos: { x: -5.5, z: 0 }, sidePos: { x: -5.5, z: 3.4 },
+    npcCollider: { x: -5.5, z: 0, r: 1.15 },
     portal: null, portalPos: null,
     flag, flagBase, flagW, flagH, lhGlow, gullSpecs,
     animate(t, dt) {
@@ -1262,9 +1682,10 @@ export function buildWorld(scene) {
   // --- foam rings around each island
   const foams = [
     addFoamRing(areas.airport.group, 0, 0, 29.6, 0),
-    addFoamRing(areas.seoul.group, 0, 0, 31.6, 1.3),
+    addFoamRing(areas.seoul.group, 0, 0, 33.4, 1.3),
     addFoamRing(areas.port.group, 0, 0, 24.6, 2.1),
-    addFoamRing(areas.dokdo.group, 0, 0, 15.2, 0.7),
+    addFoamRing(areas.dokdo.group, 0, 0, 12.6, 0.7),      // Dongdo cliff
+    addFoamRing(areas.dokdo.group, 18.5, -18.5, 10.0, 2.0), // Seodo cliff
   ];
 
   // --- gulls per area

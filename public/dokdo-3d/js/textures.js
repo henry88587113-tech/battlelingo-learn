@@ -232,4 +232,48 @@ export function makeGlowTexture(inner = "rgba(255,255,255,0.95)", outer = "rgba(
   return toTexture(c);
 }
 
+/** Airport runway top-down texture: asphalt, edge lines, centreline, threshold piano keys, numbers. */
+export function makeRunwayTexture() {
+  const w = 256, h = 1024;
+  const c = makeCanvas(w, h);
+  const g = c.getContext("2d");
+  g.fillStyle = "#3d4653"; g.fillRect(0, 0, w, h);
+  // subtle asphalt speckle
+  g.globalAlpha = 0.09;
+  for (let i = 0; i < 800; i++) {
+    g.fillStyle = i % 2 ? "#ffffff" : "#000000";
+    g.fillRect((i * 53) % w, (i * 97) % h, 3, 3);
+  }
+  g.globalAlpha = 1;
+  // side edge lines
+  g.fillStyle = "#f1f5f9";
+  g.fillRect(14, 26, 8, h - 52);
+  g.fillRect(w - 22, 26, 8, h - 52);
+  // dashed centreline
+  for (let y = 150; y < h - 150; y += 64) g.fillRect(w / 2 - 4, y, 8, 40);
+  // threshold piano keys at both ends
+  g.fillStyle = "#f8fafc";
+  for (let i = 0; i < 6; i++) {
+    const x = 40 + i * 30;
+    g.fillRect(x, 40, 16, 58);
+    g.fillRect(x, h - 40 - 58, 16, 58);
+  }
+  // aiming point blocks
+  g.fillRect(w / 2 - 46, 196, 22, 68); g.fillRect(w / 2 + 24, 196, 22, 68);
+  g.fillRect(w / 2 - 46, h - 264, 22, 68); g.fillRect(w / 2 + 24, h - 264, 22, 68);
+  // runway numbers: far (north-west) end = 17, near (south-east) end = 35
+  g.font = `900 92px ${EFONT}`;
+  g.textAlign = "center"; g.textBaseline = "middle";
+  g.save();
+  g.translate(w / 2, 148);
+  g.rotate(Math.PI);
+  g.fillText("17", 0, 0);
+  g.restore();
+  g.save();
+  g.translate(w / 2, h - 148);
+  g.fillText("35", 0, 0);
+  g.restore();
+  return toTexture(c);
+}
+
 export { KFONT, EFONT };

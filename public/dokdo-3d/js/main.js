@@ -1,11 +1,13 @@
 // Dokdo 3D Adventure — game loop, controls, quiz, sailing cutscene & certificate.
 import * as THREE from "../vendor/three.module.min.js";
-import { STAGES, TOTAL_QUESTIONS } from "./data.js";
+import { STAGES, TOTAL_QUESTIONS, correctIndexOf } from "./data.js";
 import { translate, pick } from "./i18n.js";
 import { buildWorld, AREA_X, WALK_Y } from "./world.js";
 import { createAvatar, OUTFITS } from "./avatar.js";
 import { SoundKit } from "./audio.js";
 import { makeNameTagSprite, makeNameTagTexture, makeMarkerTexture } from "./textures.js";
+import { speakKorean, stopSpeaking, createRecognizer, isRecognitionSupported, matchSpoken } from "./speech.js";
+import { drawStageMap, drawLegendDot } from "./mapdata.js";
 
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -41,6 +43,9 @@ renderer.setPixelRatio(pixelRatio());
 renderer.setSize(window.innerWidth, window.innerHeight, false);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = softGL ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+// Software GL is slow: refresh the shadow map every few frames instead of every frame.
+if (softGL) renderer.shadowMap.autoUpdate = false;
+let shadowTick = 0;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
@@ -120,8 +125,10 @@ const state = {
   muted: false,
   sailingProgress: 0,
   locOverride: null,
+  listenCount: 0,
+  qSolved: new Set(),
 };
-let phase = "play"; // play | quiz | boarding | sailing | arrivingHop | transition
+let phase = "play"; // play | quiz | map | boarding | sailing | arrivingHop | transition | certificate
 let quiz = null;
 let near = null;
 let transitioning = false;
@@ -291,12 +298,14 @@ function enterStage(idx) {
   area.npcCollider.z = done ? area.sidePos.z : area.npcPos.z;
   if (done) area.npc.group.position.set(area.sidePos.x, WALK_Y, area.sidePos.z);
   updateNpcMarker(idx);
+  if (area.portal) area.portal.setUnlocked(!!state.stamps[idx]); // restored stage: gate already open
 
   near = null;
   updateHUD();
   updateActionButton(true);
   updateFerryButton();
   showBanner(stage);
+  saveProgress();
 }
 
 function updateNpcMarker(idx) {
@@ -379,6 +388,31 @@ function showToast(text, ms = 3000) {
   toastTimer = setTimeout(() => toastEl.classList.remove("show"), ms);
 }
 
+/* ------------------------------------------------------------- progress save (session resume) */
+const SAVE_KEY = "dokdo3d.v2.progress";
+function saveProgress() {
+  try {
+    sessionStorage.setItem(SAVE_KEY, JSON.stringify({
+      v: 2,
+      stage: state.stageIndex,
+      stamps: state.stamps.map(Boolean),
+      qSolved: [...state.qSolved],
+      nickname: state.nickname,
+      lang: state.lang,
+    }));
+  } catch { /* storage may be unavailable (private mode) */ }
+}
+function loadProgress() {
+  try {
+    const raw = sessionStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    if (!d || d.v !== 2) return null;
+    return d;
+  } catch { return null; }
+}
+window.addEventListener("beforeunload", () => { if (phase !== "transition") saveProgress(); });
+
 /* ------------------------------------------------------------- input */
 const keys = new Set();
 const joy = { x: 0, y: 0 };
@@ -406,8 +440,12 @@ window.addEventListener("keydown", (e) => {
     } else if (certModal.hidden && nameModal.hidden) {
       triggerAction();
     }
+  } else if (e.code === "KeyM") {
+    if (!mapModal.hidden) closeMap();
+    else if (quizModal.hidden && certModal.hidden && nameModal.hidden && phase === "play") openMap();
   } else if (e.code === "Escape") {
-    if (!quizModal.hidden) closeQuiz();
+    if (!mapModal.hidden) closeMap();
+    else if (!quizModal.hidden) closeQuiz();
     else if (!nameModal.hidden) closeName();
   }
 });
@@ -497,7 +535,8 @@ function triggerAction() {
   if (near.type === "npc") {
     if (state.stamps[idx]) {
       sound.click();
-      showToast(pk(stage.npc.done), 2800);
+      if (idx === 3) openCertificate(); // show your Dokdo Honorary Explorer certificate again
+      else showToast(pk(stage.npc.done), 2800);
     } else {
       openQuiz();
     }
@@ -512,11 +551,32 @@ function triggerAction() {
 btnAction.addEventListener("click", (e) => { e.preventDefault(); triggerAction(); });
 btnFerry.addEventListener("click", (e) => { e.preventDefault(); boardFerry(); });
 
-/* ------------------------------------------------------------- quiz UI */
+/* ------------------------------------------------------------- quiz UI (v2: 5 question types) */
+const TYPE_ICON = { choice: "🔤", image: "🖼️", order: "🧩", blank: "✏️", speak: "🎤" };
+const quizPhraseBox = $("quiz-phrase-box");
+const quizListen = $("quiz-listen");
+const quizListenLabel = $("quiz-listen-label");
+const quizExtra = $("quiz-extra");
+const speakPanel = $("speak-panel");
+const speakTip = $("speak-tip");
+const speakBtn = $("speak-btn");
+const speakMic = $("speak-mic");
+const speakBtnLabel = $("speak-btn-label");
+const speakStatus = $("speak-status");
+const speakHearing = $("speak-hearing");
+const speakFallback = $("speak-fallback");
+
+function qType(q) {
+  return q.type || (q.speak ? "speak" : "choice");
+}
+
 function openQuiz() {
   const idx = state.stageIndex;
-  const stage = STAGES[idx];
-  quiz = { idx, qIdx: 0, wrong: new Set(), solved: false };
+  quiz = {
+    idx, qIdx: 0, wrong: new Set(), solved: false, mode: "choice", forcedChoice: false,
+    fails: 0, listening: false, lastHeard: "", speechGotResult: false, speechError: false,
+    solvedHeard: "", recognizer: null, recToken: 0, autoplay: -1, order: null, orderTimer: null,
+  };
   phase = "quiz";
   keys.clear(); resetJoy();
   updateActionButton();
@@ -529,13 +589,36 @@ function openQuiz() {
   sound.click();
 }
 
+function resetQuestionState() {
+  stopListening(true);
+  stopSpeaking();
+  listenSeq += 1;
+  if (quizListen) { quizListen.classList.remove("playing"); txt(quizListenLabel, t("quiz.listen")); }
+  if (quiz.orderTimer) { clearTimeout(quiz.orderTimer); quiz.orderTimer = null; }
+  document.body.classList.remove("speak-solved");
+  quiz.wrong.clear();
+  quiz.solved = false;
+  quiz.forcedChoice = false;
+  quiz.fails = 0;
+  quiz.lastHeard = "";
+  quiz.solvedHeard = "";
+  quiz.speechGotResult = false;
+  quiz.speechError = false;
+  quiz.order = null;
+}
+
 function renderQuiz() {
   if (!quiz) return;
+  stopListening(true);
   const stage = STAGES[quiz.idx];
   const q = stage.questions[quiz.qIdx];
+  const type = qType(q);
+  const speakMode = type === "speak" && !quiz.forcedChoice;
+  quiz.mode = speakMode ? "speak" : "choice";
+
   txt(quizNpcEmoji, stage.npc.emoji);
   txt(quizNpcName, pk(stage.npc.name));
-  txt(quizTag, t("quiz.tag"));
+  txt(quizTag, t("quiz.type." + (speakMode ? "speak" : type === "speak" ? "choice" : type)));
 
   // progress dots
   quizProgress.innerHTML = "";
@@ -549,13 +632,102 @@ function renderQuiz() {
   pTxt.style.marginLeft = "4px";
   quizProgress.appendChild(pTxt);
 
-  txt(quizDialogue, quiz.qIdx === 0 ? pk(stage.npc.intro) : (state.lang === "ko" ? "좋아요! 한 문제 더 풀어 볼까요?" : "Great! One more question."));
-  txt(quizPhrase, q.phrase);
-  txt(quizRo, q.ro);
-  txt(quizQuestion, pk(q.prompt));
+  txt(quizDialogue, quiz.qIdx === 0
+    ? pk(stage.npc.intro)
+    : (state.lang === "ko" ? "좋아요! 다음 미션이에요." : "Great! Here's the next mission."));
 
+  // ---- phrase box (focus Korean text; hidden for sentence-order)
+  const hasPhraseBox = type !== "order";
+  quizPhraseBox.hidden = !hasPhraseBox;
+  quizPhrase.textContent = "";
+  quizRo.textContent = "";
+  if (hasPhraseBox) {
+    if (type === "blank") {
+      renderBlankSentence(q, quiz.solved ? q.answerWord : null);
+      txt(quizRo, q.sentenceRo || "");
+    } else {
+      txt(quizPhrase, q.phrase || "");
+      txt(quizRo, q.ro || "");
+    }
+  }
+
+  txt(quizQuestion, speakMode ? pk(q.speak.prompt) : pk(q.prompt));
+
+  // ---- Listen button (every Korean question)
+  quizListen.dataset.text = q.listen || q.phrase || "";
+  quizListen.classList.remove("playing");
+  quizListen.disabled = false;
+  txt(quizListenLabel, t("quiz.listen"));
+
+  // ---- type specific body
+  quizExtra.innerHTML = "";
+  quizExtra.hidden = true;
+  if (speakMode) {
+    speakPanel.hidden = false;
+    resetSpeakUi(q);
+    if (quiz.solved) markSpeakSolved(q);
+    else if (quiz.fails > 0) emphasizeSpeakFallback();
+  } else {
+    stopListening(true);
+    speakPanel.hidden = true;
+    document.body.classList.remove("speak-solved");
+  }
+
+  // ---- options / extra
   quizOptions.innerHTML = "";
+  quizOptions.className = "quiz-options";
+  quizOptions.hidden = false;
+  if (speakMode) {
+    quizOptions.hidden = true;
+  } else if (type === "order") {
+    quizOptions.hidden = true;
+    buildOrderUI(q);
+  } else if (type === "image") {
+    quizOptions.classList.add("image-grid");
+    renderImageOptions(q);
+  } else {
+    renderTextOptions(q);
+  }
+
+  quizExplain.hidden = true;
+  quizExplain.textContent = "";
+  quizNext.hidden = true;
+  quizNext.textContent = t("quiz.next");
+  quizFeedback.className = "quiz-feedback";
+  quizFeedback.textContent = "";
+
+  if (quiz.solved) applySolvedVisuals();
+
+  // Autoplay the Korean line once for the speaking mission (a "model pronunciation").
+  if (speakMode && quiz.autoplay !== quiz.qIdx && !state.muted && !quiz.solved) {
+    quiz.autoplay = quiz.qIdx;
+    const qIdx0 = quiz.qIdx;
+    setTimeout(() => {
+      if (quiz && quiz.idx === stageIdxSafe() && quiz.qIdx === qIdx0 && quiz.mode === "speak" && !quiz.solved) {
+        playListen(q.listen || q.phrase);
+      }
+    }, 420);
+  }
+}
+function stageIdxSafe() { return quiz ? quiz.idx : -1; }
+
+function renderBlankSentence(q, filled) {
+  quizPhrase.textContent = "";
+  const parts = String(q.sentence || "").split("___");
+  const before = document.createElement("span");
+  before.textContent = parts[0] || "";
+  const slot = document.createElement("span");
+  slot.className = "blank-slot" + (filled ? " filled" : "");
+  slot.id = "blank-slot";
+  slot.textContent = filled || "___";
+  const after = document.createElement("span");
+  after.textContent = parts[1] || "";
+  quizPhrase.append(before, slot, after);
+}
+
+function renderTextOptions(q) {
   const letters = ["A", "B", "C", "D"];
+  quizOptions.innerHTML = "";
   q.options.forEach((opt, i) => {
     const btn = document.createElement("button");
     btn.type = "button";
@@ -570,31 +742,78 @@ function renderQuiz() {
     btn.addEventListener("click", () => onOptionClick(i));
     quizOptions.appendChild(btn);
   });
+  quiz.wrong.forEach((i) => {
+    const b = quizOptions.querySelector(`[data-index="${i}"]`);
+    if (b) { b.classList.add("wrong"); b.disabled = true; }
+  });
+  if (quiz.solved) markSolvedOptions(q);
+}
 
-  quizExplain.hidden = true;
-  quizExplain.textContent = "";
-  quizNext.hidden = true;
-  quizNext.textContent = t("quiz.next");
-  quizFeedback.className = "quiz-feedback";
-  quizFeedback.textContent = "";
+function renderImageOptions(q) {
+  const letters = ["A", "B", "C", "D"];
+  quizOptions.innerHTML = "";
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "img-opt";
+    btn.dataset.index = String(i);
+    const letter = document.createElement("span");
+    letter.className = "letter";
+    letter.textContent = letters[i];
+    const emo = document.createElement("span");
+    emo.className = "img-emoji";
+    emo.textContent = opt.icon;
+    const lab = document.createElement("span");
+    lab.className = "img-label";
+    lab.textContent = (quiz.solved || quiz.wrong.has(i)) ? pk(opt.label) : "";
+    btn.append(letter, emo, lab);
+    btn.addEventListener("click", () => onImageClick(i));
+    quizOptions.appendChild(btn);
+  });
+  quiz.wrong.forEach((i) => {
+    const b = quizOptions.querySelector(`[data-index="${i}"]`);
+    if (b) { b.classList.add("wrong"); b.disabled = true; }
+  });
+  if (quiz.solved) markSolvedImage(q);
+}
 
-  // restore state after language switch
-  if (quiz.solved) applySolvedVisuals();
-  else if (quiz.wrong.size) {
-    quiz.wrong.forEach((i) => {
-      const b = quizOptions.querySelector(`[data-index="${i}"]`);
-      if (b) { b.classList.add("wrong"); b.disabled = true; }
-    });
-  }
+function markSolvedOptions(q) {
+  const ci = correctIndexOf(q);
+  quizOptions.querySelectorAll(".opt").forEach((btn, i) => {
+    btn.disabled = true;
+    btn.classList.remove("wrong");
+    if (i === ci) btn.classList.add("correct");
+    else btn.classList.add("dim");
+  });
+}
+
+function markSolvedImage(q) {
+  const ci = correctIndexOf(q);
+  quizOptions.querySelectorAll(".img-opt").forEach((btn, i) => {
+    btn.disabled = true;
+    btn.classList.remove("wrong");
+    const lab = btn.querySelector(".img-label");
+    if (lab) lab.textContent = pk(q.options[i].label);
+    if (i === ci) btn.classList.add("correct");
+    else btn.classList.add("dim");
+  });
 }
 
 function applySolvedVisuals() {
-  const q = STAGES[quiz.idx].questions[quiz.qIdx];
-  quizOptions.querySelectorAll(".opt").forEach((btn, i) => {
-    btn.disabled = true;
-    if (q.options[i].correct) btn.classList.add("correct");
-    else btn.classList.add("dim");
-  });
+  if (!quiz) return;
+  const stage = STAGES[quiz.idx];
+  const q = stage.questions[quiz.qIdx];
+  const type = qType(q);
+  if (quiz.mode === "speak" && type === "speak") {
+    markSpeakSolved(q);
+  } else if (type === "order") {
+    renderOrderUI(q);
+  } else if (type === "image") {
+    markSolvedImage(q);
+  } else {
+    markSolvedOptions(q);
+    if (type === "blank") renderBlankSentence(q, q.answerWord);
+  }
   quizFeedback.className = "quiz-feedback good";
   quizFeedback.textContent = t("quiz.correct");
   quizExplain.hidden = false;
@@ -603,15 +822,22 @@ function applySolvedVisuals() {
   quizNext.textContent = t("quiz.next");
 }
 
+function solveCurrent() {
+  if (!quiz || quiz.solved) return;
+  quiz.solved = true;
+  state.qSolved.add(`${quiz.idx}:${quiz.qIdx}`);
+  saveProgress();
+  sound.ding();
+  applySolvedVisuals();
+}
+
 function onOptionClick(i) {
   if (!quiz || quiz.solved) return;
   const q = STAGES[quiz.idx].questions[quiz.qIdx];
   const btn = quizOptions.querySelector(`[data-index="${i}"]`);
   if (!btn || btn.disabled) return;
   if (q.options[i].correct) {
-    quiz.solved = true;
-    sound.ding();
-    applySolvedVisuals();
+    solveCurrent();
     btn.classList.add("shake");
     setTimeout(() => btn.classList.remove("shake"), 400);
   } else {
@@ -625,13 +851,355 @@ function onOptionClick(i) {
   }
 }
 
+function onImageClick(i) {
+  if (!quiz || quiz.solved) return;
+  const q = STAGES[quiz.idx].questions[quiz.qIdx];
+  const btn = quizOptions.querySelector(`[data-index="${i}"]`);
+  if (!btn || btn.disabled) return;
+  const lab = btn.querySelector(".img-label");
+  if (lab) lab.textContent = pk(q.options[i].label);
+  if (q.options[i].correct) {
+    solveCurrent();
+    btn.classList.add("shake");
+    setTimeout(() => btn.classList.remove("shake"), 400);
+  } else {
+    quiz.wrong.add(i);
+    btn.classList.add("wrong", "shake");
+    btn.disabled = true;
+    setTimeout(() => btn.classList.remove("shake"), 400);
+    quizFeedback.className = "quiz-feedback bad";
+    quizFeedback.textContent = t("quiz.tryAgain");
+    sound.wrong();
+  }
+}
+
+/* ---- sentence order (문장 나열) ---- */
+function buildOrderUI(q) {
+  if (!quiz.order) quiz.order = { placed: [] };
+  quizExtra.hidden = false;
+  renderOrderUI(q);
+}
+
+function renderOrderUI(q) {
+  if (!quiz.order) quiz.order = { placed: [] };
+  const placed = quiz.order.placed;
+  quizExtra.innerHTML = "";
+  const panel = document.createElement("div");
+  panel.id = "order-panel";
+
+  const ans = document.createElement("div");
+  ans.id = "order-answer";
+  ans.className = "order-box" + (quiz.solved ? " good" : "");
+  if (!placed.length) {
+    const hint = document.createElement("span");
+    hint.className = "order-hint";
+    hint.textContent = t("order.hint");
+    ans.appendChild(hint);
+  }
+  placed.forEach((ti) => {
+    const tk = q.tokens[ti];
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "chip placed" + (quiz.solved ? " correct" : "");
+    chip.dataset.token = String(ti);
+    const w = document.createElement("span");
+    w.textContent = tk.word;
+    const g = document.createElement("small");
+    g.textContent = pk(tk.gloss);
+    chip.append(w, g);
+    chip.addEventListener("click", () => {
+      if (!quiz || quiz.solved) return;
+      const k = quiz.order.placed.indexOf(ti);
+      if (k >= 0) { quiz.order.placed.splice(k, 1); sound.click(); renderOrderUI(q); }
+    });
+    ans.appendChild(chip);
+  });
+
+  const pool = document.createElement("div");
+  pool.className = "order-pool";
+  pool.id = "order-pool";
+  const pl = document.createElement("div");
+  pl.className = "order-pool-label";
+  pl.textContent = t("order.pool");
+  pool.appendChild(pl);
+  q.shuffle.forEach((ti) => {
+    if (placed.includes(ti) || quiz.solved) return;
+    const tk = q.tokens[ti];
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "chip";
+    chip.dataset.token = String(ti);
+    const w = document.createElement("span");
+    w.textContent = tk.word;
+    const g = document.createElement("small");
+    g.textContent = pk(tk.gloss);
+    chip.append(w, g);
+    chip.addEventListener("click", () => {
+      if (!quiz || quiz.solved) return;
+      quiz.order.placed.push(ti);
+      sound.click();
+      renderOrderUI(q);
+      if (quiz.order.placed.length === q.answer.length) checkOrder(q);
+    });
+    pool.appendChild(chip);
+  });
+
+  panel.append(ans, pool);
+  quizExtra.appendChild(panel);
+}
+
+function checkOrder(q) {
+  const said = quiz.order.placed.map((ti) => q.tokens[ti].word).join(" ");
+  if (said === q.answer.join(" ")) {
+    solveCurrent();
+    return;
+  }
+  sound.wrong();
+  quizFeedback.className = "quiz-feedback bad";
+  quizFeedback.textContent = t("order.wrong");
+  const ans = document.getElementById("order-answer");
+  if (ans) ans.classList.add("wrong");
+  if (quiz.orderTimer) clearTimeout(quiz.orderTimer);
+  quiz.orderTimer = setTimeout(() => {
+    quiz.orderTimer = null;
+    if (quiz && quiz.order && !quiz.solved) {
+      quiz.order.placed = [];
+      renderOrderUI(STAGES[quiz.idx].questions[quiz.qIdx]);
+    }
+  }, 750);
+}
+
+/* ---- voice speaking mission (음성 말하기) ---- */
+function setSpeakStatus(text, kind = "") {
+  txt(speakStatus, text);
+  speakStatus.className = "speak-status" + (kind ? " " + kind : "");
+}
+
+function emphasizeSpeakFallback() {
+  if (!quiz) return;
+  speakFallback.classList.add("attention");
+  speakFallback.textContent = quiz.fails >= 2 ? t("speak.fallbackStrong") : t("speak.fallback");
+}
+
+function resetSpeakUi(q) {
+  document.body.classList.remove("speak-solved");
+  speakBtn.classList.remove("listening", "done");
+  speakBtn.disabled = false;
+  speakBtn.hidden = false;
+  txt(speakMic, "🎤");
+  txt(speakBtnLabel, t("speak.tap"));
+  txt(speakTip, pk(q.speak.tip));
+  setSpeakStatus("");
+  txt(speakHearing, "");
+  speakFallback.classList.remove("attention");
+  speakFallback.textContent = t("speak.fallback");
+  if (!isRecognitionSupported()) {
+    speakBtn.hidden = true;
+    setSpeakStatus(t("speak.unsupported"), "bad");
+    speakFallback.classList.add("attention");
+    speakFallback.textContent = t("speak.fallbackStrong");
+  }
+}
+
+function markSpeakSolved(q) {
+  stopListening(true);
+  document.body.classList.add("speak-solved");
+  speakBtn.classList.remove("listening");
+  speakBtn.classList.add("done");
+  speakBtn.disabled = true;
+  txt(speakMic, "✓");
+  txt(speakBtnLabel, state.lang === "ko" ? "통과!" : "Passed!");
+  setSpeakStatus(pk(q.speak.success), "good");
+  if (quiz.solvedHeard) txt(speakHearing, t("speak.heard", { text: quiz.solvedHeard }));
+  speakFallback.classList.remove("attention");
+}
+
+function clearSpeechTimers() {
+  if (!quiz) return;
+  if (quiz.startTimer) { clearTimeout(quiz.startTimer); quiz.startTimer = null; }
+  if (quiz.resultTimer) { clearTimeout(quiz.resultTimer); quiz.resultTimer = null; }
+}
+
+function stopListening(quiet = false) {
+  if (!quiz) return;
+  quiz.recToken = (quiz.recToken || 0) + 1;
+  clearSpeechTimers();
+  const rec = quiz.recognizer;
+  quiz.recognizer = null;
+  const was = quiz.listening;
+  quiz.listening = false;
+  if (rec) { try { rec.abort(); } catch { /* ignore */ } }
+  if (!quiet && was) {
+    speakBtn.classList.remove("listening");
+    txt(speakBtnLabel, t("speak.tap"));
+  }
+}
+
+function startListening() {
+  if (!quiz || quiz.solved) return;
+  const q = STAGES[quiz.idx].questions[quiz.qIdx];
+  if (!isRecognitionSupported()) {
+    resetSpeakUi(q);
+    emphasizeSpeakFallback();
+    return;
+  }
+  stopListening(true);
+  quiz.speechGotResult = false;
+  quiz.speechError = false;
+  const token = quiz.recToken;
+  const alive = () => quiz && quiz.recToken === token;
+  const rec = createRecognizer({
+    lang: "ko-KR",
+    onStart: () => {
+      if (!alive()) return;
+      quiz.listening = true;
+      speakBtn.classList.add("listening");
+      txt(speakBtnLabel, t("speak.stop"));
+      setSpeakStatus(t("speak.listening"));
+    },
+    onInterim: (text) => {
+      if (!alive()) return;
+      quiz.lastHeard = text;
+      txt(speakHearing, t("speak.hearing", { text }));
+    },
+    onResult: (alts) => {
+      if (!alive()) return;
+      handleSpeechResult(alts);
+    },
+    onError: (code) => {
+      if (!alive()) return;
+      handleSpeechError(code);
+    },
+    onEnd: () => {
+      if (!alive()) return;
+      handleSpeechEnd();
+    },
+  });
+  if (!rec) {
+    resetSpeakUi(q);
+    emphasizeSpeakFallback();
+    return;
+  }
+  quiz.recognizer = rec;
+  sound.click();
+  rec.start();
+  // Watchdogs: some browsers silently block the microphone (no onstart / no error at all)
+  quiz.startTimer = setTimeout(() => {
+    if (!alive() || !quiz || quiz.solved || quiz.listening) return;
+    quiz.fails += 1;
+    quiz.speechError = true;
+    stopListening(true);
+    setSpeakStatus(t("speak.error"), "bad");
+    emphasizeSpeakFallback();
+  }, 3500);
+  quiz.resultTimer = setTimeout(() => {
+    if (!alive() || !quiz || quiz.solved || !quiz.listening) return;
+    quiz.fails += 1;
+    stopListening(false);
+    setSpeakStatus(t("speak.noSpeech"), "bad");
+    emphasizeSpeakFallback();
+  }, 9500);
+}
+
+function handleSpeechResult(alts) {
+  if (!quiz || quiz.solved) return;
+  const q = STAGES[quiz.idx].questions[quiz.qIdx];
+  clearSpeechTimers();
+  quiz.speechGotResult = true;
+  quiz.listening = false;
+  const heard = (alts && alts[0]) || "";
+  quiz.lastHeard = heard;
+  txt(speakHearing, t("speak.heard", { text: heard }));
+  const m = matchSpoken(alts, q.speak.accept);
+  if (m) {
+    quiz.solvedHeard = heard;
+    solveCurrent();
+  } else {
+    quiz.fails += 1;
+    setSpeakStatus(t("speak.tryAgain", { text: heard }), "bad");
+    emphasizeSpeakFallback();
+  }
+}
+
+function handleSpeechError(code) {
+  if (!quiz || quiz.solved) return;
+  if (code === "aborted") { quiz.listening = false; return; }
+  clearSpeechTimers();
+  quiz.speechError = true;
+  quiz.listening = false;
+  quiz.fails += 1;
+  if (code === "no-speech") setSpeakStatus(t("speak.noSpeech"), "bad");
+  else if (code === "not-allowed" || code === "service-not-allowed") setSpeakStatus(t("speak.denied"), "bad");
+  else if (code === "audio-capture") setSpeakStatus(t("speak.noMic"), "bad");
+  else if (code === "network") setSpeakStatus(t("speak.network"), "bad");
+  else setSpeakStatus(t("speak.error"), "bad");
+  emphasizeSpeakFallback();
+}
+
+function handleSpeechEnd() {
+  if (!quiz) return;
+  clearSpeechTimers();
+  const was = quiz.listening;
+  quiz.listening = false;
+  quiz.recognizer = null;
+  speakBtn.classList.remove("listening");
+  txt(speakBtnLabel, t("speak.tap"));
+  if (!quiz.solved && was && !quiz.speechGotResult && !quiz.speechError) {
+    quiz.fails += 1;
+    setSpeakStatus(t("speak.noSpeech"), "bad");
+    emphasizeSpeakFallback();
+  }
+}
+
+function switchToChoice() {
+  if (!quiz) return;
+  stopListening(true);
+  quiz.forcedChoice = true;
+  quiz.mode = "choice";
+  sound.click();
+  renderQuiz();
+}
+
+speakBtn.addEventListener("click", (e) => {
+  e.preventDefault();
+  if (!quiz || quiz.solved) return;
+  if (quiz.listening) {
+    stopListening(false);
+    setSpeakStatus("");
+  } else {
+    startListening();
+  }
+});
+speakFallback.addEventListener("click", (e) => { e.preventDefault(); switchToChoice(); });
+
+/* ---- Listen (studio TTS → Web SpeechSynthesis fallback) ---- */
+let listenSeq = 0;
+async function playListen(text) {
+  if (!text) return;
+  const my = ++listenSeq;
+  quizListen.classList.add("playing");
+  txt(quizListenLabel, t("quiz.listening"));
+  const method = await speakKorean(text, {});
+  if (my !== listenSeq) return;
+  quizListen.classList.remove("playing");
+  txt(quizListenLabel, t("quiz.listen"));
+  if (method === "unsupported" || method === "error" || method === "webspeech-error") {
+    showToast(t("quiz.listenUnsupported"), 2200);
+  }
+  state.listenCount += 1;
+}
+quizListen.addEventListener("click", (e) => {
+  e.preventDefault();
+  const text = quizListen.dataset.text || "";
+  if (text) playListen(text);
+});
+
 quizNext.addEventListener("click", () => {
   if (!quiz) return;
   const stage = STAGES[quiz.idx];
   if (quiz.qIdx < stage.questions.length - 1) {
+    resetQuestionState();
     quiz.qIdx += 1;
-    quiz.wrong.clear();
-    quiz.solved = false;
     sound.click();
     renderQuiz();
   } else {
@@ -640,6 +1208,8 @@ quizNext.addEventListener("click", () => {
 });
 
 function showReward() {
+  stopListening(true);
+  stopSpeaking();
   const idx = quiz.idx;
   const stage = STAGES[idx];
   quizBody.hidden = true;
@@ -675,7 +1245,12 @@ function showReward() {
   sound.stamp();
 }
 
-function closeQuiz() {
+function hideQuizModal() {
+  stopListening(true);
+  stopSpeaking();
+  listenSeq += 1;
+  if (quiz && quiz.orderTimer) clearTimeout(quiz.orderTimer);
+  document.body.classList.remove("speak-solved");
   quizModal.hidden = true;
   quiz = null;
   phase = "play";
@@ -683,17 +1258,131 @@ function closeQuiz() {
   updateFerryButton();
 }
 
-function finishQuiz(idx) {
+function closeQuiz() {
+  hideQuizModal();
   quizModal.hidden = true;
-  quiz = null;
-  phase = "play";
+}
+
+function finishQuiz(idx) {
+  hideQuizModal();
   completeStage(idx);
 }
+
+/* ------------------------------------------------------------- minimap & full route map */
+const minimapBtn = $("minimap-btn");
+const minimapCanvas = $("minimap");
+const mapModal = $("map-modal");
+const mapGrid = $("map-grid");
+const mapProgress = $("map-progress");
+const mapTitle = $("map-title");
+const mapSub = $("map-sub");
+const mapCloseBtn = $("map-close");
+const mapCloseBtn2 = $("map-close2");
+
+function localPlayer() {
+  const id = STAGES[state.stageIndex].id;
+  return { x: player.x - AREA_X[id], z: player.z, yaw: player.yaw };
+}
+
+function drawMinimap() {
+  if (!minimapCanvas) return;
+  const w = minimapCanvas.clientWidth || 168;
+  const h = minimapCanvas.clientHeight || 168;
+  const id = STAGES[state.stageIndex].id;
+  const done = !!state.stamps[state.stageIndex];
+  drawStageMap(minimapCanvas, w, h, id, {
+    labels: false, pad: 4, markerR: 6.2,
+    player: localPlayer(),
+    npcDone: done, gateDone: done,
+  });
+}
+
+function renderMapModal() {
+  if (mapModal.hidden) return;
+  txt(mapTitle, t("map.title"));
+  txt(mapSub, t("map.subtitle"));
+  txt(mapProgress, t("map.progress", { n: state.qSolved.size, total: TOTAL_QUESTIONS }));
+  mapGrid.innerHTML = "";
+  const cur = localPlayer();
+  STAGES.forEach((stage, idx) => {
+    const done = !!state.stamps[idx];
+    const qDone = stage.questions.filter((_, qi) => state.qSolved.has(`${idx}:${qi}`)).length;
+    const card = document.createElement("div");
+    card.className = "map-stage" + (idx === state.stageIndex ? " current" : "");
+    card.dataset.stage = stage.id;
+    const head = document.createElement("div");
+    head.className = "map-stage-head";
+    const name = document.createElement("span");
+    name.className = "map-stage-name";
+    name.textContent = `${idx + 1}. ${pick(state.lang, stage.short)}`;
+    const status = document.createElement("span");
+    status.className = "map-stage-status " + (done ? "done" : "todo");
+    status.textContent = done ? t("map.stageDone") : t("map.stageTodo");
+    head.append(name, status);
+    const cv = document.createElement("canvas");
+    cv.className = "map-canvas";
+    const foot = document.createElement("div");
+    foot.className = "map-stage-foot";
+    const qTxt = document.createElement("span");
+    qTxt.textContent = `${qDone} / ${stage.questions.length}`;
+    const icons = document.createElement("span");
+    icons.textContent = stage.questions.map((q) => TYPE_ICON[qType(q)] || "").join(" ");
+    foot.append(qTxt, icons);
+    card.append(head, cv, foot);
+    if (idx < STAGES.length - 1) {
+      const arrow = document.createElement("span");
+      arrow.className = "map-stage-arrow";
+      arrow.textContent = "→";
+      card.append(arrow);
+    }
+    mapGrid.appendChild(card);
+  });
+  mapGrid.querySelectorAll(".map-stage").forEach((card, idx) => {
+    const cv = card.querySelector("canvas");
+    const w = cv.clientWidth || 210;
+    const done = !!state.stamps[idx];
+    drawStageMap(cv, w, w, STAGES[idx].id, {
+      labels: true, pad: 8, markerR: 7,
+      player: idx === state.stageIndex ? cur : null,
+      npcDone: done, gateDone: done,
+    });
+  });
+  document.querySelectorAll(".legend-cv").forEach((cv) => drawLegendDot(cv, cv.dataset.kind));
+  // a11y / QA: remember what was drawn
+  mapModal.dataset.stages = STAGES.map((s) => s.id).join(",");
+  mapModal.dataset.current = STAGES[state.stageIndex].id;
+}
+
+function openMap() {
+  if (phase !== "play") return;
+  phase = "map";
+  keys.clear(); resetJoy();
+  sound.unlock(); sound.click();
+  updateActionButton(true);
+  updateFerryButton();
+  mapModal.hidden = false;
+  renderMapModal();
+}
+
+function closeMap() {
+  if (mapModal.hidden) return;
+  mapModal.hidden = true;
+  if (phase === "map") phase = "play";
+  sound.click();
+  updateActionButton(true);
+  updateFerryButton();
+}
+
+minimapBtn.addEventListener("click", (e) => { e.preventDefault(); openMap(); });
+mapCloseBtn.addEventListener("click", closeMap);
+mapCloseBtn2.addEventListener("click", closeMap);
+mapModal.addEventListener("click", (e) => { if (e.target === mapModal) closeMap(); });
 
 async function completeStage(idx) {
   const stage = STAGES[idx];
   const area = getArea(idx);
   state.stamps[idx] = true;
+  saveProgress();
   renderStamps(idx);
   updateNpcMarker(idx);
   updateActionButton(true);
@@ -965,9 +1654,11 @@ function applyLanguage() {
     if (btn) btn.textContent = t("quiz.continue");
   }
   if (state.certificateOpen) fillCertificate();
+  if (!mapModal.hidden) renderMapModal();
 }
 function setLang(lang) {
   state.lang = lang;
+  saveProgress();
   applyLanguage();
   sound.click();
 }
@@ -1003,6 +1694,7 @@ function saveName() {
   const v = nameInput.value.trim().slice(0, 16) || (state.lang === "ko" ? "탐험가" : "Explorer");
   state.nickname = v;
   updateNameTag();
+  saveProgress();
   closeName();
   sound.ding();
   showToast(t("toast.nameSaved"), 1800);
@@ -1129,6 +1821,8 @@ function onResize() {
     confettiCanvas.width = Math.floor(w * dpr);
     confettiCanvas.height = Math.floor(h * dpr);
   }
+  if (!mapModal.hidden) setTimeout(renderMapModal, 60);
+  setTimeout(drawMinimap, 60);
 }
 window.addEventListener("resize", onResize);
 window.addEventListener("orientationchange", () => setTimeout(onResize, 200));
@@ -1137,11 +1831,12 @@ window.addEventListener("orientationchange", () => setTimeout(onResize, 200));
 let elapsed = 0;
 let lastNow = performance.now() / 1000;
 let started = false;
+let lastMiniDraw = -1;
 
 function frame() {
   requestAnimationFrame(frame);
   const now = performance.now() / 1000;
-  const dt = Math.min(0.05, Math.max(0.001, now - lastNow));
+  const dt = Math.min(0.1, Math.max(0.001, now - lastNow)); // cap 0.1 s so slow software GL still moves at ~real speed
   lastNow = now;
   elapsed += dt;
 
@@ -1211,7 +1906,17 @@ function frame() {
   sun.target.updateMatrixWorld();
 
   world.update(elapsed, dt, camera, phase === "sailing");
+  if (softGL) {
+    shadowTick = (shadowTick + 1) % 4;
+    if (shadowTick === 0) renderer.shadowMap.needsUpdate = true;
+  }
   renderer.render(scene, camera);
+
+  // minimap (throttled to ~8 fps; it only shows the current stage + player dot)
+  if (elapsed - lastMiniDraw > 0.12) {
+    lastMiniDraw = elapsed;
+    drawMinimap();
+  }
 
   if (!started) {
     started = true;
@@ -1221,9 +1926,22 @@ function frame() {
   }
 }
 /* ------------------------------------------------------------- boot */
+const savedProgress = loadProgress();
+let bootStage = 0;
+if (savedProgress) {
+  for (let i = 0; i < 4; i++) state.stamps[i] = !!(savedProgress.stamps && savedProgress.stamps[i]);
+  if (Array.isArray(savedProgress.qSolved)) savedProgress.qSolved.forEach((k) => state.qSolved.add(String(k)));
+  if (savedProgress.nickname) state.nickname = String(savedProgress.nickname).slice(0, 16);
+  if (savedProgress.lang === "ko" || savedProgress.lang === "en") state.lang = savedProgress.lang;
+  bootStage = Math.max(0, Math.min(3, Number(savedProgress.stage) || 0));
+  // never resume into a stage whose previous stage is not actually cleared
+  while (bootStage > 0 && !state.stamps[bootStage - 1]) bootStage -= 1;
+  bootStage = Math.min(bootStage + (state.stamps[bootStage] ? 1 : 0), 3);
+}
 renderStamps();
+if (state.nickname !== "Explorer") updateNameTag();
 applyLanguage();
-enterStage(0);
+enterStage(bootStage);
 requestAnimationFrame(frame);
 
 /* ------------------------------------------------------------- QA / debug API */
@@ -1241,6 +1959,16 @@ window.dokdo = {
       quizOpen: !!quiz && !quizModal.hidden,
       quizIndex: quiz ? quiz.qIdx : -1,
       quizSolved: quiz ? quiz.solved : false,
+      quizType: quiz ? qType(STAGES[quiz.idx].questions[quiz.qIdx]) : null,
+      quizMode: quiz ? quiz.mode : null,
+      quizFails: quiz ? quiz.fails : 0,
+      listening: quiz ? !!quiz.listening : false,
+      lastHeard: quiz ? quiz.lastHeard : "",
+      speakSolved: quiz ? (quiz.mode === "speak" && quiz.solved) : false,
+      mapOpen: !mapModal.hidden,
+      listenCount: state.listenCount,
+      solvedCount: state.qSolved.size,
+      missionCount: TOTAL_QUESTIONS,
       certificateOpen: !certModal.hidden,
       sailing: +state.sailingProgress.toFixed(3),
       loc: locName.textContent,
@@ -1258,6 +1986,6 @@ window.dokdo = {
   get camera() { return camera; },
   get world() { return world; },
   get playerAvatar() { return playerAvatar; },
-  _qa: { enterStage, completeStage, boardFerry },
+  _qa: { enterStage, completeStage, boardFerry, openMap, closeMap, openQuiz, playListen, drawMinimap },
   reset() { location.reload(); },
 };
